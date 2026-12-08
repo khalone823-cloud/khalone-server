@@ -97,7 +97,7 @@ kbd{font:700 12px 'Noto Sans KR',sans-serif;color:var(--ink);background:rgba(255
 .mprow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}#nick{font:700 17px 'Noto Sans KR',sans-serif;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:var(--ink);width:170px;min-height:48px;user-select:text;-webkit-user-select:text}
 #nick:focus-visible{outline:3px solid var(--sun)}#netMsg{min-height:22px;font-size:14px;color:#ffb48a;margin-bottom:10px}.ghost.first{margin-left:0}
 #deadOv{justify-content:center;background:rgba(80,0,0,.45);pointer-events:none}
-.setrow{margin:14px 0 0}.sens{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--dim);font-weight:700}.sens input{flex:1;max-width:220px;accent-color:var(--sun);min-height:32px}.sens output{min-width:3.2em;color:var(--ink)}#pause .sens{justify-content:center;margin-top:8px}
+.setrow{margin:14px 0 0}.sens{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--dim);font-weight:700}.sens input{touch-action:auto;flex:1;max-width:220px;accent-color:var(--sun);min-height:32px}.sens output{min-width:3.2em;color:var(--ink)}#pause .sens{justify-content:center;margin-top:8px}
 .bestM{margin-top:16px;font-size:14px;color:var(--dim)}
 .tch{display:none}body.touch .tch{display:block}body.touch .kb{display:none}
 #pause,#done{justify-content:center;background:rgba(18,10,18,.62);backdrop-filter:blur(3px)}
@@ -168,6 +168,7 @@ if(!window.THREE){$('menu').querySelector('.lead').textContent='3D 엔진을 불
 const touch=('ontouchstart' in window)||matchMedia('(pointer:coarse)').matches;
 document.body.classList.toggle('touch',touch);
 let best=null;try{const b=parseFloat(localStorage.getItem('rooftop_chase_best'));if(b>0)best=b}catch(e){}
+let sensMul=1;try{const v=parseFloat(localStorage.getItem('rooftop_sens'));if(v>=.2&&v<=3)sensMul=v}catch(e){}
 const fmt=t=>{const m=Math.floor(t/60),s=t-m*60;return String(m).padStart(2,'0')+':'+s.toFixed(2).padStart(5,'0')};
 const showBest=()=>{$('bestM').textContent=best?fmt(best):'아직 없음';$('bestH').textContent=best?fmt(best):'—'};showBest();
 function mulberry(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -253,7 +254,7 @@ function faceSpot(c,cx,cz,f,off,margin){const hw=c.w/2,hd=c.d/2;
  if(f===2)return{x:cx+off*(hw-2),z:cz+hd+margin,n:{x:0,z:1}};return{x:cx+off*(hw-2),z:cz-hd-margin,n:{x:0,z:-1}}}
 function streetProps(c,cx,cz){
  if(rnd()<.55){const f=rnd()*4|0,s=faceSpot(c,cx,cz,f,R(-1,1),.75),along=s.n.x?[1.4,2.2]:[2.2,1.4];put('dump',s.x,.7,s.z,s.n.x?1.4:2.2,1.4,s.n.x?2.2:1.4)}
- if(c.type!=='tower'&&rnd()<.5||c.type==='path'&&rnd()<.7){const f=rnd()*4|0,s=faceSpot(c,cx,cz,f,R(-.8,.8),.175),h=c.h,ax=s.n.x!==0;
+ if(false){const f=rnd()*4|0,s=faceSpot(c,cx,cz,f,R(-.8,.8),.175),h=c.h,ax=s.n.x!==0;
   const lb=put('rail',s.x,h/2,s.z,ax?.35:.9,h,ax?.9:.35,true);ladders.add(lb);inst.rail.pop();
   const o=ax?{x:0,z:.42}:{x:.42,z:0};put('rail',s.x+o.x,h/2,s.z+o.z,.07,h,.07,false);put('rail',s.x-o.x,h/2,s.z-o.z,.07,h,.07,false);
   for(let y=.4;y<h;y+=.45)put('rung',s.x,y,s.z,ax?.05:.84,.05,ax?.84:.05,false);ladderSpots.push({x:s.x+s.n.x*.8,z:s.z+s.n.z*.8})}}
@@ -545,11 +546,11 @@ function resume(){playing(true);musDuck(false);show('pause',false);show('touchUI
 $('startB').onclick=()=>{G.mp=false;startRun(false)};$('exploreB').onclick=()=>{G.mp=false;startRun(true)};$('againB').onclick=()=>{G.mp=false;startRun(false)};
 try{$('nick').value=localStorage.getItem('rooftop_nick')||''}catch(e){}
 $('mpB').onclick=async()=>{initAudio();const nm=$('nick').value.trim().slice(0,12);try{localStorage.setItem('rooftop_nick',nm)}catch(e){}$('netMsg').textContent='서버에 접속하는 중…';$('mpB').disabled=true;
- try{await netConnect(nm||'')}catch(e){$('mpB').disabled=false;$('netMsg').textContent=e.message==='full'?'서버가 가득 찼어요 (최대 24명).':'서버에 연결하지 못했어요. Render에 배포한 주소에서 접속해야 멀티가 돼요.';return}
+ try{await netConnect(nm||'')}catch(e){$('mpB').disabled=false;$('netMsg').textContent=e.message==='full'?'서버가 가득 찼어요 (최대 24명).':/claude|localhost:\d*$|^$/.test(location.hostname)&&!/^localhost$/.test(location.hostname)?'이 미리보기 페이지에서는 멀티가 안 돼요. Render 주소(…onrender.com)로 접속해 주세요.':e.message==='timeout'?'서버 응답이 없어요. 서버가 깨어나는 중일 수 있으니 30초 뒤 다시 눌러 주세요.':'서버에 연결하지 못했어요 ('+location.host+'). Render 로그를 확인해 주세요.';return}
  $('mpB').disabled=false;$('netMsg').textContent='';G.mp=true;startRun(false)};$('restartP').onclick=()=>startRun(G.free);
 $('menuP').onclick=toMenu;
 function setSens(v){sensMul=Math.max(.2,Math.min(3,v));try{localStorage.setItem('rooftop_sens',String(sensMul))}catch(e){}document.querySelectorAll('.sens input').forEach(i=>i.value=sensMul);document.querySelectorAll('.sens output').forEach(o=>o.textContent=sensMul.toFixed(1)+'×')}
-document.querySelectorAll('.sens input').forEach(i=>i.addEventListener('input',()=>setSens(parseFloat(i.value))));setSens(sensMul);$('menuD').onclick=toMenu;$('resumeB').onclick=resume;
+document.querySelectorAll('.sens input').forEach(i=>{const h=()=>setSens(parseFloat(i.value));i.addEventListener('input',h);i.addEventListener('change',h)});setSens(sensMul);$('menuD').onclick=toMenu;$('resumeB').onclick=resume;
 function placeChaser(c,dt){const g=c.g;g.position.copy(c.pos);g.rotation.set(-.14,c.yaw,0);const climbing=Math.abs(c.vy)>3&&dt>0;
  const sw=Math.sin(c.ph);c.legs[0].rotation.x=climbing?Math.sin(c.ph)*.5-.6:sw*.95;c.legs[1].rotation.x=climbing?-Math.sin(c.ph)*.5-.6:-sw*.95;
  c.arms[0].rotation.x=climbing?-2.6+sw*.4:-sw*.85;c.arms[1].rotation.x=climbing?-2.6-sw*.4:sw*.85}
@@ -584,7 +585,7 @@ const NET={ws:null,id:0,on:false,remotes:new Map(),hp:100,dead:false,deadT:0,kil
 const r2=x=>Math.round(x*100)/100;
 function netSend(o){if(NET.ws&&NET.ws.readyState===1)NET.ws.send(JSON.stringify(o))}
 function netConnect(name){return new Promise((res,rej)=>{let ws;try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws')}catch(e){rej(new Error('err'));return}
- const to=setTimeout(()=>{rej(new Error('timeout'));try{ws.close()}catch(e){}},7000);
+ const to=setTimeout(()=>{rej(new Error('timeout'));try{ws.close()}catch(e){}},15000);
  ws.onopen=()=>ws.send(JSON.stringify({t:'join',name}));
  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.t==='welcome'){clearTimeout(to);NET.ws=ws;NET.id=m.id;NET.on=true;res(m)}else if(m.t==='full'){clearTimeout(to);rej(new Error('full'))}netMsg(m)};
  ws.onerror=()=>{clearTimeout(to);rej(new Error('err'))};
@@ -669,8 +670,8 @@ function playerMarks(){const on=G.mp&&(G.state==='run'||G.state==='count')&&!loo
    el.style.display='';el.style.left=(x*.5+.5)*W+'px';el.style.top=(-y*.5+.5)*H+'px';el.firstChild.style.transform=`rotate(${Math.atan2(-y,x)}rad)`;el.lastChild.textContent=r.name+' '+Math.round(r.pos.distanceTo(P))+'m';used++}}
  for(let i=used;i<pmPool.length;i++)pmPool[i].style.display='none'}
 /* ---------- input ---------- */
-let locked=false,noLock=touch,drag=false;let sensMul=1;try{const v=parseFloat(localStorage.getItem('rooftop_sens'));if(v>=.2&&v<=3)sensMul=v}catch(e){}const SENS=()=>.0022*sensMul;
-let lockFails=0;function lock(){if(noLock||locked)return;try{const r=renderer.domElement.requestPointerLock();if(r&&r.catch)r.catch(()=>{lockFails++})}catch(e){lockFails++}}
+let locked=false,noLock=touch,drag=false;const SENS=()=>.0022*sensMul;
+let lockFails=0;function lock(){if(noLock||locked)return;const el=renderer.domElement;try{const r=el.requestPointerLock({unadjustedMovement:true});if(r&&r.catch)r.catch(()=>{try{const r2=el.requestPointerLock();if(r2&&r2.catch)r2.catch(()=>{lockFails++})}catch(x){lockFails++}})}catch(e){try{el.requestPointerLock()}catch(x){lockFails++}}}
 function playing(on){document.body.classList.toggle('playing',on)}
 function unlock(){try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}}
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;if(!locked&&!noLock)pause()});
@@ -678,7 +679,7 @@ document.addEventListener('pointerlockerror',()=>{lockFails++});
 renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
 renderer.domElement.addEventListener('mousedown',e=>{if(G.state!=='run'&&G.state!=='count')return;if(e.button===2){grapDown();return}if(!locked&&!noLock&&lockFails<3){lock();if(e.button===0&&lockFails===0)return}if(e.button===0&&G.state==='run')doSlash();drag=true});
 addEventListener('mouseup',e=>{if(e.button===2){if(grapHeld)grapUp()}else drag=false});
-addEventListener('mousemove',e=>{if(G.state!=='run'&&G.state!=='count')return;if(locked||(!touch&&!locked)){yaw-=e.movementX*SENS();pitch=Math.max(-1.5,Math.min(1.5,pitch-e.movementY*SENS()))}});
+addEventListener('mousemove',e=>{if(G.state!=='run'&&G.state!=='count')return;if(locked||!touch){const mx=e.movementX||0,my=e.movementY||0;if(Math.abs(mx)>250||Math.abs(my)>250)return;const cx=Math.max(-60,Math.min(60,mx)),cy=Math.max(-60,Math.min(60,my));yaw-=cx*SENS();pitch=Math.max(-1.45,Math.min(1.45,pitch-cy*SENS()))}});
 addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();K[e.code]=true;if(e.repeat)return;
  if(e.code==='Space')st.jumpBuf=.15;if(SL.includes(e.code))st.slideQ=.2;if(e.code==='KeyF'||e.code==='KeyE')st.rollQ=.35;if(e.code==='KeyG')grapDown();if(e.code==='KeyV')doSlash();
  if((e.code==='Escape'||e.code==='KeyP')&&!locked){G.state==='pause'?resume():pause()}if(e.code==='Enter'&&G.state==='menu')startRun(false)});
@@ -736,7 +737,6 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
    if(!G.free&&!G.mp){$('thN').textContent=chasers.filter(c=>c.on).length;$('thD').textContent=nd<1e8?Math.round(nd)+'m':'—';
     G.heart-=dt;if(nd<32&&G.heart<=0){G.heart=.35+nd/32*.65;sfx.heart(1-nd/40)}}
    for(const tp of tips)if(!tp.done&&Math.hypot(P.x-tp.x,P.z-tp.z)<9){tips.forEach(q=>{if(q.t===tp.t)q.done=true});toast(touch?tp.t.replace('W를 누른 채','앞으로 밀며'):tp.t,3200)}
-   if(!G.ladderTip&&P.y<2)for(const l of ladderSpots)if(Math.abs(P.x-l.x)<3&&Math.abs(P.z-l.z)<3){G.ladderTip=true;toast(touch?'사다리에 붙어 앞으로 밀면 옥상까지 올라가요':'사다리에 붙어 W를 누르면 옥상까지 올라가요',3200);break}
    if(!G.wcTip&&st.ground&&frontWall(0)){G.wcTip=true;toast(touch?'벽에 붙어서 점프 직후 슬라이드 → 버그 부스트! 공중에서 벽에 붙어 점프하면 다시 가능':'벽에 붙어서 점프 직후 Shift → 버그 부스트! 공중에서 벽에 붙어 Space로 재도전',4000)}
    if(G.mp)mpFrame(dt,t);
    cam(dt,t)}
