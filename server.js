@@ -33,7 +33,7 @@ const server = http.createServer((req, res) => {
 const clients = new Map();
 let nextId = 1;
 
-server.on('upgrade', (req, sock) => {
+server.on('upgrade', (req, sock, head) => {
   if ((req.url || '').split('?')[0] !== '/ws') { sock.destroy(); return; }
   const key = req.headers['sec-websocket-key'];
   if (!key) { sock.destroy(); return; }
@@ -46,6 +46,7 @@ server.on('upgrade', (req, sock) => {
     hp: 100, dead: false, deadAt: 0, shield: 0, kills: 0, deaths: 0, lastHit: 0, last: Date.now()
   };
   clients.set(c.id, c);
+  if (head && head.length) { c.buf = Buffer.from(head); parse(c); }
   sock.on('data', d => { c.buf = Buffer.concat([c.buf, d]); c.last = Date.now(); parse(c); });
   sock.on('close', () => drop(c));
   sock.on('error', () => drop(c));
@@ -67,6 +68,7 @@ function parse(c) {
     c.buf = b.subarray(off + mlen + len);
     if (op === 8) { drop(c); return; }
     if (op === 9) { frame(c, payload, 10); continue; }
+    if (op === 10) continue;
     if (op === 1) {
       let msg; try { msg = JSON.parse(payload.toString('utf8')); } catch (e) { continue; }
       if (msg && typeof msg === 'object') onMsg(c, msg);
@@ -156,6 +158,9 @@ function onMsg(c, m) {
   }
   if (m.t === 'ping') { send(c, { t: 'pong', ts: m.ts }); return; }
 }
+
+// 프록시가 조용한 연결을 끊지 않도록 주기적으로 ping
+setInterval(() => { for (const c of clients.values()) frame(c, Buffer.alloc(0), 9); }, 15000);
 
 setInterval(() => {
   const now = Date.now();
