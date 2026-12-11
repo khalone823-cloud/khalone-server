@@ -1,9 +1,19 @@
 {
-  "name": "rooftop-run-pvp",
+  "name": "dice-duel",
   "version": "1.0.0",
-  "description": "옥상 질주: 조사병단 PVP — 3D 파쿠르 멀티플레이 서버",
+  "description": "3D 주사위 결투 - 멀티플레이",
   "main": "server.js",
-  "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=18" },
-  "license": "MIT"
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.22.3",
+    "socket.io": "^4.8.4"
+  },
+  "engines": {
+    "node": ">=18"
+  }
 }
