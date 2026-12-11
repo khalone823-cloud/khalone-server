@@ -408,11 +408,13 @@ function setStatic(b, on) {
 // ───────────── 사운드 (WebAudio 합성) ─────────────
 let AC = null, master, noiseBuf;
 function initAudio() {
-  if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+  if (AC) { if (AC.state !== 'running') AC.resume().catch(() => {}); return; }
   try {
     AC = new (window.AudioContext || window.webkitAudioContext)();
-    master = AC.createGain(); master.gain.value = 0.85;
-    const comp = AC.createDynamicsCompressor(); master.connect(comp); comp.connect(AC.destination);
+    master = AC.createGain(); master.gain.value = 1.1;
+    const comp = AC.createDynamicsCompressor(); comp.threshold.value = -10; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = .003; comp.release.value = .2;
+    master.connect(comp); comp.connect(AC.destination);
+    const sb = AC.createBuffer(1, 1, 22050), ss = AC.createBufferSource(); ss.buffer = sb; ss.connect(AC.destination); ss.start(0); // iOS 오디오 잠금 해제
     noiseBuf = AC.createBuffer(1, AC.sampleRate * 0.6, AC.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   } catch (e) { AC = null; }
@@ -449,6 +451,10 @@ const drawJingle = () => [440, 440].forEach((f, i) => tone(f, .14, .25, 'square'
 let lastBuzz = 0;
 const buzz = ms => { const n = performance.now(); if (n - lastBuzz > 60 && navigator.vibrate) { lastBuzz = n; try { navigator.vibrate(ms); } catch (e) {} } };
 
+// 어떤 입력이든 첫 입력에서 소리를 켜고, 탭을 다시 열면 재개
+for (const ev of ['pointerdown', 'keydown', 'touchend', 'click']) addEventListener(ev, () => initAudio(), { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && AC) AC.resume().catch(() => {}); });
+
 // ───────────── 주사위 세트 ─────────────
 let camShake = 0;
 function makeDie(mats, set, idx) {
@@ -481,7 +487,10 @@ const sets = [0, 1].map(seat => {
 });
 
 // ───────────── 게임 상태 ─────────────
-const G = { phase: 'lobby', mode: null, mySeat: 0, names: ['', ''], scores: [0, 0], target: 5, round: 1, turn: -1, net: null, token: 0, attractK: 0, cards: [[], []], stars: [0, 0], earned: [0, 0], used: [0, 0], silenced: [0, 0], d4: [0, 0], anim: 0 };
+const G = { phase: 'lobby', mode: null, mySeat: 0, names: ['', ''], scores: [0, 0], target: 5, round: 1, turn: -1, net: null, token: 0, attractK: 0, cards: [[], []], stars: [0, 0], earned: [0, 0], used: [0, 0], silenced: [0, 0], d4: [0, 0] };
+// 진행 중인 연출 잠금들 (숫자를 직접 더하고 빼다 −1로 꼬이던 문제 해결)
+G.locks = new Map();
+Object.defineProperty(G, 'anim', { get() { return G.locks.size; }, set(v) { if (!v) G.locks.clear(); } });
 const side = seat => seat === G.mySeat ? 1 : -1;
 const meSet = () => sets[G.mySeat];
 const oppSet = () => sets[1 - G.mySeat];
@@ -848,23 +857,20 @@ function streamStep(now) {
 }
 
 // ───────────── 진행 감시 (차례가 멈추지 않도록) ─────────────
-let wdNext = 0, busySince = 0;
+let wdNext = 0;
 function watchdog(now) {
   if (now < wdNext || G.phase !== 'game') return; wdNext = now + 1000;
   const me = meSet(), op = oppSet();
   // 손을 뗐는데 주사위가 손에 남아 있으면 바로 던짐
   if (me.state === 'held' && !pDown && !me.auto) throwSet(me, 0, 0);
   // AI가 굴리지 않고 멈춰 있으면 던지게 함
-  if (G.mode === 'bot' && G.turn === op.seat && op.state === 'hover' && !G.anim && now - (op.hoverAt || now) > 6000) startAuto(op, .7);
+  if (G.mode === 'bot' && G.turn === op.seat && op.state === 'hover' && G.anim === 0 && !queue.length && now - (op.hoverAt || now) > 6000) startAuto(op, .7);
   // 대기열이 오래 막혀 있으면 풀어줌
-  if (queue.length && busy()) { if (!busySince) busySince = now; } else busySince = 0;
-  if (busySince && now - busySince > 25000) {
-    console.warn('watchdog: 대기열 강제 진행');
-    if (op.state === 'remote' && op.final) finishRemote(op);
-    else if (op.state === 'remote' && now - busySince > 40000) op.state = op.values ? 'rest' : 'hidden';
-    if (G.anim) G.anim = 0;
-    busySince = 0; flush();
-  }
+  // 너무 오래된 연출 잠금만 개별로 해제 (정상 연출은 건드리지 않음)
+  for (const [id, t0] of G.locks) if (now - t0 > 30000) { console.warn('watchdog: 오래된 연출 잠금 해제'); G.locks.delete(id); }
+  // 상대 굴림 재생이 끝났는데 결과 반영이 안 됐으면 마무리
+  if (op.state === 'remote' && op.final && !op.frames.length) finishRemote(op);
+  if (queue.length && !busy()) flush();
   // 내 차례인데 주사위가 사라져 있으면 다시 쥐어줌
   if (G.turn === G.mySeat && me.state === 'hidden' && !me.rolled && !G.anim && !queue.length) startHover(me);
 }
@@ -1411,7 +1417,8 @@ function inspect(id) {
   el.innerHTML = `<div class="h"><span class="st">${Rules.TIER_STARS[c.t]}★</span>${c.name}</div><div class="iart">${ART[id] || ''}</div><p>${c.desc}</p><div class="tip">${why}</div>`;
   el.classList.remove('hide');
 }
-$('hand').addEventListener('pointerover', e => { const el = e.target.closest('.cd'); if (el && e.pointerType !== 'touch') inspect(el.dataset.id); });
+let lastHover = null;
+$('hand').addEventListener('pointerover', e => { const el = e.target.closest('.cd'); if (el && e.pointerType !== 'touch') { inspect(el.dataset.id); if (lastHover !== el.dataset.id) { lastHover = el.dataset.id; voice('sine', 1500, 1800, .05, .06, 0, .2); nz(.08, 4000, .08, 'highpass', 1, 0, 0, 0); } } });
 $('hand').addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') inspect(null); });
 $('hand').addEventListener('pointerdown', e => {
   const el = e.target.closest('.cd'); if (!el) return; e.stopPropagation();
@@ -1505,7 +1512,7 @@ function morphNow(set, i, v, th) {
     if (d.boost && d.boost.resolve) d.boost.resolve();
     const down = th === 'curse' || th === 'frost' || th === 'd4';
     d.boost = { t: 0, v, th, down, resolve, swapped: false, x: d.mesh.position.x, z: d.mesh.position.z, y0: d.mesh.position.y, ax: new THREE.Vector3(rand(-1, 1), 1, rand(-1, 1)).normalize(), set };
-    if (down) { if (th === 'curse') bolt(new THREE.Vector3(d.mesh.position.x, H, d.mesh.position.z), '#ff2d55'); if (th === 'frost') SFX.freeze(); }
+    if (down) { if (th === 'curse') { bolt(new THREE.Vector3(d.mesh.position.x, H, d.mesh.position.z), '#ff2d55'); voice('sawtooth', 300, 60, .25, .6, 0, .6, 1200); voice('square', 150, 40, .15, .5, .05, .4, 800); } if (th === 'frost') SFX.freeze(); if (th === 'd4') { SFX.shatter(); voice('sine', 880, 220, .2, .6, 0, .7); } }
     else { SFX.riser(.6); }
   });
 }
@@ -1541,7 +1548,7 @@ async function playSteps(steps) {
   }
   await Promise.all(ps);
 }
-async function locked(fn) { G.anim++; try { await Promise.race([fn(), wait(20000)]); } catch (e) { console.error(e); } finally { G.anim--; updateCard(); setTimeout(flush, 0); } }
+async function locked(fn) { const id = {}; G.locks.set(id, performance.now()); try { await Promise.race([fn(), wait(20000)]); } catch (e) { console.error(e); } finally { G.locks.delete(id); updateCard(); setTimeout(flush, 0); } }
 
 // ───────────── UI ─────────────
 let toastT;
@@ -1573,14 +1580,14 @@ function handleTurn(turn) {
   if (set.rolled || set.state === 'remote' || set.state === 'flying') return; // 이미 굴렸거나 굴리는 중이면 손에 다시 쥐게 하지 않음
   startHover(set);
   if (turn === G.mySeat) {
-    banner('내 차례!', '주사위를 잡고 흔들어서 던지세요', '#111', 1300);
+    banner('내 차례!', '주사위를 잡고 흔들어서 던지세요', '#111', 1300); SFX.chime(784); if (G.d4[G.mySeat]) { toast('계약의 저주: 내 주사위가 정사면체(최대 4)!'); SFX.evil(1.5); }
     show('hint', true); show('autoBtn', true); canvas.className = 'can'; updateCard();
   } else {
     show('hint', false); show('autoBtn', false);
-    banner('상대 차례', G.names[turn] + ' 님이 굴립니다', '#999', 1100);
+    banner('상대 차례', G.names[turn] + ' 님이 굴립니다', '#999', 1100); voice('triangle', 392, 392, .12, .25, 0, .5); voice('triangle', 294, 294, .12, .3, .12, .5);
     if (G.mode === 'bot') {
       const tk = G.token, net = G.net;
-      const go = () => { if (G.token === tk && G.turn === turn) { if (G.anim) return setTimeout(go, 300); startAuto(set, rand(.55, 1.1)); } };
+      const go = () => { if (G.token === tk && G.turn === turn) { if (G.anim > 0) return setTimeout(go, 300); if (set.state === 'hover') startAuto(set, rand(.55, 1.1)); } };
       setTimeout(() => { if (G.token !== tk || G.turn !== turn) return; const used = net.botMaybeCard(); setTimeout(go, used ? 1200 : rand(300, 700)); }, 900);
     }
   }
