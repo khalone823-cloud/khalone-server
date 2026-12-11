@@ -1,0 +1,242 @@
+// 주사위 결투 — 카드 규칙 엔진 (서버·브라우저 공용)
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.DiceRules = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  const TIER_STARS = [3, 9, 18, 27, 54];
+
+  // th(테마): t0 금, t1 에메랄드, t2 사파이어, t3 자수정, t4 계약, curse 저주, frost 빙결, silver 은빛, d4 정사면체
+  const CARDS = [
+    // ───── 3성 ─────
+    { id: 'gold10', t: 0, name: '황금 눈', fx: 'gold', desc: '낮은 주사위 하나를 10으로 바꾼다',
+      self(c) { c.set(c.me, c.lo(c.me), 10, 't0'); } },
+    { id: 'plus3', t: 0, name: '행운의 덧셈', fx: 'sparkle', desc: '두 주사위에 각각 +3',
+      self(c) { c.add(c.me, 0, 3, 't0'); c.add(c.me, 1, 3, 't0'); } },
+    { id: 'mirror', t: 0, name: '쌍둥이 거울', fx: 'mirror', desc: '높은 주사위의 눈을 낮은 주사위에 복사한다 (무조건 더블)',
+      self(c) { c.set(c.me, c.lo(c.me), c.get(c.me, c.hi(c.me)), 'silver'); } },
+    { id: 'flip', t: 0, name: '뒤집기', fx: 'flip', desc: '3 이하인 주사위를 반대 면(7−눈)으로 뒤집는다',
+      self(c) { for (const i of [0, 1]) if (c.get(c.me, i) <= 3) c.set(c.me, i, 7 - c.get(c.me, i), 't0'); } },
+    { id: 'spark', t: 0, name: '불꽃 튀기', fx: 'sparkle', desc: '두 주사위에 각각 랜덤 +1~5',
+      self(c) { c.add(c.me, 0, c.rnd(1, 5), 't0'); c.add(c.me, 1, c.rnd(1, 5), 't0'); } },
+    { id: 'sand', t: 0, name: '저주의 모래', fx: 'sand', desc: '상대의 높은 주사위를 −3 (최소 1)',
+      opp(c) { const i = c.hi(c.op); c.set(c.op, i, Math.max(1, c.get(c.op, i) - 3), 'curse'); } },
+    { id: 'insure', t: 0, name: '보험 증서', fx: 'shield', desc: '낮은 주사위 +2, 이번 라운드에 지면 받는 별이 2배',
+      onUse(c) { c.R.flags.insure[c.me] = 1; }, self(c) { c.add(c.me, c.lo(c.me), 2, 't0'); } },
+    { id: 'crown', t: 0, name: '무승부 왕관', fx: 'crown', desc: '두 주사위 +1, 비기면 내가 이긴다',
+      onUse(c) { c.R.flags.tieWin[c.me] = 1; }, self(c) { c.add(c.me, 0, 1, 't0'); c.add(c.me, 1, 1, 't0'); } },
+    { id: 'lucky7', t: 0, name: '럭키 세븐', fx: 'slot', desc: '두 주사위 합이 7이면 둘 다 3배! 아니면 낮은 주사위 +3',
+      self(c) { const v = c.R.vals[c.me]; if (v[0] + v[1] === 7) { c.set(c.me, 0, v[0] * 3, 't0'); c.set(c.me, 1, v[1] * 3, 't0'); } else c.add(c.me, c.lo(c.me), 3, 't0'); } },
+    { id: 'snail', t: 0, name: '달팽이 저주', fx: 'snail', desc: '상대 두 주사위 −1 (최소 1), 그만큼 내 낮은 주사위 +1',
+      opp(c) { for (const i of [0, 1]) c.set(c.op, i, Math.max(1, c.get(c.op, i) - 1), 'curse'); c.give(c.me, 1, 't0'); } },
+    { id: 'six', t: 0, name: '여섯의 축복', fx: 'gold', desc: '1과 2가 나온 주사위를 모두 6으로 바꾼다',
+      self(c) { for (const i of [0, 1]) if (c.get(c.me, i) <= 2) c.set(c.me, i, 6, 't0'); } },
+    // ───── 9성 ─────
+    { id: 'em20', t: 1, name: '에메랄드 눈', fx: 'gold', desc: '낮은 주사위 하나를 20으로 바꾼다',
+      self(c) { c.set(c.me, c.lo(c.me), 20, 't1'); } },
+    { id: 'triple', t: 1, name: '삼중 분신', fx: 'clone', desc: '두 주사위의 눈이 각각 3배',
+      self(c) { for (const i of [0, 1]) c.set(c.me, i, c.get(c.me, i) * 3, 't1'); } },
+    { id: 'roulette', t: 1, name: '운명의 룰렛', fx: 'roulette', desc: '낮은 주사위가 1~30 중 랜덤한 눈이 된다',
+      self(c) { c.set(c.me, c.lo(c.me), c.rnd(1, 30), 't1'); } },
+    { id: 'vampire', t: 1, name: '흡혈', fx: 'vampire', desc: '상대의 높은 주사위 눈을 빼앗아(→0) 내 낮은 주사위에 더한다',
+      opp(c) { const i = c.hi(c.op), take = c.get(c.op, i); c.set(c.op, i, 0, 'curse'); c.give(c.me, take, 't1'); } },
+    { id: 'thunder', t: 1, name: '연쇄 번개', fx: 'lightning', desc: '랜덤한 내 주사위에 +4를 네 번',
+      self(c) { for (let k = 0; k < 4; k++) c.add(c.me, c.rnd(0, 1), 4, 't1'); } },
+    { id: 'frost', t: 1, name: '빙결', fx: 'frost', desc: '상대의 두 주사위를 1로 얼려버린다',
+      opp(c) { c.set(c.op, 0, 1, 'frost'); c.set(c.op, 1, 1, 'frost'); } },
+    { id: 'magnet', t: 1, name: '자석 강탈', fx: 'magnet', desc: '둘 다 굴린 뒤, 상대의 높은 주사위와 내 낮은 주사위를 맞바꾼다',
+      late(c) { const i = c.hi(c.op), j = c.lo(c.me), a = c.get(c.op, i), b = c.get(c.me, j); c.set(c.op, i, b, 'curse'); c.set(c.me, j, a, 't1'); } },
+    { id: 'poison', t: 1, name: '맹독', fx: 'poison', desc: '상대 두 주사위의 눈을 절반으로 (내림, 최소 1)',
+      opp(c) { for (const i of [0, 1]) c.set(c.op, i, Math.max(1, Math.floor(c.get(c.op, i) / 2)), 'curse'); } },
+    { id: 'echo', t: 1, name: '메아리', fx: 'echo', desc: '두 주사위 눈이 각각 2배가 되고 +2',
+      self(c) { for (const i of [0, 1]) c.set(c.me, i, c.get(c.me, i) * 2 + 2, 't1'); } },
+    // ───── 18성 ─────
+    { id: 'sap20', t: 2, name: '사파이어 쌍둥이', fx: 'gold', desc: '두 주사위를 모두 20으로 바꾼다',
+      self(c) { c.set(c.me, 0, 20, 't2'); c.set(c.me, 1, 20, 't2'); } },
+    { id: 'giant', t: 2, name: '거인의 손', fx: 'giant', desc: '두 주사위의 눈이 각각 5배',
+      self(c) { for (const i of [0, 1]) c.set(c.me, i, c.get(c.me, i) * 5, 't2'); } },
+    { id: 'quake', t: 2, name: '대지진', fx: 'quake', desc: '상대 두 주사위를 1로, 내 낮은 주사위 +10',
+      opp(c) { c.set(c.op, 0, 1, 'curse'); c.set(c.op, 1, 1, 'curse'); c.give(c.me, 10, 't2'); } },
+    { id: 'harvest', t: 2, name: '별의 수확', fx: 'harvest', desc: '낮은 주사위를 15로, 이기면 상대 카드 1장을 빼앗는다',
+      onUse(c) { c.R.flags.harvest[c.me] = 1; }, self(c) { c.set(c.me, c.lo(c.me), 15, 't2'); } },
+    { id: 'reflect', t: 2, name: '거울 반사', fx: 'shield', desc: '상대 카드를 무효화하고 봉인, 나에게 걸린 저주 해제, 두 주사위 +5',
+      onUse(c) {
+        const R = c.R, op = c.op;
+        if (R.vals[op]) for (const i of [0, 1]) if (R.vals[op][i] !== R.raw[op][i]) c.set(op, i, R.raw[op][i], 'silver');
+        R.silenced[op] = 1; R.pendOpp[c.me] = []; R.pendAdd[op] = 0; R.d4[c.me] = 0; R.late = R.late.filter(p => p.caster !== op);
+        for (const k of Object.keys(R.flags)) R.flags[k][op] = 0;
+      },
+      self(c) { c.add(c.me, 0, 5, 't2'); c.add(c.me, 1, 5, 't2'); } },
+    { id: 'blackhole', t: 2, name: '블랙홀', fx: 'blackhole', desc: '상대 낮은 주사위는 0, 높은 주사위는 절반. 내 두 주사위 +6',
+      opp(c) { const lo = c.lo(c.op), hi = c.hi(c.op); c.set(c.op, hi, Math.floor(c.get(c.op, hi) / 2), 'curse'); c.set(c.op, lo, 0, 'curse'); },
+      self(c) { c.add(c.me, 0, 6, 't2'); c.add(c.me, 1, 6, 't2'); } },
+    { id: 'mirrorworld', t: 2, name: '거울 세계', fx: 'mirrorworld', desc: '둘 다 굴린 뒤, 서로의 높은 주사위를 맞바꾼다. 내 두 주사위 +3',
+      self(c) { c.add(c.me, 0, 3, 't2'); c.add(c.me, 1, 3, 't2'); },
+      late(c) { const a = c.hi(c.me), b = c.hi(c.op), va = c.get(c.me, a), vb = c.get(c.op, b); c.set(c.me, a, vb, 'silver'); c.set(c.op, b, va, 'silver'); } },
+    // ───── 27성 ─────
+    { id: 'am50', t: 3, name: '자수정 눈', fx: 'gold', desc: '낮은 주사위 하나를 50으로 바꾼다',
+      self(c) { c.set(c.me, c.lo(c.me), 50, 't3'); } },
+    { id: 'clock', t: 3, name: '역전의 시계', fx: 'clock', desc: '판정 때 내 합이 낮으면 서로의 주사위를 맞바꾼다. 비겨도 승리',
+      onUse(c) { c.R.flags.clock[c.me] = 1; } },
+    { id: 'comet', t: 3, name: '혜성 낙하', fx: 'comet', desc: '상대 두 주사위를 0으로 만들고, 내 두 주사위는 2배',
+      self(c) { for (const i of [0, 1]) c.set(c.me, i, c.get(c.me, i) * 2, 't3'); },
+      opp(c) { c.set(c.op, 0, 0, 'curse'); c.set(c.op, 1, 0, 'curse'); } },
+    { id: 'decree', t: 3, name: '왕의 칙령', fx: 'decree', desc: '두 주사위 +8, 이기면 승점 2점',
+      onUse(c) { c.R.flags.decree[c.me] = 1; }, self(c) { c.add(c.me, 0, 8, 't3'); c.add(c.me, 1, 8, 't3'); } },
+    { id: 'chain', t: 3, name: '무한 연쇄', fx: 'chain', desc: '3성·9성 카드 효과 3개가 랜덤으로 연속 발동',
+      chain: true },
+    { id: 'swap', t: 3, name: '운명 교환', fx: 'swap', desc: '나와 상대가 가진 카드 손패를 통째로 맞바꾼다',
+      onUse(c) { const m = c.m; const a = m.cards[0]; m.cards[0] = m.cards[1]; m.cards[1] = a; } },
+    { id: 'dragon', t: 3, name: '용의 숨결', fx: 'dragon', desc: '상대 두 주사위를 0으로 태우고, 내 낮은 주사위를 30으로',
+      opp(c) { c.set(c.op, 0, 0, 'curse'); c.set(c.op, 1, 0, 'curse'); }, self(c) { c.set(c.me, c.lo(c.me), 30, 't3'); } },
+    { id: 'judgment', t: 3, name: '최후의 심판', fx: 'judgment', desc: '두 주사위 +5. 이기면 승점 +1 추가, 지면 이 라운드는 무승부가 된다',
+      onUse(c) { c.R.flags.judge[c.me] = 1; }, self(c) { c.add(c.me, 0, 5, 't3'); c.add(c.me, 1, 5, 't3'); } },
+    // ───── 54성 ─────
+    { id: 'pact', t: 4, name: '악마의 계약', fx: 'pact', desc: '계약의 악마를 소환해 상대와 악수한다. 상대의 두 주사위가 정사면체(최대 4)로 변하고, 이번 라운드 동안 맵이 이계로 바뀐다',
+      onUse(c) { c.R.d4[c.op] = 1; if (c.R.vals[c.op]) for (const i of [0, 1]) c.set(c.op, i, Math.min(4, c.get(c.op, i)), 'd4'); } },
+    { id: 'apocalypse', t: 4, name: '종말의 주사위', fx: 'apocalypse', desc: '하늘에서 운석비가 쏟아진다. 상대의 카드 손패를 전부 파괴하고 상대 두 주사위를 0으로',
+      onUse(c) { c.m.cards[c.op] = []; }, opp(c) { c.set(c.op, 0, 0, 'curse'); c.set(c.op, 1, 0, 'curse'); } },
+  ];
+  const BY_ID = Object.fromEntries(CARDS.map(c => [c.id, c]));
+
+  const newRound = () => ({
+    raw: [null, null], vals: [null, null], used: [0, 0], selfFx: [[], []], pendOpp: [[], []], pendAdd: [0, 0],
+    silenced: [0, 0], d4: [0, 0], late: [], flags: { tieWin: [0, 0], insure: [0, 0], harvest: [0, 0], decree: [0, 0], clock: [0, 0], judge: [0, 0] },
+  });
+  const ri = (rng, a, b) => a + Math.floor(rng() * (b - a + 1));
+  const randomOfTier = (t, rng) => { const pool = CARDS.filter(c => c.t === t); return pool[ri(rng, 0, pool.length - 1)].id; };
+
+  function newMatch(target, rng) {
+    return { target, scores: [0, 0], stars: [0, 0], earned: [0, 0], cards: [[randomOfTier(0, rng)], [randomOfTier(0, rng)]], round: newRound() };
+  }
+
+  function ctx(m, me, rng, steps) {
+    const R = m.round;
+    const c = {
+      m, R, me, op: 1 - me, steps,
+      rnd: (a, b) => ri(rng, a, b),
+      get: (s, i) => R.vals[s][i],
+      lo: s => (R.vals[s][1] < R.vals[s][0] ? 1 : 0),
+      hi: s => (R.vals[s][1] < R.vals[s][0] ? 0 : 1),
+      set(s, i, v, th) { v = Math.max(0, Math.round(v)); R.vals[s][i] = v; steps.push({ s, i, v, th }); },
+      add(s, i, dv, th) { c.set(s, i, R.vals[s][i] + dv, th); },
+      give(s, amount, th) { if (R.vals[s]) c.add(s, c.lo(s), amount, th); else R.pendAdd[s] += amount; },
+    };
+    return c;
+  }
+
+  function activate(m, seat, id, rng, steps, picks) {
+    const card = BY_ID[id], R = m.round, c = ctx(m, seat, rng, steps);
+    if (card.chain) {
+      const pool = CARDS.filter(x => x.t <= 1);
+      for (let k = 0; k < 3; k++) { const p = pool[ri(rng, 0, pool.length - 1)].id; picks.push(p); activate(m, seat, p, rng, steps, picks); }
+      return;
+    }
+    if (card.onUse) card.onUse(c);
+    if (card.self) R.selfFx[seat].push(id);
+    if (card.opp) { if (R.vals[1 - seat]) card.opp(c); else R.pendOpp[1 - seat].push({ id, caster: seat }); }
+    if (card.late) R.late.push({ id, caster: seat });
+  }
+  // 둘 다 굴린 뒤에 발동하는 효과 + 정사면체 한도
+  function settleLate(m, rng, steps) {
+    const R = m.round;
+    if (R.vals[0] && R.vals[1] && R.late.length) { const L = R.late; R.late = []; for (const p of L) BY_ID[p.id].late(ctx(m, p.caster, rng, steps)); }
+    for (const s of [0, 1]) if (R.d4[s] && R.vals[s]) { const c = ctx(m, s, rng, steps); for (const i of [0, 1]) if (R.vals[s][i] > 4) c.set(s, i, 4, 'd4'); }
+  }
+
+  // 카드 사용 (자기 차례, 던지기 전, 한 번)
+  function useCard(m, seat, id, rng = Math.random) {
+    const R = m.round, inv = m.cards[seat], k = inv.indexOf(id);
+    if (!BY_ID[id] || k < 0) return { ok: false, msg: '그 카드를 가지고 있지 않아요' };
+    if (R.vals[seat]) return { ok: false, msg: '이미 굴렸어요' };
+    if (R.used[seat]) return { ok: false, msg: '이번 굴림엔 이미 카드를 썼어요' };
+    if (R.silenced[seat]) return { ok: false, msg: '거울 반사로 봉인되어 카드를 쓸 수 없어요' };
+    inv.splice(k, 1); R.used[seat] = 1;
+    const steps = [], picks = [];
+    activate(m, seat, id, rng, steps, picks);
+    return { ok: true, steps, picks };
+  }
+
+  // 주사위가 멈췄을 때: 내 카드 효과 → 넘겨받은 보너스 → 상대가 건 저주 순서
+  function rollEnd(m, seat, raw, rng = Math.random) {
+    const R = m.round, steps = [];
+    if (R.d4[seat]) raw = raw.map(v => Math.min(4, v));
+    R.raw[seat] = raw.slice(); R.vals[seat] = raw.slice();
+    const me = ctx(m, seat, rng, steps);
+    for (const id of R.selfFx[seat]) BY_ID[id].self(me);
+    if (R.pendAdd[seat]) { me.add(seat, me.lo(seat), R.pendAdd[seat], 't1'); R.pendAdd[seat] = 0; }
+    for (const p of R.pendOpp[seat]) BY_ID[p.id].opp(ctx(m, p.caster, rng, steps));
+    R.pendOpp[seat] = [];
+    settleLate(m, rng, steps);
+    return { steps, values: R.vals.map(v => v && v.slice()) };
+  }
+
+  function grant(m, seat, rng) {
+    const got = [];
+    for (let t = TIER_STARS.length - 1; t >= 0; t--)
+      while (m.stars[seat] >= TIER_STARS[t]) { m.stars[seat] -= TIER_STARS[t]; const id = randomOfTier(t, rng); m.cards[seat].push(id); got.push(id); }
+    return got;
+  }
+
+  function resolve(m, rng = Math.random) {
+    const R = m.round, F = R.flags, notes = [];
+    let sums = R.vals.map(v => v[0] + v[1]);
+    for (const s of [0, 1]) if (F.clock[s] && !F.clock[1 - s] && sums[s] < sums[1 - s]) {
+      R.vals.reverse(); sums.reverse(); notes.push({ k: 'clock', s });
+    }
+    let w = sums[0] > sums[1] ? 0 : sums[1] > sums[0] ? 1 : -1;
+    if (w < 0) {
+      const tw = [0, 1].map(s => F.tieWin[s] || F.clock[s]);
+      if (tw[0] && !tw[1]) { w = 0; notes.push({ k: 'tie', s: 0 }); } else if (tw[1] && !tw[0]) { w = 1; notes.push({ k: 'tie', s: 1 }); }
+    }
+    if (w >= 0 && F.judge[1 - w] && !F.judge[w]) { notes.push({ k: 'judgeDraw', s: 1 - w }); w = -1; }
+    let points = 0, gains = [], steal = null;
+    if (w >= 0) {
+      points = 1 + (F.decree[w] ? 1 : 0) + (F.judge[w] ? 1 : 0); m.scores[w] += points;
+      if (F.decree[w]) notes.push({ k: 'decree', s: w });
+      if (F.judge[w]) notes.push({ k: 'judge', s: w });
+      const l = 1 - w, diff = Math.abs(sums[w] - sums[l]), mult = F.insure[l] ? 2 : 1;
+      if (F.harvest[w] && m.cards[l].length) {
+        const id = m.cards[l].splice(ri(rng, 0, m.cards[l].length - 1), 1)[0];
+        m.cards[w].push(id); steal = { from: l, to: w, id };
+      }
+      // 승자는 눈금차 그대로, 패자는 눈금차의 절반(보험이면 2배)
+      const ws = diff, ls = Math.floor(diff / 2) * mult;
+      m.stars[w] += ws; m.earned[w] += ws; m.stars[l] += ls; m.earned[l] += ls;
+      gains = [{ seat: w, stars: ws, mult: 1, cards: grant(m, w, rng) }, { seat: l, stars: ls, mult, cards: grant(m, l, rng) }];
+    }
+    const over = w >= 0 && m.scores[w] >= m.target;
+    return { winner: w, sums, values: R.vals.map(v => v.slice()), points, notes, gains, steal, over, scores: m.scores.slice(), cards: m.cards.map(a => a.slice()), stars: m.stars.slice(), earned: m.earned.slice() };
+  }
+
+  // AI용: 카드별 승률을 모의 실험해서 고른다
+  const clone = o => JSON.parse(JSON.stringify(o));
+  function winRate(m, seat, id, rng, trials = 60) {
+    let w = 0;
+    for (let k = 0; k < trials; k++) {
+      const mm = clone(m);
+      if (id) useCard(mm, seat, id, rng);
+      if (!mm.round.vals[seat]) rollEnd(mm, seat, [ri(rng, 1, 6), ri(rng, 1, 6)], rng);
+      if (!mm.round.vals[1 - seat]) rollEnd(mm, 1 - seat, [ri(rng, 1, 6), ri(rng, 1, 6)], rng);
+      const r = resolve(mm, rng);
+      w += r.winner === seat ? 1 : r.winner < 0 ? 0.5 : 0;
+    }
+    return w / trials;
+  }
+  function botChoose(m, seat, rng = Math.random) {
+    const R = m.round;
+    if (R.used[seat] || R.silenced[seat] || !m.cards[seat].length) return null;
+    const base = winRate(m, seat, null, rng);
+    const danger = m.scores[1 - seat] >= m.target - 1;
+    let best = null, bestScore = -1;
+    for (const id of new Set(m.cards[seat])) {
+      const wr = winRate(m, seat, id, rng), sc = wr - BY_ID[id].t * 0.04;
+      if (sc > bestScore) { bestScore = sc; best = { id, wr }; }
+    }
+    if (!best) return null;
+    const lift = best.wr - base;
+    if (lift > 0.25 || (danger && lift > 0.05) || (lift > 0.12 && rng() < 0.5)) return best.id;
+    return null;
+  }
+
+  return { TIER_STARS, CARDS, BY_ID, newMatch, newRound, useCard, rollEnd, resolve, botChoose };
+});
