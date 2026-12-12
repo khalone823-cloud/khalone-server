@@ -12,7 +12,7 @@ app.get('/health', (_q, r) => r.send('ok'));
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' } });
 
-const TARGET = 5;            // 먼저 5라운드 이기면 승리
+const TARGET = 10;           // 먼저 10라운드 이기면 승리
 const rooms = new Map();
 let quickRoom = null;
 
@@ -123,7 +123,7 @@ io.on('connection', sock => {
       if (!rooms.has(r.code)) return;
       r.round++; r.first = 1 - r.first; r.turn = r.first; r.m.round = Rules.newRound();
       io.to(r.code).emit('newRound', { round: r.round, turn: r.turn });
-    }, 6500);
+    }, 2600);
   });
 
   sock.on('rematch', () => {
