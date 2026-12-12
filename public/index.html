@@ -110,7 +110,7 @@ input:focus{border-color:#111;background:#fff}
 .t1 .foil{opacity:.12}.t2 .foil{opacity:.24}.t3 .foil{opacity:.34}.t4 .foil{opacity:.42}.t5 .foil{opacity:.55}
 .flycard{position:fixed;left:50%;bottom:-60px;width:44px;height:62px;border-radius:6px;border:3px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,.25);z-index:5;pointer-events:none;animation:flyC 1.25s cubic-bezier(.2,.8,.4,1) forwards}
 @keyframes flyC{0%{transform:translate(-50%,0) rotate(0)}100%{transform:translate(calc(-50% + var(--x)),-110vh) rotate(var(--r))}}
-body.cinehide #hand,body.cinehide #hint,body.cinehide #bank,body.cinehide #autoBtn,body.cinehide #exitBtn,body.cinehide #labels{opacity:0;pointer-events:none;transition:opacity .3s}
+body.cinehide #hand,body.cinehide #hint,body.cinehide #bank,body.cinehide #autoBtn,body.cinehide #exitBtn,body.cinehide #labels,body.cinehide #power{opacity:0!important;visibility:hidden;pointer-events:none;transition:opacity .3s}
 .shop{width:min(620px,100%);max-height:92vh;overflow:auto}
 .wallet{font-size:14px;font-weight:700;color:#666;margin:-8px 0 14px}.wallet b{color:#b07d00;font-size:16px}
 #skinGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
@@ -124,6 +124,26 @@ body.cinehide #hand,body.cinehide #hint,body.cinehide #bank,body.cinehide #autoB
 .sk b{font-size:14px;font-weight:900;color:#111}.sk small{font-size:11px;color:#888;font-weight:600;line-height:1.3;min-height:28px}
 .sk em{font-style:normal;font-size:12px;font-weight:900;padding:4px 10px;border-radius:9px;background:#fff4cc;color:#8a5a00}
 .sk.has em{background:#eef}.sk.on em{background:#111;color:#fff}
+#rankList{display:flex;flex-direction:column;gap:6px;text-align:left}
+.rk{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#fafafa;border:1.5px solid #eee;font-weight:800}
+.rk .n{font-size:18px;font-weight:900;text-align:center;color:#999}.rk.top1 .n{color:#d4a017}.rk.top2 .n{color:#9aa6ba}.rk.top3 .n{color:#b87333}
+.rk .nm2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rk small{display:block;font-size:11px;color:#999;font-weight:700}
+.rk .sc{font-size:16px;font-weight:900;color:#b07d00}.rk.me{border-color:#111;background:#fff}
+#chat{position:absolute;right:18px;bottom:76px;width:min(300px,70vw);pointer-events:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#chatLog{display:flex;flex-direction:column;align-items:flex-end;gap:5px;max-height:34vh;overflow:hidden}
+.cm{max-width:100%;padding:7px 11px;border-radius:14px;font-size:13.5px;font-weight:700;background:rgba(255,255,255,.95);border:1.5px solid #eee;box-shadow:0 4px 14px rgba(0,0,0,.08);animation:cmIn .25s ease-out;word-break:break-all;transition:opacity .6s}
+.cm b{margin-right:6px;font-weight:900}.cm.me{background:#111;color:#fff;border-color:#111}.cm.op b{color:#c8102e}.cm.me b{color:#ffd84d}
+.cm.old{opacity:0}
+@keyframes cmIn{0%{transform:translateY(8px);opacity:0}}
+#chatBar{pointer-events:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#chatToggle{width:44px;height:44px;border-radius:14px;border:0;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.14);font-size:20px;cursor:pointer}
+#chatForm{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;background:rgba(255,255,255,.96);padding:8px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+#chatForm input{flex:1;min-width:150px;padding:9px 11px;font-size:14px;border-radius:10px;text-align:left}
+#chatForm button{border:0;background:#111;color:#fff;font-weight:900;border-radius:10px;padding:0 12px;font-family:inherit;cursor:pointer}
+.emotes{display:flex;flex-wrap:wrap;gap:4px;width:100%}.emotes b{font-size:12px;padding:5px 8px;border-radius:9px;background:#f2f2f2;cursor:pointer;font-weight:800}
+.pl .bub{position:absolute;top:100%;margin-top:8px;background:#111;color:#fff;font-size:13px;font-weight:800;padding:7px 11px;border-radius:12px;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis;animation:cmIn .2s}
+.pl{position:relative}.pl.right .bub{right:10px}
+@media (max-width:560px){#chat{bottom:120px;right:10px}}
 #shatter{position:fixed;inset:0;z-index:4;pointer-events:none;perspective:900px}
 #shatter i{position:absolute;display:block;animation:tileFall 1.6s cubic-bezier(.5,0,.9,.6) forwards;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
 @keyframes tileFall{0%{transform:none;opacity:1}100%{transform:translate(var(--dx),110vh) rotateX(var(--rx)) rotateY(var(--ry));opacity:.6}}
@@ -220,6 +240,7 @@ body.cine::before,body.cine::after{height:11vh}
   <div id="splash"></div>
   <div id="inspect" class="hide"></div>
   <button id="exitBtn">나가기</button>
+  <div id="chat"><div id="chatLog"></div><div id="chatBar"><button id="chatToggle" title="채팅">💬</button><form id="chatForm" class="hide"><div class="emotes"><b>GG</b><b>ㅋㅋㅋ</b><b>제발…</b><b>운빨이다</b><b>한 판 더!</b><b>😱</b><b>🔥</b></div><input id="chatIn" maxlength="80" placeholder="메시지 입력…" autocomplete="off"><button type="submit">전송</button></form></div></div>
 </div>
 
 <div id="lobby" class="ov">
@@ -236,6 +257,8 @@ body.cine::before,body.cine::after{height:11vh}
     </div>
     <button class="btn ghost" id="botBtn">🤖 AI와 연습하기</button>
     <button class="btn ghost" id="skinBtn">🎲 주사위 스킨</button>
+    <button class="btn ghost" id="rankBtn">🏅 랭킹</button>
+    <div id="myRank" style="font-size:13px;font-weight:800;color:#b07d00;margin-top:10px"></div>
     <div id="status"><i></i>서버 연결 중…</div>
     <div id="ver" style="font-size:11px;color:#bbb;margin-top:6px;font-weight:700"></div>
   </div>
@@ -260,18 +283,29 @@ body.cine::before,body.cine::after{height:11vh}
   </div>
 </div>
 
+<div id="rankOv" class="ov hide">
+  <div class="card shop">
+    <h1 style="font-size:28px">🏅 랭킹</h1>
+    <div class="sub">온라인 대전 · 승리 +100점 · 패배 −50점</div>
+    <div id="rankMe" class="wallet"></div>
+    <div id="rankList"></div>
+    <button class="btn" id="rankClose" style="margin-top:14px">닫기</button>
+  </div>
+</div>
+
 <div id="overOv" class="ov hide">
   <div class="card">
     <h1 id="overTitle">승리!</h1>
     <div class="big" id="overScore" style="letter-spacing:.05em">3 : 1</div>
     <div class="muted" id="overSub"></div>
+    <div id="overRate" style="margin-top:10px;font-weight:900;font-size:18px"></div>
     <button class="btn" id="rematchBtn" style="margin-top:20px">🔁 재대결</button>
     <button class="btn ghost" id="lobbyBtn">로비로</button>
   </div>
 </div>
 <div id="toast"></div>
 
-<script src="rules.js?v=2026-12-12c"></script>
+<script src="rules.js?v=2026-12-13a"></script>
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -286,7 +320,8 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const W = 6.2, D = 5.4;           // 테이블 반폭/반깊이
 const S = 1.2, H = S / 2;         // 주사위 크기
 const HAND_Y = 2.8;               // 손에 쥔 높이
-const HX = W - 2.4, HZ = D - 2.2; // 손 이동 한계
+const HX = W - 2.4, HZ = D - 2.2; // 손 이동 한계 (주사위 2개 기준)
+const hxFor = set => Math.max(.5, W - 1.4 - handR(set.dice.length)), hzFor = set => Math.max(.5, D - 1.3 - handR(set.dice.length));
 const STYLES = [
   { bg: '#f7f2e7', pip: '#161616', one: '#d0142c', rough: .34, css: '#efe6d2' },
   { bg: '#9e0b22', pip: '#fdf8ee', one: '#fdf8ee', rough: .28, css: '#c8102e' },
@@ -397,7 +432,7 @@ const makeMats = st => FACE_OF_GROUP.map(n => new THREE.MeshPhysicalMaterial({
 }));
 // 카드 규칙(서버와 공용) + 바뀐 주사위 재질
 const Rules = window.DiceRules;
-const NEED_RULES = '2026-12-12c';
+const NEED_RULES = '2026-12-13a';
 const RULES_OK = Rules && Rules.VERSION === NEED_RULES;
 const THEMES = {
   t0: { bg: '#f2c230', ink: '#3a2400', fx: ['#ffd84d', '#f4c430', '#ffb800', '#fff3b0'], metal: .5 },
@@ -529,14 +564,14 @@ function makeDie(mats, set, idx) {
   body.isDie = true; body.setRef = set; body.lastSnd = 0;
   const boxShape = body.shapes[0];
   world.addBody(body);
-  const d = { mesh, blob, ring, body, av: new THREE.Vector3(), scale: 0, scaleT: 0, label: null, win: false, aura: false, boost: null, mats, idx, boxShape, tetra: false };
+  const d = { mesh, blob, ring, body, av: new THREE.Vector3(), scale: 0, scaleT: 0, label: null, win: false, aura: false, boost: null, mats, idx, boxShape, tetra: false, pending: true };
   hideBody(d);
   body.addEventListener('collide', e => onCollide(body, e));
   return d;
 }
 function hideBody(d) {
   setStatic(d.body, true);
-  d.body.position.set(d.idx * 4 - 6, -60, d.body.setRef.seat * 4);
+  d.body.position.set(d.idx * 4 - 12, -60, d.body.setRef.seat * 4);
   d.body.aabbNeedsUpdate = true;
 }
 const sets = [0, 1].map(seat => {
@@ -544,12 +579,28 @@ const sets = [0, 1].map(seat => {
     auto: null, flyT: 0, calmT: 0, nudges: 0, values: null, frames: [], final: null, base: null, playIdx: 0,
     streamStart: 0, nextSend: 0, impacts: [] };
   const mats = makeMats(STYLES[seat]);
-  set.dice = [makeDie(mats, set, 0), makeDie(mats, set, 1)];
+  set.all = Array.from({ length: 6 }, (_, i) => makeDie(mats, set, i));  // 최대 6개 (추가 주사위 카드)
+  set.dice = set.all.slice(0, 2); set.count = 2;
   return set;
 });
 
+// 주사위 개수 바꾸기: 새 주사위는 손 위에 반짝이며 나타남
+function setDiceCount(set, n, fx) {
+  n = clamp(n, 2, 6); if (n === set.count) return;
+  const old = set.count; set.count = n; set.dice = set.all.slice(0, n);
+  set.all.forEach((d, i) => {
+    if (i >= n) { d.scaleT = 0; hideBody(d); if (d.label) { d.label.remove(); d.label = null; } }
+    else if (i >= old) {
+      d.mesh.material = d.mats; setTetra(d, G.phase === 'game' && G.d4[set.seat]); d.mesh.position.copy(set.hand); d.mesh.quaternion.random(); d.scale = 0; d.scaleT = 1; d.mesh.visible = true;
+      d.av.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)).normalize().multiplyScalar(1.4);
+      if (fx) { emit({ pos: set.hand, n: 30, colors: ['#ffd84d', '#ffffff', '#7df9ff'], speed: 5, life: .8, spark: .7 }); shockwave(new THREE.Vector3(set.hand.x, .05, set.hand.z), '#ffd84d', 3, .6); voice('triangle', 880 + i * 120, 1320 + i * 120, .14, .3, 0, .6); }
+    }
+  });
+}
+const handR = n => Math.max(1.05, .98 / Math.sin(Math.PI / Math.max(2, n)));  // 주사위끼리 안 겹치는 손 반경
+
 // ───────────── 게임 상태 ─────────────
-const G = { phase: 'lobby', mode: null, mySeat: 0, names: ['', ''], scores: [0, 0], target: 10, round: 1, turn: -1, net: null, token: 0, attractK: 0, cards: [[], []], stars: [0, 0], earned: [0, 0], used: [0, 0], silenced: [0, 0], d4: [0, 0] };
+const G = { phase: 'lobby', mode: null, mySeat: 0, names: ['', ''], scores: [0, 0], target: 10, round: 1, turn: -1, net: null, token: 0, attractK: 0, cards: [[], []], stars: [0, 0], earned: [0, 0], used: [0, 0], silenced: [0, 0], d4: [0, 0], extra: [0, 0] };
 // 진행 중인 연출 잠금들 (숫자를 직접 더하고 빼다 −1로 꼬이던 문제 해결)
 G.locks = new Map();
 Object.defineProperty(G, 'anim', { get() { return G.locks.size; }, set(v) { if (!v) G.locks.clear(); } });
@@ -658,7 +709,7 @@ function skinMats(skin, seat) {
 }
 function applySkin(seat, skin) {
   const mats = skinMats(skin, seat), set = sets[seat]; set.skin = skin;
-  set.dice.forEach(d => { const wasBase = d.mesh.material === d.mats; d.mats = mats; if (wasBase && !d.boost) d.mesh.material = mats; });
+  set.all.forEach(d => { const wasBase = d.mesh.material === d.mats; d.mats = mats; if (wasBase && !d.boost) d.mesh.material = mats; });
 }
 function rainbowStep(t) { rainbowMats.forEach((m, i) => m.color.setHSL((t * .12 + i * .04) % 1, .7, .78)); }
 // 스킨 미리보기 그림 (5의 면)
@@ -773,11 +824,12 @@ function tetraUpQuat(v) { // 값 v인 꼭짓점이 위로 오도록
 }
 
 // ───────────── 세트 상태 전환 ─────────────
-function clearLabels(set) { set.values = null; for (const d of set.dice) { if (d.label) d.label.remove(); d.label = null; d.win = false; d.aura = false; if (d.boost && d.boost.resolve) d.boost.resolve(); d.boost = null; d.chain = null; d.mesh.material = d.tetra ? tetraMats : d.mats; d.ring.material.color.set(0xffb800); } }
+function clearLabels(set) { set.values = null; for (const d of set.all) { if (d.label) d.label.remove(); d.label = null; d.win = false; d.aura = false; if (d.boost && d.boost.resolve) d.boost.resolve(); d.boost = null; d.chain = null; d.mesh.material = d.tetra ? tetraMats : d.mats; d.ring.material.color.set(0xffb800); } }
 function startHover(set) {
   set.state = 'hover'; set.energy = 0; set.auto = null; set.values = null; set.frames = []; set.final = null; set.base = null; set.nudges = 0; set.impacts = []; set.rolled = false; set.hoverAt = performance.now();
   clearLabels(set);
-  set.hand.set(0, HAND_Y, side(set.seat) * HZ); set.handTarget.copy(set.hand);
+  set.hand.set(0, HAND_Y, side(set.seat) * Math.min(HZ, D - 1.3 - handR(2 + (G.phase === 'game' ? (G.extra[set.seat] || 0) : 0)))); set.handTarget.copy(set.hand);
+  setDiceCount(set, G.phase === 'game' ? 2 + (G.extra[set.seat] || 0) : 2);
   set.dice.forEach((d, i) => {
     setTetra(d, G.phase === 'game' && G.d4[set.seat]);
     d.scaleT = 1; d.mesh.visible = true; hideBody(d);
@@ -789,7 +841,8 @@ function clearTable() {
   for (const set of sets) {
     set.state = 'hidden'; set.auto = null; set.frames = []; set.final = null; set.rolled = false;
     clearLabels(set);
-    for (const d of set.dice) { d.scaleT = 0; hideBody(d); setTimeout(() => { if (d.scaleT === 0) setTetra(d, false); }, 400); }
+    for (const d of set.all) { d.scaleT = 0; hideBody(d); if (d.label) { d.label.remove(); d.label = null; } setTimeout(() => { if (d.scaleT === 0) setTetra(d, false); }, 400); }
+    set.count = 2; set.dice = set.all.slice(0, 2);
   }
   $('sumL').textContent = '–'; $('sumR').textContent = '–';
 }
@@ -833,7 +886,7 @@ function syncMesh(d) {
   d.mesh.quaternion.set(d.body.quaternion.x, d.body.quaternion.y, d.body.quaternion.z, d.body.quaternion.w);
 }
 function finishRemote(set) {
-  if (set.final.poses && set.final.poses.length === 14) set.dice.forEach((d, i) => applyPose(d, set.final.poses, i * 7));
+  if (set.final.poses && set.final.poses.length) { setDiceCount(set, set.final.poses.length / 7); set.dice.forEach((d, i) => { if (i * 7 < set.final.poses.length) applyPose(d, set.final.poses, i * 7); }); }
   set.dice.forEach(d => { d.scaleT = 1; d.mesh.visible = true; bodyFromMesh(d); setStatic(d.body, true); });
   set.state = 'rest'; set.rolled = true;
   showValues(set, set.final.values);
@@ -855,11 +908,11 @@ function setLabel(d, set, v, pop) {
 }
 function updateSum(set, fanfare) {
   if (!set.values || G.phase !== 'game') return;
-  const v = set.values, sum = v[0] + v[1], el = set.seat === G.mySeat ? $('sumL') : $('sumR');
+  const v = set.values, sum = v.reduce((a, b) => a + b, 0), el = set.seat === G.mySeat ? $('sumL') : $('sumR');
   el.textContent = sum; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
   if (!fanfare) return;
   tone(880, .12, .18, 'triangle'); tone(1320, .07, .22, 'sine', .05);
-  if (v[0] === v[1]) { const f = $('flair'); f.textContent = v[0] === 6 ? 'DOUBLE SIX!!' : v[0] > 6 ? 'MEGA DOUBLE!' : 'DOUBLE!'; f.classList.remove('show'); void f.offsetWidth; f.classList.add('show'); [1047, 1319, 1568].forEach((q, i) => tone(q, .1, .2, 'square', i * .06)); }
+  if (v.every(x => x === v[0])) { const f = $('flair'); f.textContent = v.length > 2 ? (v.length === 3 ? 'TRIPLE!' : v.length + '연속 같은 눈!!') : v[0] === 6 ? 'DOUBLE SIX!!' : v[0] > 6 ? 'MEGA DOUBLE!' : 'DOUBLE!'; f.classList.remove('show'); void f.offsetWidth; f.classList.add('show'); [1047, 1319, 1568].forEach((q, i) => tone(q, .1, .2, 'square', i * .06)); }
 }
 
 // ───────────── 원격 재생 큐 ─────────────
@@ -887,7 +940,7 @@ canvas.addEventListener('pointerdown', e => {
   canvas.setPointerCapture(e.pointerId);
   pDown = true; hist.length = 0; lastPV = null; lastPT = performance.now();
   const me = meSet(); grab(me);
-  me.handTarget.set(clamp(p.x, -HX, HX), HAND_Y, clamp(p.z, -HZ, HZ));
+  me.handTarget.set(clamp(p.x, -hxFor(me), hxFor(me)), HAND_Y, clamp(p.z, -hzFor(me), hzFor(me)));
   hist.push({ t: performance.now(), x: p.x, z: p.z });
   $('power').classList.add('show'); $('hint').classList.add('hide');
   canvas.className = 'grab';
@@ -896,7 +949,7 @@ canvas.addEventListener('pointermove', e => {
   if (!pDown) { canvas.className = canGrab() ? 'can' : ''; return; }
   const p = pointerWorld(e); if (!p) return;
   const now = performance.now(), me = meSet();
-  me.handTarget.set(clamp(p.x, -HX, HX), HAND_Y, clamp(p.z, -HZ, HZ));
+  me.handTarget.set(clamp(p.x, -hxFor(me), hxFor(me)), HAND_Y, clamp(p.z, -hzFor(me), hzFor(me)));
   const prev = hist[hist.length - 1];
   hist.push({ t: now, x: p.x, z: p.z });
   while (hist.length > 2 && now - hist[0].t > 140) hist.shift();
@@ -932,7 +985,7 @@ function handStep(set, dt, t) {
     if (set.auto) {
       const a = set.auto; a.t += dt;
       const k = Math.min(1, a.t * 3), s = side(set.seat);
-      set.handTarget.set(Math.sin(a.t * 27) * 1.3 * k, HAND_Y, s * HZ + Math.cos(a.t * 21) * 0.55 * k);
+      set.handTarget.set(Math.sin(a.t * 27) * 1.3 * k, HAND_Y, s * hzFor(set) + Math.cos(a.t * 21) * 0.55 * k);
       set.energy = Math.min(1, set.energy + dt * 1.5);
       if (a.t > a.dur) { throwSet(set, rand(-4, 4), -s * rand(12, 18)); return; }
     }
@@ -945,9 +998,9 @@ function handStep(set, dt, t) {
   const e = set.energy, held = set.state === 'held';
   set.phase += dt * (held ? 3 + e * 16 : 1.3);
   set.dice.forEach((d, i) => {
-    const a = set.phase + i * Math.PI;
+    const n_ = set.dice.length, rr = handR(n_), a = set.phase + i * Math.PI * 2 / n_;
     const bob = held ? Math.sin(set.phase * 1.7 + i * 2) * .3 * e : Math.sin(t * 2.2 + i * 1.3) * .18;
-    d.mesh.position.set(set.hand.x + Math.cos(a) * 1.05, set.hand.y + bob, set.hand.z + Math.sin(a) * .95);
+    d.mesh.position.set(set.hand.x + Math.cos(a) * rr, set.hand.y + bob, set.hand.z + Math.sin(a) * (n_ > 2 ? rr : .95));
     const spin = held ? 1.5 + e * 14 : 1;
     tq.setFromAxisAngle(tv.copy(d.av).normalize(), d.av.length() * spin * dt);
     d.mesh.quaternion.premultiply(tq);
@@ -966,13 +1019,13 @@ function remoteStep(set, now) {
   }
   const i = set.playIdx, A = F[i], B = F[i + 1];
   if (!B) {
-    set.dice.forEach((d, j) => applyPose(d, A.p, j * 7));
+    set.dice.forEach((d, j) => { if (j * 7 < A.p.length) applyPose(d, A.p, j * 7); });
     if (set.final && rt >= A.t) finishRemote(set);
     return;
   }
   const k = clamp((rt - A.t) / Math.max(1e-4, B.t - A.t), 0, 1);
   set.dice.forEach((d, j) => {
-    const o = j * 7;
+    const o = j * 7; if (o >= A.p.length || o >= B.p.length) return;
     d.mesh.position.set(A.p[o] + (B.p[o] - A.p[o]) * k, A.p[o + 1] + (B.p[o + 1] - A.p[o + 1]) * k, A.p[o + 2] + (B.p[o + 2] - A.p[o + 2]) * k);
     qa.set(A.p[o + 3], A.p[o + 4], A.p[o + 5], A.p[o + 6]); qb.set(B.p[o + 3], B.p[o + 4], B.p[o + 5], B.p[o + 6]);
     d.mesh.quaternion.slerpQuaternions(qa, qb, k);
@@ -1082,10 +1135,11 @@ function frame(now) {
   watchdog(now);
   streamStep(now);
 
-  for (const set of sets) for (const d of set.dice) if (d.boost) boostStep(d, dt);
+  for (const set of sets) for (const d of set.all) if (d.boost) boostStep(d, dt);
   // 스케일 애니메이션, 그림자 블롭, 링, 라벨
   let fx = 0, fz = 0, fn = 0;
-  for (const set of sets) for (const d of set.dice) {
+  for (const set of sets) for (const d of set.all) {
+    if (!d.mesh.visible && d.scaleT === 0 && !d.label) { if (d.blob.visible) d.blob.visible = false; if (d.ring.visible) d.ring.visible = false; continue; }  // 숨은 주사위는 건너뜀
     d.scale += (d.scaleT - d.scale) * (1 - Math.exp(-dt * (d.scaleT ? 12 : 16)));
     if (d.scaleT === 0 && d.scale < 0.02) { d.scale = 0; d.mesh.visible = false; }
     if (!d.boost) d.mesh.scale.setScalar(Math.max(0.001, d.scale));
@@ -1101,9 +1155,12 @@ function frame(now) {
     if (d.ring.visible) { d.ring.position.set(p.x, 0.01, p.z); const k = 1 + Math.sin(t * 5) * .06; d.ring.scale.setScalar(k); d.ring.material.opacity = .55 + Math.sin(t * 5) * .25; }
     if (d.label) {
       proj.copy(p); proj.y += S * 1.05; proj.project(camera);
-      d.label.style.transform = `translate(${(proj.x + 1) / 2 * innerWidth}px,${(1 - proj.y) / 2 * innerHeight}px)`;
+      const tr = `translate(${((proj.x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - proj.y) / 2 * innerHeight).toFixed(1)}px)`;
+      if (d.lastTr !== tr) { d.label.style.transform = tr; d.lastTr = tr; }  // 바뀔 때만 DOM 갱신
     }
     if (set.state === 'flying' || set.state === 'remote' || set.state === 'held') { fx += p.x; fz += p.z; fn++; }
+    // 빠르게 구르는 주사위 뒤에 잔상 입자 (품질)
+    if (set.state === 'flying' && d.body.velocity.lengthSquared() > 64 && Math.random() < .5) emit({ pos: p, n: 1, colors: ['#ffffff', '#dfe3ea'], speed: .3, grav: 0, drag: 3, life: .35, size: .28, dust: true });
   }
   confStep(dt); partStep(dt); fxStep(dt); voidStep(dt, t); if (rainbowMats.length) rainbowStep(t);
 
@@ -1573,6 +1630,55 @@ const ART = {
   timewarp: sv(`<path d="M30 10 H70 L54 40 L70 70 H30 L46 40 Z" fill="#f6ecff" stroke="#8b3fd9" stroke-width="4"/><path d="M36 64 Q50 52 64 64 Z" fill="#d7b0ff"/>${[18, 26, 34].map((r, k) => `<path d="M${50 - r} 40 A${r} ${r} 0 0 1 ${50 + r} 40" fill="none" stroke="#ffd84d" stroke-width="2" opacity="${.9 - k * .25}" transform="rotate(${k * 40} 50 40)"/>`).join('')}`),
   abyss: sv(`<rect width="100" height="80" fill="#0a0005"/><path d="M30 76 V30 Q50 6 70 30 V76 Z" fill="#14000a" stroke="#ff1f3d" stroke-width="3"/><ellipse cx="50" cy="52" rx="12" ry="18" fill="#000"/>${[0, 1, 2, 3, 4].map(k => `<circle cx="${40 + k * 5}" cy="${48 + (k % 2) * 6}" r="1.6" fill="#ff1f3d"/>`).join('')}<path d="M20 76 Q50 66 80 76" stroke="#4de8ff" stroke-width="2" fill="none"/>`),
   orbital: sv(`<rect width="100" height="80" fill="#02030a"/>${[[10, 12], [88, 8], [70, 70], [20, 64], [46, 6], [94, 46]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1" fill="#fff"/>`).join('')}<circle cx="80" cy="18" r="9" fill="#fff1c0"/><circle cx="80" cy="18" r="14" fill="#ffb84d" opacity=".25"/><g transform="rotate(-28 40 34)"><ellipse cx="40" cy="34" rx="16" ry="5" fill="none" stroke="#7df9ff" stroke-width="2.5"/><rect x="34" y="28" width="12" height="12" rx="2" fill="#c9d1df"/><rect x="44" y="31" width="22" height="6" rx="2" fill="#2a3142"/><rect x="18" y="31" width="12" height="2" fill="#1d3f8a"/><rect x="50" y="31" width="0" height="0"/></g><path d="M60 26 L30 78" stroke="#bff8ff" stroke-width="5" stroke-linecap="round"/><path d="M60 26 L30 78" stroke="#7df9ff" stroke-width="11" stroke-linecap="round" opacity=".35"/><circle cx="30" cy="76" r="7" fill="#fff" opacity=".9"/>`, glow('#7df9ff')),
+  pebble: sv(`<ellipse cx="38" cy="50" rx="22" ry="14" fill="#9aa6ba"/><ellipse cx="64" cy="40" rx="16" ry="11" fill="#c9d1df"/><ellipse cx="34" cy="45" rx="8" ry="3" fill="#fff" opacity=".5"/><ellipse cx="60" cy="36" rx="5" ry="2" fill="#fff" opacity=".6"/><text x="80" y="22" font-size="13" font-weight="900" fill="#3a2400">+2</text>`),
+  even: sv(`${die(14, 22, 30, '#fff', '#222', 2, -8)}${die(56, 22, 30, '#fff', '#222', 4, 8)}<text x="50" y="72" font-size="13" font-weight="900" text-anchor="middle" fill="#3a2400">짝수 +3</text>`),
+  odd: sv(`${die(14, 22, 30, '#fff', '#222', 3, -8)}${die(56, 22, 30, '#fff', '#222', 5, 8)}<text x="50" y="72" font-size="13" font-weight="900" text-anchor="middle" fill="#3a2400">홀수 +4</text>`),
+  reroll: sv(`${die(30, 20, 34, '#fff', '#222', 4, 20)}<path d="M18 40 A32 32 0 0 1 82 30" fill="none" stroke="#c98a00" stroke-width="4"/><polygon points="82,20 90,34 74,34" fill="#c98a00"/><path d="M82 52 A32 32 0 0 1 18 60" fill="none" stroke="#c98a00" stroke-width="4" stroke-dasharray="5 4"/>`),
+  magnifier: sv(`<circle cx="42" cy="36" r="22" fill="#e8f4ff" stroke="#5a6478" stroke-width="5"/><path d="M58 52 L82 74" stroke="#7a5a3a" stroke-width="9" stroke-linecap="round"/>${die(30, 24, 24, '#fff', '#222', 6)}`),
+  sticky: sv(`<path d="M20 30 Q30 10 50 18 Q70 8 80 28 Q90 50 70 56 Q72 70 58 66 Q50 76 40 66 Q24 70 26 56 Q10 48 20 30 Z" fill="#b6ff9a" stroke="#4a9a2a" stroke-width="3"/>${die(38, 28, 22, '#fff', '#222', 5, 15)}<path d="M30 60 Q32 72 36 66 M64 60 Q62 74 58 68" stroke="#4a9a2a" stroke-width="3" fill="none"/>`),
+  sneeze: sv(`<circle cx="34" cy="40" r="20" fill="#ffd8b0" stroke="#c98a5a" stroke-width="3"/><path d="M26 34 L32 36 M42 34 L36 36" stroke="#2a1036" stroke-width="3"/><ellipse cx="34" cy="48" rx="5" ry="4" fill="#2a1036"/>${[[60, 36], [70, 44], [80, 32], [76, 54], [88, 44]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#9cc2ff"/>`).join('')}`),
+  clover: sv(`${[[0, -1], [1, 0], [0, 1], [-1, 0]].map(([dx, dy]) => `<circle cx="${50 + dx * 13}" cy="${36 + dy * 13}" r="13" fill="#2fd27a" stroke="#0b6e4a" stroke-width="2"/>`).join('')}<path d="M50 40 Q54 60 46 76" stroke="#0b6e4a" stroke-width="4" fill="none"/><circle cx="50" cy="36" r="4" fill="#ffd84d"/>`),
+  boomerang: sv(`<path d="M20 60 Q30 18 70 14 Q60 26 58 34 Q40 36 34 64 Z" fill="#ff8a3d" stroke="#8a3a00" stroke-width="3"/><path d="M74 40 A20 20 0 0 1 60 70" fill="none" stroke="#9aa6ba" stroke-width="3" stroke-dasharray="4 4"/><polygon points="56,66 64,74 66,62" fill="#9aa6ba"/>`),
+  snowflake: sv(`${[0, 60, 120].map(r => `<g transform="rotate(${r} 50 40)"><path d="M50 12 V68 M44 20 L50 26 L56 20 M44 60 L50 54 L56 60" stroke="#6cc6ff" stroke-width="4" fill="none" stroke-linecap="round"/></g>`).join('')}<text x="84" y="74" font-size="16" font-weight="900" fill="#0d3a66">3</text>`),
+  drum: sv(`<ellipse cx="50" cy="30" rx="28" ry="9" fill="#fff6cf" stroke="#8a3a00" stroke-width="3"/><path d="M22 30 V58 Q50 72 78 58 V30" fill="#e0103a" stroke="#8a3a00" stroke-width="3"/><path d="M22 38 L38 64 L54 38 L70 64 L78 46" stroke="#ffd84d" stroke-width="2" fill="none"/><path d="M66 6 L48 26 M84 10 L60 28" stroke="#7a5a3a" stroke-width="4" stroke-linecap="round"/>`),
+  compass: sv(`<circle cx="50" cy="40" r="30" fill="#fff6cf" stroke="#c98a00" stroke-width="4"/><polygon points="50,14 56,40 50,66 44,40" fill="#e0103a"/><polygon points="50,40 56,40 50,66 44,40" fill="#3a2400"/><circle cx="50" cy="40" r="4" fill="#ffd84d"/><text x="50" y="12" font-size="9" font-weight="900" text-anchor="middle" fill="#3a2400">N</text>`),
+  cannonball: sv(`<rect x="10" y="40" width="44" height="18" rx="6" fill="#2a3142" transform="rotate(-20 32 49)"/><circle cx="20" cy="60" r="10" fill="#7a5a3a"/><circle cx="72" cy="28" r="12" fill="#1a1a1a"/><path d="M50 38 L60 32" stroke="#ff8a3d" stroke-width="4"/><circle cx="68" cy="24" r="3" fill="#fff" opacity=".5"/>`),
+  eagle: sv(`<path d="M10 40 Q30 20 50 34 Q70 20 90 40 Q70 34 58 44 L50 60 L42 44 Q30 34 10 40 Z" fill="#7a5a3a" stroke="#3a2a1a" stroke-width="2"/><circle cx="50" cy="36" r="8" fill="#fff"/><circle cx="50" cy="36" r="4" fill="#ffb800"/><circle cx="50" cy="36" r="1.8" fill="#000"/>`),
+  storm: sv(`<path d="M16 30 Q24 12 46 18 Q62 6 76 22 Q92 24 86 38 H14 Q6 34 16 30 Z" fill="#3a4258"/><polygon points="40,38 30,58 40,58 34,76 54,50 44,50 50,38" fill="#ffd84d"/>${[60, 70, 80].map(x => `<path d="M${x} 44 L${x - 4} 56" stroke="#6cc6ff" stroke-width="3" stroke-linecap="round"/>`).join('')}`),
+  potion: sv(`<path d="M42 10 H58 V24 Q76 32 76 50 Q76 72 50 72 Q24 72 24 50 Q24 32 42 24 Z" fill="#f6ecff" stroke="#3d1470" stroke-width="3"/><path d="M26 50 Q50 40 74 50 Q74 70 50 70 Q26 70 26 50 Z" fill="#19b37a"/><text x="50" y="64" font-size="14" font-weight="900" text-anchor="middle" fill="#fff">8</text><rect x="40" y="6" width="20" height="6" rx="2" fill="#7a5a3a"/>`),
+  reaction: sv(`${[[20, 40], [50, 22], [80, 40], [50, 58]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#19b37a" stroke="#0b6e4a" stroke-width="2"/>`).join('')}<path d="M28 36 L42 26 M58 26 L72 36 M72 44 L58 54 M42 54 L28 44" stroke="#ffd84d" stroke-width="3"/>`),
+  hourglass: sv(`<path d="M30 8 H70 L54 40 L70 72 H30 L46 40 Z" fill="#d9fff0" stroke="#0b6e4a" stroke-width="4"/><path d="M36 66 Q50 54 64 66 Z" fill="#c8a165"/><path d="M40 14 H60 L50 30 Z" fill="#c8a165"/><text x="84" y="44" font-size="14" font-weight="900" fill="#0b6e4a">+7</text>`),
+  twister: sv(`${[34, 28, 22, 16, 10].map((w, k) => `<ellipse cx="${50 + (k % 2 ? 4 : -4)}" cy="${16 + k * 13}" rx="${w}" ry="6" fill="none" stroke="#9aa6ba" stroke-width="4"/>`).join('')}`),
+  forge: sv(`<path d="M20 60 H80 L74 50 H26 Z" fill="#3a3a3a"/><rect x="34" y="40" width="32" height="10" rx="2" fill="#5a5a5a"/>${die(40, 22, 20, '#ff8a3d', '#fff', 3)}<path d="M70 10 L56 26" stroke="#7a5a3a" stroke-width="5" stroke-linecap="round"/><rect x="62" y="4" width="18" height="10" rx="2" fill="#5a6478" transform="rotate(-40 71 9)"/>`),
+  spike: sv(`<rect x="10" y="58" width="80" height="12" fill="#5a4030"/>${[0, 1, 2, 3, 4, 5].map(k => `<polygon points="${16 + k * 13},58 ${22 + k * 13},28 ${28 + k * 13},58" fill="#c9d1df" stroke="#5a6478" stroke-width="2"/>`).join('')}<text x="50" y="22" font-size="13" font-weight="900" text-anchor="middle" fill="#e0103a">−8</text>`),
+  bet: sv(`${[0, 1, 2].map(k => `<ellipse cx="50" cy="${60 - k * 9}" rx="22" ry="7" fill="${['#e0103a', '#2f6fe0', '#19b37a'][k]}" stroke="#fff" stroke-width="2"/>`).join('')}<text x="50" y="26" font-size="16" font-weight="900" text-anchor="middle" fill="#0b6e4a">★×3</text>`),
+  titan: sv(`<rect x="20" y="10" width="60" height="26" rx="5" fill="#5a6478" stroke="#2a3142" stroke-width="3"/><rect x="45" y="36" width="10" height="38" rx="3" fill="#7a5a3a"/>${die(6, 52, 22, '#2f6fe0', '#fff', 6, -12)}<path d="M24 14 H76" stroke="#9cc2ff" stroke-width="3"/>`),
+  avalanche: sv(`<polygon points="10,70 46,14 90,70" fill="#dce9ff" stroke="#9cc2ff" stroke-width="3"/><polygon points="38,26 46,14 56,28 48,24" fill="#fff"/>${[[30, 60], [52, 56], [70, 64], [42, 66]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#fff" stroke="#9cc2ff" stroke-width="2"/>`).join('')}`),
+  mirage: sv(`<rect width="100" height="80" fill="#fff3c4"/><path d="M0 56 Q25 48 50 56 T100 56 V80 H0 Z" fill="#f2c96a"/>${die(40, 22, 22, '#2f6fe0', '#fff', 5)}<g opacity=".35" transform="translate(0 50) scale(1 -.6)">${die(40, -22, 22, '#2f6fe0', '#fff', 5)}</g>`),
+  thunderlord: sv(`<path d="M50 4 L58 30 L50 74 L42 30 Z" fill="#ffd84d" stroke="#c98a00" stroke-width="2"/><polygon points="62,20 50,44 60,44 52,64 74,36 64,36 70,20" fill="#9cc2ff"/><polygon points="38,20 26,44 36,44 28,64 50,36 40,36 46,20" fill="#9cc2ff" opacity=".6"/>`),
+  gemrain: sv(`${[[22, 18, '#e0103a'], [50, 10, '#2f6fe0'], [76, 22, '#19b37a'], [34, 46, '#8b3fd9'], [64, 48, '#ffb800'], [50, 70, '#ff3b5c']].map(([x, y, c]) => `<polygon points="${x},${y - 9} ${x + 8},${y} ${x},${y + 9} ${x - 8},${y}" fill="${c}" stroke="#fff" stroke-width="2"/>`).join('')}`),
+  megajackpot: sv(`<rect x="8" y="16" width="84" height="50" rx="8" fill="#2f6fe0" stroke="#ffd84d" stroke-width="4"/>${[30, 70].map(x => die(x - 13, 28, 26, '#fff', '#222', 6)).join('')}<text x="50" y="12" font-size="12" font-weight="900" text-anchor="middle" fill="#163b8c">×10</text>`),
+  bastion: sv(`<rect x="18" y="26" width="64" height="46" fill="#9aa6ba" stroke="#3a4258" stroke-width="3"/>${[0, 1, 2, 3].map(k => `<rect x="${18 + k * 17}" y="14" width="11" height="14" fill="#9aa6ba" stroke="#3a4258" stroke-width="3"/>`).join('')}<path d="M42 72 V54 Q50 46 58 54 V72" fill="#3a4258"/>${[[28, 40], [66, 40]].map(([x, y]) => `<rect x="${x}" y="${y}" width="6" height="10" fill="#3a4258"/>`).join('')}`),
+  hydra: sv(`${[-1, 0, 1].map(k => `<path d="M50 74 Q${50 + k * 10} 50 ${50 + k * 26} ${20 + Math.abs(k) * 8}" stroke="#19b37a" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="${50 + k * 26}" cy="${20 + Math.abs(k) * 8}" r="8" fill="#19b37a"/><circle cx="${52 + k * 26}" cy="${18 + Math.abs(k) * 8}" r="2" fill="#ffd84d"/>`).join('')}`),
+  kraken: sv(`<rect width="100" height="80" fill="#0d3a66"/>${[0, 1, 2, 3].map(k => `<path d="M${15 + k * 22} 80 Q${5 + k * 22} 50 ${22 + k * 22} 34 Q${32 + k * 22} 22 ${22 + k * 22} 12" stroke="#8b3fd9" stroke-width="7" fill="none" stroke-linecap="round"/>`).join('')}${die(40, 8, 18, '#fff', '#222', 3, 25)}`),
+  starfall: sv(`<rect width="100" height="80" fill="#1a1030"/>${[[20, 10], [44, 4], [70, 14]].map(([x, y]) => `<path d="M${x - 12} ${y - 8} L${x + 8} ${y + 26}" stroke="#ffd84d" stroke-width="4" stroke-linecap="round" opacity=".7"/>${star(x + 10, y + 30, 7, '#fff3b0')}`).join('')}<text x="76" y="74" font-size="14" font-weight="900" fill="#ffd84d">+25</text>`),
+  idol: sv(`<rect x="34" y="60" width="32" height="12" fill="#c98a00"/><path d="M38 60 V36 Q38 22 50 22 Q62 22 62 36 V60 Z" fill="#ffd84d" stroke="#8a5a00" stroke-width="3"/><circle cx="50" cy="16" r="8" fill="#ffd84d" stroke="#8a5a00" stroke-width="3"/><text x="50" y="50" font-size="13" font-weight="900" text-anchor="middle" fill="#8a5a00">30</text>`),
+  nullvoid: sv(`<rect width="100" height="80" fill="#05030c"/><circle cx="50" cy="40" r="26" fill="#000" stroke="#8b3fd9" stroke-width="3"/><circle cx="50" cy="40" r="32" fill="none" stroke="#8b3fd9" stroke-width="1.5" opacity=".5"/>${[0, 1, 2, 3, 4, 5].map(k => { const a = k / 6 * 6.283; return `<circle cx="${50 + Math.cos(a) * 38}" cy="${40 + Math.sin(a) * 30}" r="2" fill="#d7b0ff"/>`; }).join('')}`),
+  emperor: sv(`<path d="M14 62 L18 22 L34 40 L50 12 L66 40 L82 22 L86 62 Z" fill="#ffd84d" stroke="#8b3fd9" stroke-width="3"/><rect x="14" y="60" width="72" height="10" fill="#8b3fd9"/>${[30, 50, 70].map(x => `<circle cx="${x}" cy="48" r="5" fill="#e0103a"/>`).join('')}<text x="50" y="78" font-size="9" font-weight="900" text-anchor="middle" fill="#fff">승점 4</text>`),
+  timestop: sv(`<circle cx="50" cy="40" r="30" fill="#f6ecff" stroke="#8b3fd9" stroke-width="4"/><path d="M50 40 V20 M50 40 L64 46" stroke="#3d1470" stroke-width="4" stroke-linecap="round"/><rect x="18" y="8" width="64" height="64" fill="none" stroke="#9cc2ff" stroke-width="3" stroke-dasharray="6 5"/><rect x="40" y="62" width="8" height="12" fill="#3d1470"/><rect x="52" y="62" width="8" height="12" fill="#3d1470"/>`),
+  worldtree: sv(`<rect width="100" height="80" fill="#1a0a10"/><path d="M46 78 V44 Q46 34 40 28 M54 78 V44 Q54 34 60 28" stroke="#8a5a3a" stroke-width="6" fill="none"/><circle cx="50" cy="24" r="20" fill="#2fd27a"/><circle cx="32" cy="32" r="12" fill="#19b37a"/><circle cx="68" cy="32" r="12" fill="#19b37a"/>${[[44, 18], [58, 26], [50, 32]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.4" fill="#ffd84d"/>`).join('')}`),
+  ragnarok: sv(`<rect width="100" height="80" fill="#14000a"/><circle cx="50" cy="44" r="22" fill="#ff3b00"/><circle cx="50" cy="44" r="14" fill="#ffd84d"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(k => { const a = k / 8 * 6.283; return `<path d="M${50 + Math.cos(a) * 26} ${44 + Math.sin(a) * 26} L${50 + Math.cos(a) * 40} ${44 + Math.sin(a) * 40}" stroke="#ff1f3d" stroke-width="3"/>`; }).join('')}<path d="M0 70 L20 62 L34 72 L56 60 L76 70 L100 64 V80 H0 Z" fill="#000"/>`),
+  sunforge: sv(`<rect width="100" height="80" fill="#2a0010"/><circle cx="50" cy="34" r="22" fill="#ffb800"/><circle cx="50" cy="34" r="14" fill="#fff3b0"/><path d="M22 72 H78 L70 56 H30 Z" fill="#5a5a5a" stroke="#ff8a3d" stroke-width="2"/><text x="50" y="68" font-size="11" font-weight="900" text-anchor="middle" fill="#ffd84d">×6</text>`),
+  blackstar: sv(`<rect width="100" height="80" fill="#02030a"/>${[[12, 10], [88, 14], [80, 70], [16, 66]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1" fill="#fff"/>`).join('')}<ellipse cx="50" cy="40" rx="40" ry="10" fill="none" stroke="#ff8a3d" stroke-width="3"/><circle cx="50" cy="40" r="16" fill="#000" stroke="#7df9ff" stroke-width="2"/><ellipse cx="50" cy="40" rx="40" ry="10" fill="none" stroke="#ffd84d" stroke-width="1" stroke-dasharray="2 6"/>`, glow('#7df9ff')),
+  genesis: sv(`<rect width="100" height="80" fill="#0a0f2c"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(k => { const a = k / 12 * 6.283; return `<path d="M50 40 L${50 + Math.cos(a) * 44} ${40 + Math.sin(a) * 44}" stroke="${k % 2 ? '#7df9ff' : '#ffd84d'}" stroke-width="2" opacity=".7"/>`; }).join('')}${die(32, 22, 36, '#fff', '#0a0f2c', 0)}<text x="50" y="46" font-size="17" font-weight="900" text-anchor="middle" fill="#0a0f2c">99</text>`, glow('#ffd84d')),
+  extra1: sv(`${die(14, 26, 30, '#fff', '#222', 4, -10)}${die(56, 26, 30, '#fff', '#222', 2, 8)}<circle cx="80" cy="18" r="13" fill="#2fd27a"/><path d="M80 11 V25 M73 18 H87" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`),
+  luckyextra: sv(`${die(10, 30, 26, '#fff', '#222', 3, -8)}${die(40, 30, 26, '#fff', '#222', 5, 4)}${die(70, 22, 24, '#ffd84d', '#3a2400', 6, 14)}${star(82, 14, 6, '#ff3b5c')}`),
+  extra2: sv(`<rect x="16" y="38" width="68" height="34" rx="4" fill="#c58a4d" stroke="#7a4a1a" stroke-width="3"/><path d="M16 38 L28 24 H72 L84 38" fill="#e0a868" stroke="#7a4a1a" stroke-width="3"/>${die(28, 10, 20, '#d9fff0', '#0b6e4a', 5, -15)}${die(52, 8, 20, '#d9fff0', '#0b6e4a', 3, 12)}`),
+  loaded: sv(`${die(30, 18, 40, '#2a3142', '#fff', 6)}<rect x="22" y="62" width="56" height="10" rx="3" fill="#5a6478"/><text x="50" y="76" font-size="9" font-weight="900" text-anchor="middle" fill="#fff">10 kg</text><path d="M12 30 L22 34 M88 30 L78 34" stroke="#0b6e4a" stroke-width="3"/>`),
+  extra3: sv(`<path d="M30 4 Q20 40 34 78 M70 4 Q80 40 66 78" stroke="#9cc2ff" stroke-width="3" fill="none" opacity=".7"/>${[[38, 6, 2], [46, 24, 5], [36, 42, 3], [48, 58, 6]].map(([x, y, n]) => die(x, y, 16, '#fff', '#163b8c', n, x * 3)).join('')}`),
+  diceparty: sv(`${[[14, 40, 1, '#ff3b5c'], [34, 26, 3, '#ffd84d'], [56, 38, 5, '#2fd27a'], [74, 24, 6, '#3b82f6']].map(([x, y, n, c]) => die(x, y, 18, c, '#fff', n, x)).join('')}<path d="M10 20 L16 10 M50 14 L50 4 M88 46 L96 40" stroke="#ff3b5c" stroke-width="3" stroke-linecap="round"/>${star(26, 66, 5, '#ffd84d')}${star(70, 68, 5, '#a855f7')}`),
+  dicearmy: sv(`${[0, 1, 2].map(r => [0, 1, 2].map(c2 => die(14 + c2 * 26 + r * 2, 10 + r * 22, 18, ['#8b3fd9', '#d7b0ff', '#fff'][r], r === 2 ? '#3d1470' : '#fff', 1 + ((r + c2) % 6), 0)).join('')).join('')}`),
+  golddice: sv(`${die(12, 34, 24, '#fff', '#222', 4, -8)}${die(40, 34, 24, '#fff', '#222', 2, 6)}${die(64, 14, 26, '#ffd84d', '#3a2400', 5, 12)}${die(70, 46, 22, '#ffd84d', '#3a2400', 3, -10)}<text x="84" y="12" font-size="11" font-weight="900" fill="#8b3fd9">×5</text>`),
   pact: sv(`<polygon points="50,6 70,34 50,62 30,34" fill="#8a0018" stroke="#ff1f3d" stroke-width="2"/><ellipse cx="50" cy="34" rx="30" ry="9" fill="none" stroke="#ffd84d" stroke-width="2"/><path d="M42 28 L48 30 M58 28 L52 30" stroke="#4de8ff" stroke-width="3"/><path d="M18 70 Q30 58 44 66 L56 66 Q70 58 82 70" stroke="#4de8ff" stroke-width="5" fill="none" stroke-linecap="round"/>`, glow('#ff1f3d')),
   apocalypse: sv(`<rect width="100" height="80" fill="#1a0008"/>${[[20, 8], [52, 2], [78, 12], [36, 24]].map(([x, y]) => `<path d="M${x - 14} ${y - 10} L${x} ${y}" stroke="#ff8a3d" stroke-width="5" stroke-linecap="round" opacity=".7"/><circle cx="${x}" cy="${y}" r="5" fill="#ffd84d"/>`).join('')}<path d="M0 64 L20 56 L36 66 L58 54 L78 64 L100 58 V80 H0 Z" fill="#3a0a10"/><circle cx="50" cy="60" r="10" fill="#ff3b5c" opacity=".7"/>`),
 };
@@ -1594,21 +1700,84 @@ const STAR_POS = new THREE.Vector3(60, 46, -170);
 const starTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.15, '#fff6d0'); gr.addColorStop(.35, 'rgba(255,190,90,.6)'); gr.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); })();
 const bigStar = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, transparent: true, depthWrite: false })); bigStar.position.copy(STAR_POS); bigStar.scale.setScalar(16); SPACE.add(bigStar);
 const starCore = new THREE.Mesh(new THREE.SphereGeometry(3.2, 32, 20), new THREE.MeshBasicMaterial({ color: 0xfff1c0 })); starCore.position.copy(STAR_POS); SPACE.add(starCore);
-// 궤도 포대: 육각 코어 + 회전 고리 + 긴 포신 + 태양광 날개 + 충전 구
+// 궤도 포대 (오리지널 설계): 트러스 골조 + 팔각 선체 + 코일이 감긴 레일건 포신 + 축전기 뱅크 + 방열판 + 태양전지 날개 + 추진기 + 통신 안테나
 const CANNON_ = new THREE.Group();
+function panelTex(base, seam, opt = {}) {  // 패널 이음새·리벳·경고 줄무늬가 있는 금속판 텍스처
+  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'), R_ = rnd01(opt.seed || 7);
+  g.fillStyle = base; g.fillRect(0, 0, 512, 512);
+  for (let k = 0; k < 40; k++) { g.fillStyle = `rgba(${R_() < .5 ? '255,255,255' : '0,0,0'},${R_() * .06})`; g.fillRect(R_() * 512, R_() * 512, R_() * 160 + 40, R_() * 120 + 30); }
+  g.strokeStyle = seam; g.lineWidth = 3;
+  for (let y = 0; y <= 512; y += 128) { g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke(); }
+  for (let y = 0; y < 512; y += 128) for (let x = (y / 128 % 2) * 64; x <= 512; x += 128) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 128); g.stroke(); }
+  g.fillStyle = seam; for (let y = 0; y < 512; y += 128) for (let x = 8; x < 512; x += 24) { g.beginPath(); g.arc(x, y + 7, 2.2, 0, 7); g.arc(x, y + 121, 2.2, 0, 7); g.fill(); }
+  if (opt.stripes) { g.save(); g.beginPath(); g.rect(0, 448, 512, 40); g.clip(); for (let x = -40; x < 560; x += 40) { g.fillStyle = '#ffb800'; g.beginPath(); g.moveTo(x, 448); g.lineTo(x + 20, 448); g.lineTo(x - 20, 488); g.lineTo(x - 40, 488); g.fill(); } g.restore(); g.fillStyle = '#1a1a1a'; }
+  if (opt.label) { g.font = '900 40px Arial'; g.fillStyle = 'rgba(30,30,40,.7)'; g.fillText(opt.label, 30, 90); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+}
+function solarTex() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#0b1838'; g.fillRect(0, 0, 512, 256);
+  for (let y = 0; y < 256; y += 32) for (let x = 0; x < 512; x += 32) { const gr = g.createLinearGradient(x, y, x + 32, y + 32); gr.addColorStop(0, '#1d3f8a'); gr.addColorStop(1, '#0a1a44'); g.fillStyle = gr; g.fillRect(x + 2, y + 2, 28, 28); g.fillStyle = 'rgba(160,190,255,.25)'; g.fillRect(x + 2, y + 15, 28, 1); }
+  g.strokeStyle = '#c9d1df'; g.lineWidth = 4; g.strokeRect(2, 2, 508, 252);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
 {
-  const metal = new THREE.MeshStandardMaterial({ color: 0xc9d1df, metalness: .85, roughness: .3, emissive: 0x111522 });
-  const dark = new THREE.MeshStandardMaterial({ color: 0x2a3142, metalness: .7, roughness: .4 });
-  const core = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 2.2, 6), metal); core.rotation.x = Math.PI / 2; CANNON_.add(core);
-  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(.45, .7, 7, 16), dark); barrel.rotation.x = Math.PI / 2; barrel.position.z = 4.4; CANNON_.add(barrel);
-  for (let k = 0; k < 4; k++) { const fin = new THREE.Mesh(new THREE.BoxGeometry(.12, 1.4, 3), metal); fin.position.set(0, 0, 3.2); fin.rotation.z = k * Math.PI / 2; fin.translateY(.9); CANNON_.add(fin); }
-  for (const sx of [-1, 1]) { const wing = new THREE.Mesh(new THREE.BoxGeometry(5, .08, 2), new THREE.MeshStandardMaterial({ color: 0x1d3f8a, metalness: .5, roughness: .3, emissive: 0x0a1a44 })); wing.position.set(sx * 4.2, 0, -.4); CANNON_.add(wing); }
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(2.8, .16, 10, 64), new THREE.MeshBasicMaterial({ color: 0x7df9ff })); ring.name = 'ring'; CANNON_.add(ring);
-  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(3.5, .08, 8, 64), new THREE.MeshBasicMaterial({ color: 0xffd84d })); ring2.name = 'ring2'; ring2.rotation.x = .6; CANNON_.add(ring2);
-  const orb = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.MeshBasicMaterial({ color: 0xbff8ff, transparent: true, opacity: .95 })); orb.name = 'orb'; orb.position.z = 8.2; orb.scale.setScalar(.05); CANNON_.add(orb);
-  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: 0x7df9ff, transparent: true, depthWrite: false })); halo.name = 'halo'; halo.position.z = 8.2; halo.scale.setScalar(.1); CANNON_.add(halo);
+  const hullMat = new THREE.MeshStandardMaterial({ map: panelTex('#c3c9d3', 'rgba(40,46,60,.55)', { stripes: true, label: 'OC-81', seed: 3 }), metalness: .75, roughness: .38 });
+  const darkMat = new THREE.MeshStandardMaterial({ map: panelTex('#3a4150', 'rgba(10,12,18,.7)', { seed: 9 }), metalness: .8, roughness: .45 });
+  const trussMat = new THREE.MeshStandardMaterial({ color: 0x9aa3b2, metalness: .9, roughness: .3 });
+  const goldFoil = new THREE.MeshStandardMaterial({ color: 0xd4a017, metalness: 1, roughness: .35, emissive: 0x2a1a00 });
+  const radMat = new THREE.MeshStandardMaterial({ map: panelTex('#eef1f5', 'rgba(120,130,150,.5)', { seed: 5 }), metalness: .2, roughness: .6 });
+  const add = (m, x = 0, y = 0, z = 0) => { m.position.set(x, y, z); CANNON_.add(m); return m; };
+  const cyl = (rt, rb, h, seg, mat) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat); m.rotation.x = Math.PI / 2; return m; };
+  // 선체: 팔각 몸통 + 금박 단열재 + 보강 밴드
+  add(cyl(1.5, 1.5, 5.5, 8, hullMat), 0, 0, -1);
+  add(cyl(1.55, 1.55, 1.1, 8, goldFoil), 0, 0, -3.4);
+  for (const z of [-2.6, -.4, 1.4]) add(cyl(1.62, 1.62, .18, 8, darkMat), 0, 0, z);
+  add(cyl(1.1, 1.5, 1.2, 8, darkMat), 0, 0, 2.3);
+  // 레일건 포신: 상하 레일 2개 + 코일 링 + 포구 방사기
+  for (const y of [.42, -.42]) add(new THREE.Mesh(new THREE.BoxGeometry(.28, .22, 10), darkMat), 0, y, 7.4);
+  for (const x of [.42, -.42]) add(new THREE.Mesh(new THREE.BoxGeometry(.16, .5, 10), trussMat), x, 0, 7.4);
+  const coils = [];
+  for (let k = 0; k < 11; k++) {
+    const coil = new THREE.Mesh(new THREE.TorusGeometry(.78, .14, 10, 28), new THREE.MeshStandardMaterial({ color: 0xb87333, metalness: 1, roughness: .3, emissive: 0x2fd9ff, emissiveIntensity: 0 }));
+    coil.position.z = 3.2 + k * .85; CANNON_.add(coil); coils.push(coil);
+  }
+  add(cyl(.95, .6, .9, 16, darkMat), 0, 0, 12.6);
+  const lens = add(new THREE.Mesh(new THREE.CircleGeometry(.62, 24), new THREE.MeshBasicMaterial({ color: 0x0a1a2a })), 0, 0, 13.06);
+  // 축전기 뱅크: 선체 양옆 원통 줄 (충전되면 하나씩 불이 들어옴)
+  const caps = [];
+  for (const sx of [-1, 1]) for (let k = 0; k < 6; k++) {
+    const cp = add(cyl(.22, .22, .7, 12, darkMat), sx * 1.85, -.2, -3.2 + k * .85);
+    const lit = add(new THREE.Mesh(new THREE.SphereGeometry(.12, 10, 8), new THREE.MeshBasicMaterial({ color: 0x223040 })), sx * 1.85, .25, -3.2 + k * .85);
+    caps.push(lit);
+  }
+  // 트러스 골조
+  const strut = (a, b) => { const len = a.distanceTo(b), m = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, len, 6), trussMat); m.position.copy(a).add(b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); CANNON_.add(m); };
+  for (const sx of [-1, 1]) {
+    const pts = [];
+    for (let k = 0; k <= 6; k++) pts.push(new THREE.Vector3(sx * (1.7 + k * 1.1), (k % 2 ? .35 : -.35), -1));
+    for (let k = 0; k < 6; k++) { strut(pts[k], pts[k + 1]); strut(pts[k].clone().setZ(-.2), pts[k + 1].clone().setZ(-.2)); strut(pts[k], pts[k].clone().setZ(-.2)); }
+    // 태양전지 날개 3장씩
+    for (let k = 0; k < 3; k++) { const w = new THREE.Mesh(new THREE.BoxGeometry(2, .04, 3.4), new THREE.MeshStandardMaterial({ map: solarTex(), metalness: .4, roughness: .25, emissive: 0x050a1a })); w.position.set(sx * (3 + k * 2.15), 0, -.6); w.rotation.z = sx * .08; CANNON_.add(w); }
+    // 방열판
+    for (let k = 0; k < 2; k++) { const r = new THREE.Mesh(new THREE.BoxGeometry(.04, 1.6, 2.4), radMat); r.position.set(sx * .9, 1.7, -2.2 + k * 2.6); r.rotation.z = sx * .5; CANNON_.add(r); }
+  }
+  // 추진기 4개 + 노즐 불빛
+  const glows = [];
+  for (const [x, y] of [[.9, .9], [-.9, .9], [.9, -.9], [-.9, -.9]]) { add(cyl(.18, .32, .5, 12, darkMat), x, y, -4.1); const gl = add(new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: 0x6cc6ff, transparent: true, depthWrite: false })), x, y, -4.45); gl.scale.setScalar(.6); glows.push(gl); }
+  // 통신 안테나 접시
+  const dish = add(new THREE.Mesh(new THREE.SphereGeometry(.9, 20, 10, 0, Math.PI * 2, 0, Math.PI / 3.2), new THREE.MeshStandardMaterial({ color: 0xeef1f5, metalness: .3, roughness: .4, side: THREE.DoubleSide })), 0, 2.4, -2.6);
+  dish.rotation.x = -.6; add(new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1, 6), trussMat), 0, 1.9, -2.4);
+  // 항법등
+  const navR = add(new THREE.Mesh(new THREE.SphereGeometry(.08, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff2d55 })), -9.4, 0, -1), navG = add(new THREE.Mesh(new THREE.SphereGeometry(.08, 8, 6), new THREE.MeshBasicMaterial({ color: 0x2fd27a })), 9.4, 0, -1);
+  // 충전 구 + 빛무리
+  const orb = add(new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.MeshBasicMaterial({ color: 0xbff8ff, transparent: true, opacity: .95 })), 0, 0, 13.6); orb.name = 'orb'; orb.scale.setScalar(.05);
+  const halo = add(new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: 0x7df9ff, transparent: true, depthWrite: false })), 0, 0, 13.6); halo.name = 'halo'; halo.scale.setScalar(.1);
+  CANNON_.userData = { coils, caps, glows, navR, navG, lens };
+  CANNON_.scale.setScalar(.75);
 }
 CANNON_.position.copy(STAR_POS).add(new THREE.Vector3(-14, -6, 40)); CANNON_.lookAt(0, 0, 0); SPACE.add(CANNON_);
+const cannonRim = new THREE.DirectionalLight(0x9cc2ff, 1.4); cannonRim.position.copy(CANNON_.position).add(new THREE.Vector3(-20, 10, 30)); cannonRim.target = CANNON_; SPACE.add(cannonRim);
 const spaceLight = new THREE.PointLight(0xffe2b0, 3, 0, 0); spaceLight.position.copy(STAR_POS); SPACE.add(spaceLight);
 
 // 화면이 조각나 무너지는 연출 (DOM 타일)
@@ -1640,9 +1809,10 @@ async function orbitalSequence(d) {
   for (let k = 0; k <= 40; k++) { const e = k / 40, ee = e * e; CINE.cam.lerpVectors(c0, STAR_POS.clone().add(new THREE.Vector3(-10, -2, 70)), ee); bigStar.scale.setScalar(16 + ee * 30); await wait(22); }
   SCR.flash('#fff6d0', .5);
   // 3) 별 궤도의 포대가 충전 — 마지막까지 쥐어짜냄
-  const camOrbit = CANNON_.position.clone().add(new THREE.Vector3(15, 6, -11));
+  const camOrbit = CANNON_.position.clone().add(new THREE.Vector3(13, 5.5, -9));
   CINE.cam.copy(camOrbit); CINE.look.copy(CANNON_.position); CINE.fov = 40; SCR.zoom(8);
-  const orb = CANNON_.getObjectByName('orb'), halo = CANNON_.getObjectByName('halo'), ring = CANNON_.getObjectByName('ring'), ring2 = CANNON_.getObjectByName('ring2');
+  const orb = CANNON_.getObjectByName('orb'), halo = CANNON_.getObjectByName('halo'), U = CANNON_.userData;
+  U.coils.forEach(c2 => c2.material.emissiveIntensity = 0); U.caps.forEach(c2 => c2.material.color.set(0x223040)); orb.material.color.set(0xbff8ff);
   const muzzle = new THREE.Vector3(); orb.getWorldPosition(muzzle);
   typeBubble2('에너지 충전 중…', 2400);
   SFX.riser(3); voice('sawtooth', 60, 900, .12, 3.2, 0, .5, 2500); voice('square', 30, 240, .08, 3.2, 0, .3, 800);
@@ -1650,8 +1820,13 @@ async function orbitalSequence(d) {
   for (let k = 0; k <= 80; k++) {
     const e = k / 80;
     orb.scale.setScalar(.05 + e * e * 1.8); halo.scale.setScalar(.1 + e * e * 14);
-    ring.rotation.z += .05 + e * .6; ring2.rotation.y += .04 + e * .5;
-    CANNON_.position.x += Math.sin(k * 2.7) * .02 * e; // 떨림
+    // 축전기가 하나씩 차오르고, 코일이 뒤에서 앞으로 점등
+    U.caps.forEach((c2, i) => { if (i / U.caps.length < e * 1.1) c2.material.color.set(e > .85 ? 0xff5a6e : 0x4de8ff); });
+    U.coils.forEach((c2, i) => { const on = Math.max(0, e * 1.3 - i / U.coils.length * .9); c2.material.emissiveIntensity = Math.min(3, on * 4) * (e > .85 ? (k % 2 ? 1.6 : .5) : 1); });
+    U.glows.forEach(gl => gl.scale.setScalar(.6 + e * 1.4 + Math.random() * .2));
+    U.lens.material.color.setHSL(.52, 1, Math.min(.9, e * .9));
+    CANNON_.position.x += Math.sin(k * 2.7) * .025 * e; // 떨림
+    U.navR.visible = U.navG.visible = (k % 8) < 4;
     if (k % 2 === 0) emit({ pos: muzzle.clone().add(new THREE.Vector3(rand(-9, 9), rand(-9, 9), rand(-9, 9))), n: 6, colors: ['#7df9ff', '#ffffff', '#b48cff', '#ffd84d'], speed: 0, to: muzzle, home: 4 + e * 6, life: 1.2, size: .5, spark: .7 });
     SCR.shake(.15 + e * .7);
     if (e > .8 && k % 3 === 0) { SCR.flash(k % 6 ? '#ff3b5c' : '#7df9ff', .25); orb.material.color.set(k % 6 ? 0xff8fa3 : 0xbff8ff); SCR.glitch(120); }
@@ -1780,7 +1955,7 @@ $('hand').addEventListener('pointerdown', e => {
 addEventListener('pointerdown', e => { if ((liftId || inspectId) && !e.target.closest('#hand') && !e.target.closest('#inspect')) { liftId = null; $('hand').querySelectorAll('.cd').forEach(x => x.classList.remove('lift')); inspect(null); } });
 
 // 위치 도우미
-const setCenter = set => { const v = new THREE.Vector3(); set.dice.forEach(d => v.add(d.mesh.position)); v.multiplyScalar(.5); if (!set.dice[0].mesh.visible) v.set(0, HAND_Y, side(set.seat) * HZ); return v; };
+const setCenter = set => { const v = new THREE.Vector3(); set.dice.forEach(d => v.add(d.mesh.position)); v.multiplyScalar(1 / set.dice.length); if (!set.dice[0].mesh.visible) v.set(0, HAND_Y, side(set.seat) * HZ); return v; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 // 카드 발동 연출 (카드마다 다름)
@@ -1829,6 +2004,7 @@ function cardFx(id, seat) {
     case 'cardstorm': { SFX.wind(1.4); for (let k = 0; k < 12; k++) at(k * 60, () => { const el = document.createElement('div'); el.className = 'flycard'; el.style.setProperty('--x', rand(-45, 45) + 'vw'); el.style.setProperty('--r', rand(-720, 720) + 'deg'); el.style.background = ['#ffd84d', '#19b37a', '#2f6fe0', '#8b3fd9', '#ff3b5c'][k % 5]; document.body.appendChild(el); setTimeout(() => el.remove(), 1300); voice('triangle', 1200 + k * 60, 0, .05, .06, 0, .3); }); at(800, () => SFX.chime(1175)); break; }
     case 'supernova': { SCR.gray(1800, .7); SCR.slow(.4, 1300); SFX.riser(1); const sn = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), basic(0xffffff, 1)); sn.position.set(me.x, 2, me.z); addFx(sn, t => { const k = t / 1.4; if (k >= 1) return false; sn.scale.setScalar(.2 + k * 9); sn.material.opacity = 1 - k; sn.material.color.setHSL(.78 - k * .2, .9, .8); }); at(1000, () => { SCR.flash('#ffffff', .9); SCR.stop(160); SCR.zoom(12); shockwave(ground, '#8b3fd9', 10, 1.1); SFX.boom(1.1); emit({ pos: me, n: 150, colors: ['#ffffff', '#ffd84d', '#8b3fd9', '#d7b0ff'], speed: 16, up: 4, life: 1.4, spark: .6 }); }); break; }
     case 'eclipse': { SCR.vignette(2200, 'rgba(0,0,0,.85)'); SCR.gray(2000, .5); SFX.choir(2.2, 146); const s0 = sun.intensity; addFx(new THREE.Object3D(), t => { const k = t / 2.2; if (k >= 1) { sun.intensity = s0; return false; } sun.intensity = s0 * (1 - Math.sin(k * Math.PI) * .85); }); at(900, () => { spinRing(og, ['#ffd84d', '#fff3b0'], 1.2, 2.6); shockwave(og, '#ffd84d', 5); SCR.flash('#ffd84d', .3); }); break; }
+    case 'adddice': { const hand = sets[seat].hand.clone(); pillar(new THREE.Vector3(hand.x, .05, hand.z), col, 1.1, 1.3); for (let k = 0; k < 3; k++) at(k * 130, () => { emit({ pos: hand, n: 24, colors: th.fx.concat('#ffffff'), shape: 'ring', radius: 1.6, speed: 1, up: 5, grav: -1, life: 1, spark: .7 }); voice('triangle', 660 + k * 220, 990 + k * 220, .12, .25, 0, .6); }); SFX.chime(988); break; }
     case 'pact': case 'apocalypse': case 'orbital': break;
     case 'chain': SCR.flash('#ffffff', .5); SCR.stutter(5, 110); ['#ff3b5c', '#ffb800', '#2fd27a', '#3b82f6', '#a855f7'].forEach((cc, k) => at(k * 110, () => { pillar(ground.clone().add(new THREE.Vector3(rand(-2, 2), 0, rand(-1.5, 1.5))), cc, .9, .5); voice('square', 523 * 2 ** (k / 5), 0, .1, .25, 0, .5); })); break;
   }
@@ -1981,6 +2157,7 @@ function showRound(d) {
     if (jd) { SCR.gray(1500); SCR.bolts(3, '#ffd84d', 6); toast('최후의 심판: 패배가 무승부로 바뀌었다!'); }
     if (w >= 0) sets[w].dice.forEach(x => { x.win = true; x.aura = false; x.ring.material.color.set(0xffb800); x.label && x.label.classList.add('win'); });
     const extra = (tie ? ' · 무승부 → 카드로 승리' : '') + (d.points > 1 ? ` · 승점 +${d.points}!` : '');
+    if (w >= 0 && Math.random() < .35) aiSay(w === me ? 'lose' : 'win', 1500);
     if (w === me) { banner(dec ? '대승리!' : '승리!', line + extra, '#111', 1800); winJingle(); const c = setCenter(sets[w]); burst(new THREE.Vector3(c.x, 1, c.z)); buzz(80); }
     else if (w < 0) { banner('무승부', line + ' · 점수 없음', '#999', 1800); drawJingle(); }
     else { banner('패배…', line + extra, '#c8102e', 1800); loseJingle(); }
@@ -2015,6 +2192,7 @@ function showOver(d) {
   $('overScore').textContent = `${d.scores[me]} : ${d.scores[1 - me]}`;
   $('overSub').textContent = win ? '주사위의 신이 함께했어요' : '다음 판엔 더 세게 흔들어 보세요';
   $('rematchBtn').disabled = false; $('rematchBtn').textContent = '🔁 재대결';
+  if (G.mode !== 'online') $('overRate').innerHTML = '<span style="color:#999;font-size:13px">AI 연습은 랭킹 점수에 반영되지 않아요</span>'; else if (!$('overRate').textContent) $('overRate').textContent = '점수 계산 중…';
   show('overOv', true);
   if (win) {
     burst(new THREE.Vector3(0, 1, 0)); winJingle();
@@ -2027,23 +2205,25 @@ function showOver(d) {
 const Hn = {
   start(d) {
     const sk_ = d.skins || ['classic', 'classic']; applySkin(0, sk_[0]); applySkin(1, sk_[1]);
-    G.token++; G.phase = 'game'; G.mySeat = d.seat; G.names = d.names; G.scores = d.scores; G.target = d.target; G.round = d.round; G.turn = -1; G.awarded = false; G.cards = d.cards.map(a => a.slice()); G.pending = []; G.stars = d.stars.slice(); G.earned = (d.earned || [0, 0]).slice(); G.used = [0, 0]; G.silenced = [0, 0]; G.d4 = [0, 0]; G.anim = 0; handKey = ''; endVoid();
+    G.token++; G.phase = 'game'; G.mySeat = d.seat; G.names = d.names; G.scores = d.scores; G.target = d.target; G.round = d.round; G.turn = -1; G.awarded = false; $('overRate').textContent = ''; G.cards = d.cards.map(a => a.slice()); G.pending = []; G.stars = d.stars.slice(); G.earned = (d.earned || [0, 0]).slice(); G.used = [0, 0]; G.silenced = [0, 0]; G.d4 = [0, 0]; G.extra = [0, 0]; G.anim = 0; handKey = ''; endVoid();
     queue.length = 0;
     ['lobby', 'waitOv', 'overOv'].forEach(id => show(id, false)); show('hud', true);
     clearTable(); setHUD();
     banner('주사위 결투!', `${d.names[d.seat]}  vs  ${d.names[1 - d.seat]} · ${d.target}선승`, '#111', 1000);
+    $('chatLog').innerHTML = ''; aiSay('hi', 1600);
     const tk = G.token; setTimeout(() => { if (G.token === tk) handleTurn(d.turn); }, 800);
   },
   turn(d) { enqueue(() => handleTurn(d.turn)); },
   round(d) { enqueue(() => showRound(d)); },
-  newRound(d) { enqueue(() => { G.round = d.round; G.used = [0, 0]; G.silenced = [0, 0]; G.d4 = [0, 0]; endVoid(); endCine(); clearTable(); G.turn = -1; setHUD(); const tk = G.token; setTimeout(() => { if (G.token === tk) handleTurn(d.turn); }, 200); }); },
+  newRound(d) { enqueue(() => { G.round = d.round; G.used = [0, 0]; G.silenced = [0, 0]; G.d4 = [0, 0]; G.extra = [0, 0]; endVoid(); endCine(); clearTable(); G.turn = -1; setHUD(); const tk = G.token; setTimeout(() => { if (G.token === tk) handleTurn(d.turn); }, 200); }); },
   'roll:stream'(d) {
-    if (G.phase !== 'game' || !d || !Array.isArray(d.p) || d.p.length !== 14) return;
+    if (G.phase !== 'game' || !d || !Array.isArray(d.p) || !d.p.length || d.p.length % 7 || d.p.length > 42) return;
     const set = oppSet();
     if (set.state !== 'remote') {
       if (set.rolled) return;
       if (set.state !== 'hover') { clearLabels(set); set.dice.forEach(x => setTetra(x, G.d4[set.seat])); }  // 내 화면이 아직 상대 차례를 시작 안 했어도 받아들임
       set.state = 'remote'; set.frames = []; set.playIdx = 0; set.base = null; set.final = null;
+      setDiceCount(set, d.p.length / 7);
       set.dice.forEach(x => { x.scaleT = 1; x.mesh.visible = true; });
     }
     const f = { t: +d.t || 0, p: mirror(d.p), s: Array.isArray(d.s) ? d.s.slice(0, 20) : [] };
@@ -2056,7 +2236,7 @@ const Hn = {
     const set = oppSet();
     if (set.rolled) return;
     if (set.state !== 'remote') { clearLabels(set); set.state = 'remote'; set.frames = []; set.base = null; }
-    set.final = { values: d.raw, poses: Array.isArray(d.poses) && d.poses.length === 14 ? mirror(d.poses) : null };
+    set.final = { values: d.raw, poses: Array.isArray(d.poses) && d.poses.length && d.poses.length % 7 === 0 ? mirror(d.poses) : null };
   },
   card(d) { enqueue(() => locked(async () => {
     const c = CARD[d.id], mine = d.seat === G.mySeat, th = THEMES[TIER_TH[c.t]];
@@ -2064,6 +2244,7 @@ const Hn = {
     if (d.seat === G.mySeat) { const k = G.pending.indexOf(d.id); if (k >= 0) G.pending.splice(k, 1); }
     G.cards = d.cards.map(a => a.slice()); G.pending.forEach(id => { const k = G.cards[G.mySeat].indexOf(id); if (k >= 0) G.cards[G.mySeat].splice(k, 1); }); G.stars = d.stars.slice(); G.used[d.seat] = (G.used[d.seat] || 0) + 1; G.silenced = d.silenced.slice(); handKey = '';
     const prevD4 = G.d4.slice(); G.d4 = (d.d4 || [0, 0]).slice();
+    const prevEx = G.extra.slice(); G.extra = (d.extra || [0, 0]).slice();
     for (const s_ of [0, 1]) if (prevD4[s_] && !G.d4[s_] && !sets[s_].values) sets[s_].dice.forEach(x => setTetra(x, false));
     setHUD();
     sets[d.seat].dice.forEach(x => { x.aura = true; x.ring.material.color.set(th.fx[0]); });
@@ -2074,6 +2255,7 @@ const Hn = {
     setTimeout(() => { emit({ pos: new THREE.Vector3(0, 3, 1), n: 70 + c.t * 30, colors: th.fx.concat('#ffffff'), speed: 9, up: 3, life: 1, size: .26, spark: .6 }); shockwave(new THREE.Vector3(0, .05, 1), th.fx[0], 5 + c.t, .7); }, 1080);
     noise(.3, 600, 1, .5, 'bandpass', 0, 5000);
     await wait(600);
+    for (const s_ of [0, 1]) if (G.extra[s_] !== prevEx[s_] && ['hover', 'held'].includes(sets[s_].state)) setTimeout(() => setDiceCount(sets[s_], 2 + G.extra[s_], true), 700);
     if (c.fx === 'pact') { await wait(700); await pactSequence(d); return; }
     if (c.fx === 'apocalypse') { await wait(400); await apocalypseSequence(d); return; }
     if (c.fx === 'orbital') { await wait(300); await orbitalSequence(d); return; }
@@ -2088,7 +2270,7 @@ const Hn = {
     await wait(500);
     if (!set.values) showValues(set, d.values[d.seat].map((v, i) => v), true);
     await playSteps(d.steps);
-    for (const s of [0, 1]) if (d.values[s] && sets[s].values) { sets[s].values = d.values[s].slice(); sets[s].dice.forEach((x, i) => setLabel(x, sets[s], sets[s].values[i], false)); updateSum(sets[s], false); }
+    for (const s of [0, 1]) if (d.values[s] && sets[s].values) { sets[s].values = d.values[s].slice(); sets[s].dice.forEach((x, i) => { if (i < sets[s].values.length) setLabel(x, sets[s], sets[s].values[i], false); }); updateSum(sets[s], false); }
 
   })); },
   opponentLeft() { if (G.mode !== 'online') return; toast('상대가 나갔어요'); toLobby(); },
@@ -2109,7 +2291,7 @@ class LocalNet {
     if (this.turn !== seat) return false;
     const res = Rules.useCard(this.m, seat, id, Math.random);
     if (!res.ok) { if (seat === 0) { toast(res.msg); undoPending(); } return false; }
-    this.fire('card', { seat, id, steps: res.steps, picks: res.picks, values: this.m.round.vals, silenced: this.m.round.silenced.slice(), d4: this.m.round.d4.slice(), ...this.pub() });
+    this.fire('card', { seat, id, steps: res.steps, picks: res.picks, values: this.m.round.vals, silenced: this.m.round.silenced.slice(), d4: this.m.round.d4.slice(), extra: this.m.round.extra.slice(), ...this.pub() });
     return true;
   }
   botMaybeCard() { let n = 0; while (n < 3) { const id = Rules.botChoose(this.m, 1, Math.random); if (!id || !this.cardUse(1, id)) break; n++; } return n > 0; }
@@ -2128,6 +2310,45 @@ class LocalNet {
 
 // ───────────── 네트워크 ─────────────
 let sock = null, online = false;
+// 랭킹용 내 고유 ID (이 브라우저에 저장)
+const PID = (() => { let id = store.get('pid', null); if (!id) { id = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join(''); store.set('pid', id); } return id; })();
+function showMyRank() { const p = G.profile, t = store.get('rank', null); $('myRank').textContent = p ? `🏅 ${p.score}점 · ${p.rank}위 / ${p.total}명 · ${p.wins}승 ${p.losses}패` : t ? `🏅 내 기록 ${t.score}점 · ${t.wins}승 ${t.losses}패 (서버 연결 시 순위 표시)` : ''; }
+setTimeout(showMyRank, 0);
+function renderRanking(d) {
+  const me = d.me;
+  $('rankMe').innerHTML = me ? `내 점수 <b>${me.score}점</b> · ${me.rank}위 / ${me.total}명 · ${me.wins}승 ${me.losses}패` : '온라인에 연결하면 내 순위가 보여요';
+  $('rankList').innerHTML = d.top.length ? '' : '<div class="muted">아직 기록이 없어요. 첫 1위가 되어 보세요!</div>';
+  d.top.forEach((p, i) => {
+    const row = document.createElement('div'); row.className = 'rk' + (i < 3 ? ' top' + (i + 1) : '') + (me && p.name === me.name && p.score === me.score ? ' me' : '');
+    row.innerHTML = `<span class="n">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</span><span class="nm2"></span><span class="sc">${p.score}점</span>`;
+    const nmEl = row.querySelector('.nm2'); nmEl.textContent = p.name; const sm_ = document.createElement('small'); sm_.textContent = `${p.wins}승 ${p.losses}패`; nmEl.appendChild(sm_);
+    $('rankList').appendChild(row);
+  });
+}
+// ───── 채팅 ─────
+function addChat(seat, name, text) {
+  const mine = seat === G.mySeat, el = document.createElement('div');
+  el.className = 'cm ' + (mine ? 'me' : 'op'); const b = document.createElement('b'); b.textContent = name; el.appendChild(b); el.appendChild(document.createTextNode(text));
+  $('chatLog').appendChild(el); while ($('chatLog').children.length > 6) $('chatLog').firstChild.remove();
+  setTimeout(() => el.classList.add('old'), 7000); setTimeout(() => el.remove(), 7700);
+  // 플레이어 패널 아래 말풍선
+  const pl = mine ? $('plL') : $('plR'); const old = pl.querySelector('.bub'); if (old) old.remove();
+  const bub = document.createElement('div'); bub.className = 'bub'; bub.textContent = text; pl.appendChild(bub); setTimeout(() => bub.remove(), 3500);
+  voice('sine', mine ? 880 : 660, mine ? 1100 : 820, .06, .08, 0, .2);
+}
+const AI_LINES = { hi: ['잘 부탁해요!', '오늘은 운이 좋을 것 같은데요?', '주사위 신이 저를 지켜보고 있어요'], win: ['후후, 이번 판은 제 거예요', '실력이죠 실력', '다음엔 더 세게 흔들어 보세요'], lose: ['으악, 이걸 지다니!', '다음 라운드는 두고 봐요', '주사위가 배신했어요…'], reply: ['ㅋㅋㅋ', '그건 인정!', '흠… 수상한데요?', '집중 중이에요', 'GG!', '한 판 더 해요!'] };
+function aiSay(kind, delay = 900) { if (G.mode !== 'bot') return; const arr = AI_LINES[kind]; setTimeout(() => { if (G.mode === 'bot' && G.phase === 'game') addChat(1, 'AI 딜러', arr[Math.floor(Math.random() * arr.length)]); }, delay); }
+function sendChat(text) {
+  text = String(text || '').trim().slice(0, 80); if (!text || G.phase !== 'game') return;
+  if (G.mode === 'online') sock && sock.emit('chat', { text });
+  else { addChat(G.mySeat, G.names[G.mySeat], text); if (Math.random() < .7) aiSay('reply', 1200); }
+}
+$('chatToggle').onclick = () => { const f = $('chatForm'); f.classList.toggle('hide'); if (!f.classList.contains('hide')) $('chatIn').focus(); };
+$('chatForm').addEventListener('submit', e => { e.preventDefault(); sendChat($('chatIn').value); $('chatIn').value = ''; });
+$('chatForm').addEventListener('click', e => { const b = e.target.closest('.emotes b'); if (b) sendChat(b.textContent); });
+['pointerdown', 'keydown'].forEach(ev => $('chat').addEventListener(ev, e => e.stopPropagation()));
+$('rankBtn').onclick = () => { initAudio(); show('rankOv', true); if (sock && online) sock.emit('ranking'); else renderRanking({ top: [], me: null }); };
+$('rankClose').onclick = () => show('rankOv', false);
 function setStatus(ok, txt) { $('status').className = ok ? 'ok' : ''; $('status').innerHTML = '<i></i>' + txt; ['quickBtn', 'createBtn', 'joinBtn'].forEach(id => $(id).disabled = !ok); }
 setStatus(false, '서버 연결 중…');
 // 버전 표시: rules.js가 예전 파일이면 바로 알 수 있게
@@ -2135,7 +2356,11 @@ $('ver').textContent = RULES_OK ? `카드 ${Rules.CARDS.length}종 · 버전 ${N
 if (!RULES_OK) $('ver').style.color = '#e0103a';
 if (window.io) {
   sock = window.io({ reconnectionAttempts: 6, timeout: 6000, transports: ['websocket', 'polling'] });
-  sock.on('connect', () => { online = true; setStatus(true, '서버 연결됨 · 온라인 대전 가능'); });
+  sock.on('connect', () => { online = true; setStatus(true, '서버 연결됨 · 온라인 대전 가능'); sock.emit('hello', { pid: PID, name: myName(), token: store.get('rank', null) }); });
+  sock.on('profile', p => { G.profile = p; if (p && p.token) store.set('rank', p.token); showMyRank(); });
+  sock.on('ranking', d => renderRanking(d));
+  sock.on('rated', d => { G.profile = d.profile; if (d.profile && d.profile.token) store.set('rank', d.profile.token); showMyRank(); const el = $('overRate'); el.innerHTML = `<span style="color:${d.delta >= 0 ? '#14a85f' : '#e0103a'}">${d.delta >= 0 ? '+' : ''}${d.delta}점</span> · 총 ${d.profile ? d.profile.score : '-'}점 · ${d.profile ? d.profile.rank + '위' : ''}`; });
+  sock.on('chat', d => { if (G.mode === 'online') addChat(d.seat, d.name, d.text); });
   sock.on('connect_error', () => { online = false; setStatus(false, '서버에 연결할 수 없어요 — AI 연습은 가능해요'); });
   sock.on('disconnect', () => { online = false; setStatus(false, '서버 연결 끊김'); if (G.mode === 'online' && G.phase === 'game') { toast('서버 연결이 끊겼어요'); toLobby(); } });
   sock.on('waiting', d => { $('waitCode').textContent = d.code; $('waitTitle').textContent = d.quick ? '상대를 찾는 중이에요' : '친구에게 코드를 알려주세요'; show('lobby', false); show('waitOv', true); });
@@ -2144,6 +2369,7 @@ if (window.io) {
 } else setStatus(false, '오프라인 모드 — AI 연습만 가능해요');
 
 const myName = () => { const n = $('nameIn').value.trim() || '플레이어'; try { localStorage.setItem('dd_name', n); } catch (e) {} return n; };
+$('nameIn').addEventListener('change', () => { if (sock && online) sock.emit('hello', { pid: PID, name: myName(), token: store.get('rank', null) }); });
 try { $('nameIn').value = localStorage.getItem('dd_name') || ''; } catch (e) {}
 const onlineNet = { emit: (t, d) => sock && sock.emit(t, d) };
 function goOnline(ev, extra = {}) { initAudio(); if (!online) return toast('서버에 연결되지 않았어요'); G.mode = 'online'; G.net = onlineNet; sock.emit(ev, { name: myName(), skin: Wallet.skin, ...extra }); }
@@ -2171,7 +2397,7 @@ $('skinGrid').addEventListener('click', e => {
 function toLobby() {
   if (G.mode === 'online' && sock) sock.emit('leave');
   G.token++; G.phase = 'lobby'; G.mode = null; G.net = null; G.mySeat = 0; G.turn = -1; queue.length = 0; G.d4 = [0, 0]; endVoid();
-  ['hud', 'waitOv', 'overOv'].forEach(id => show(id, false)); show('lobby', true); previewSkin(Wallet.skin); renderShop();
+  ['hud', 'waitOv', 'overOv'].forEach(id => show(id, false)); show('lobby', true); previewSkin(Wallet.skin); renderShop(); $('chatLog').innerHTML = ''; $('chatForm').classList.add('hide');
   canvas.className = '';
   clearTable();
   const tk = G.token; setTimeout(() => { if (G.token === tk) attractNext(); }, 500);
