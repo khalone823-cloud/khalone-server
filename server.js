@@ -102,7 +102,7 @@ io.on('connection', sock => {
     if (r.phase !== 'playing' || r.turn !== seat) return;
     const res = Rules.useCard(r.m, seat, String(id || ''), Math.random);
     if (!res.ok) return sock.emit('err', res.msg);
-    io.to(r.code).emit('card', { seat, id, steps: res.steps, picks: res.picks, values: r.m.round.vals, silenced: r.m.round.silenced, d4: r.m.round.d4, ...pub(r.m) });
+    io.to(r.code).emit('card', { seat, id, steps: res.steps, picks: res.picks, values: r.m.round.vals, silenced: r.m.round.silenced, d4: r.m.round.d4, extra: r.m.round.extra, ...pub(r.m) });
   });
 
   sock.on('roll:end', d => {
@@ -110,10 +110,11 @@ io.on('connection', sock => {
     if (!c) return;
     const { r, seat } = c;
     if (r.phase !== 'playing' || r.turn !== seat || r.m.round.vals[seat]) return;
-    const raw = (Array.isArray(d && d.values) ? d.values : []).slice(0, 2).map(v => Math.max(1, Math.min(6, v | 0)));
-    if (raw.length !== 2) return;
+    const need = 2 + (r.m.round.extra[seat] || 0);  // 추가 주사위 카드 반영
+    const raw = (Array.isArray(d && d.values) ? d.values : []).slice(0, need).map(v => Math.max(1, Math.min(6, v | 0)));
+    if (raw.length < 2) return;
     const res = Rules.rollEnd(r.m, seat, raw, Math.random);
-    sock.to(r.code).emit('roll:end', { seat, raw, poses: Array.isArray(d.poses) ? d.poses.slice(0, 14) : null });
+    sock.to(r.code).emit('roll:end', { seat, raw, poses: Array.isArray(d.poses) ? d.poses.slice(0, 7 * 6) : null });
     io.to(r.code).emit('roll:result', { seat, steps: res.steps, values: res.values });
 
     const other = 1 - seat;
