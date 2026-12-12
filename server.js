@@ -4,11 +4,46 @@ const http = require('http');
 const path = require('path');
 const { Server } = require('socket.io');
 const Rules = require('./public/rules.js');
+const fs = require('fs');
+const crypto = require('crypto');
+// 점수 서명용 비밀키: Render 환경변수 RANK_SECRET에 넣어두면 서버가 재시작돼도 기존 점수가 그대로 인정돼요
+const SECRET = process.env.RANK_SECRET || 'dice-duel-change-this-secret';
+if (!process.env.RANK_SECRET) console.warn('⚠ RANK_SECRET 환경변수가 없어 기본 키를 씁니다. Render에서 꼭 설정하세요.');
+const signOf = (pid, q) => crypto.createHmac('sha256', SECRET).update([pid, q.score, q.wins, q.losses, q.n || 0].join('|')).digest('hex');
+// 브라우저가 보관할 서명된 기록
+const tokenOf = (pid, q) => ({ score: q.score, wins: q.wins, losses: q.losses, n: q.n || 0, sig: signOf(pid, q) });
+function verifyToken(pid, t) {
+  if (!t || typeof t !== 'object') return null;
+  const q = { score: Math.max(0, t.score | 0), wins: Math.max(0, t.wins | 0), losses: Math.max(0, t.losses | 0), n: Math.max(0, t.n | 0) };
+  const sig = String(t.sig || '');
+  const good = signOf(pid, q);
+  if (sig.length !== good.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(good))) return null;
+  return q;
+}
+
+// ───── 랭킹 저장소 (온라인 대전 점수: 승 +100, 패 −50, 최저 0점) ─────
+// Render 무료 서버는 재배포/재시작 시 디스크가 초기화될 수 있어요. 유지하려면 Render Disk를 붙이고 RANK_FILE을 그 경로로 지정하세요.
+const RANK_FILE = process.env.RANK_FILE || path.join(__dirname, 'data', 'ranking.json');
+let ranks = {};
+try { ranks = JSON.parse(fs.readFileSync(RANK_FILE, 'utf8')); } catch (e) { ranks = {}; }
+let saveT = null;
+function saveRanks() {
+  clearTimeout(saveT);
+  saveT = setTimeout(() => { try { fs.mkdirSync(path.dirname(RANK_FILE), { recursive: true }); fs.writeFileSync(RANK_FILE, JSON.stringify(ranks)); } catch (e) { console.warn('랭킹 저장 실패', e.message); } }, 500);
+}
+const WIN_PTS = 100, LOSE_PTS = -50;
+function profile(pid) {
+  const p = ranks[pid]; if (!p) return null;
+  const sorted = Object.values(ranks).sort((a, b) => b.score - a.score);
+  return { name: p.name, score: p.score, wins: p.wins, losses: p.losses, rank: sorted.findIndex(x => x === p) + 1, total: sorted.length, token: tokenOf(pid, p) };
+}
+function topList(n = 50) { return Object.values(ranks).sort((a, b) => b.score - a.score || b.wins - a.wins).slice(0, n).map(p => ({ name: p.name, score: p.score, wins: p.wins, losses: p.losses })); }
 
 const app = express();
 // 배포 후 예전 파일이 브라우저에 남지 않도록 항상 새로 확인
 app.use(express.static(path.join(__dirname, 'public'), { setHeaders: res => res.setHeader('Cache-Control', 'no-cache') }));
 app.get('/version', (_q, r) => r.json({ rules: Rules.VERSION, cards: Rules.CARDS.length }));
+app.get('/ranking', (_q, r) => r.json(topList(100)));
 app.get('/health', (_q, r) => r.send('ok'));
 
 const server = http.createServer(app);
@@ -33,17 +68,30 @@ const pub = m => ({ scores: m.scores, cards: m.cards, stars: m.stars, earned: m.
 function startMatch(r) {
   clearTimeout(r.timer);
   r.m = Rules.newMatch(TARGET, Math.random);
-  r.round = 1; r.first = Math.random() < 0.5 ? 0 : 1; r.turn = r.first; r.phase = 'playing'; r.rematch.clear();
+  r.rated = false; r.round = 1; r.first = Math.random() < 0.5 ? 0 : 1; r.turn = r.first; r.phase = 'playing'; r.rematch.clear();
   r.players.forEach((p, i) => io.to(p.id).emit('start', {
     seat: i, names: r.players.map(q => q.name), skins: r.players.map(q => q.skin), round: r.round, turn: r.turn, target: TARGET, code: r.code, ...pub(r.m),
   }));
 }
 function join(sock, r, name) {
-  r.players.push({ id: sock.id, name, skin: sock.data.skin || 'classic' });
+  r.players.push({ id: sock.id, name, skin: sock.data.skin || 'classic', pid: sock.data.pid || null });
   sock.data.room = r.code;
   sock.join(r.code);
   if (r.players.length === 2) { if (quickRoom === r) quickRoom = null; startMatch(r); }
   else sock.emit('waiting', { code: r.code, quick: r.quick });
+}
+// 경기 결과를 랭킹에 반영하고 두 사람에게 알려줌
+function rateMatch(r, w) {
+  if (r.rated) return; r.rated = true;
+  const res = r.players.map((p, i) => {
+    const delta = i === w ? WIN_PTS : LOSE_PTS;
+    if (!p.pid || !ranks[p.pid]) return { delta: 0 };
+    const q = ranks[p.pid], before = q.score;
+    q.score = Math.max(0, q.score + delta); if (i === w) q.wins++; else q.losses++; q.n = (q.n || 0) + 1; q.updated = Date.now();
+    return { delta: q.score - before, score: q.score };
+  });
+  saveRanks();
+  r.players.forEach((p, i) => io.to(p.id).emit('rated', { win: i === w, delta: res[i].delta, profile: p.pid ? profile(p.pid) : null }));
 }
 function leave(sock) {
   const c = sock.data.room;
@@ -53,6 +101,7 @@ function leave(sock) {
   const r = rooms.get(c);
   if (!r) return;
   clearTimeout(r.timer);
+  if (r.phase === 'playing' && r.players.length === 2) { const ls = r.players.findIndex(p => p.id === sock.id); if (ls >= 0) rateMatch(r, 1 - ls); }  // 도중에 나가면 패배
   r.players = r.players.filter(p => p.id !== sock.id);
   if (quickRoom === r) quickRoom = null;
   for (const p of r.players) {
@@ -73,6 +122,24 @@ io.on('connection', sock => {
     return seat < 0 ? null : { r, seat };
   };
 
+  sock.on('hello', ({ pid, name, token } = {}) => {
+    pid = String(pid || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 32); if (pid.length < 8) return;
+    sock.data.pid = pid;
+    // 브라우저가 보관한 서명된 점수로 복원 (서버 재시작 후에도 랭킹이 다시 채워짐). 서명이 틀리면 무시
+    const saved = verifyToken(pid, token);
+    if (!ranks[pid]) ranks[pid] = { name: nm(name), score: 0, wins: 0, losses: 0, n: 0, updated: Date.now() };
+    const q = ranks[pid]; q.name = nm(name);
+    if (saved && saved.n > (q.n || 0)) Object.assign(q, saved, { updated: Date.now() });
+    saveRanks(); sock.emit('profile', profile(pid));
+  });
+  sock.on('ranking', () => sock.emit('ranking', { top: topList(50), me: sock.data.pid ? profile(sock.data.pid) : null }));
+  // 게임 중 채팅 (같은 방에만 전달, 도배 방지)
+  sock.on('chat', ({ text } = {}) => {
+    const c = ctx(); if (!c) return;
+    const now = Date.now(); if (now - (sock.data.lastChat || 0) < 700) return; sock.data.lastChat = now;
+    const t = String(text || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 80); if (!t) return;
+    io.to(c.r.code).emit('chat', { seat: c.seat, name: c.r.players[c.seat].name, text: t });
+  });
   sock.on('quick', ({ name, skin } = {}) => {
     sk(skin); leave(sock);
     if (quickRoom && quickRoom.players.length === 1) join(sock, quickRoom, nm(name));
@@ -123,7 +190,7 @@ io.on('connection', sock => {
     const out = Rules.resolve(r.m, Math.random);
     r.turn = -1;
     io.to(r.code).emit('round', out);
-    if (out.over) { r.phase = 'over'; return; }
+    if (out.over) { r.phase = 'over'; rateMatch(r, out.winner); return; }
     r.timer = setTimeout(() => {
       if (!rooms.has(r.code)) return;
       r.round++; r.first = 1 - r.first; r.turn = r.first; r.m.round = Rules.newRound();
