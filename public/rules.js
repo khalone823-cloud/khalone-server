@@ -3,7 +3,9 @@
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.DiceRules = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
-  const VERSION = '2026-12-12c';  // index.html과 같은 버전인지 확인용
+  const VERSION = '2026-12-13a';
+  const sm = a => a.reduce((x, y) => x + y, 0);  // 주사위 개수와 상관없이 합계
+  const MAXD = 6;  // 한 사람 최대 주사위 수  // index.html과 같은 버전인지 확인용
   const TIER_STARS = [3, 9, 18, 27, 54, 81];
 
   // th(테마): t0 금, t1 에메랄드, t2 사파이어, t3 자수정, t4 계약, t5 우주, curse 저주, frost 빙결, silver 은빛, d4 정사면체
@@ -50,7 +52,7 @@
     { id: 'hammer', t: 0, name: '뿅망치', fx: 'hammer', desc: '상대의 낮은 주사위를 0으로 찌그러뜨린다',
       opp(c) { c.set(c.op, c.lo(c.op), 0, 'curse'); } },
     { id: 'copycat', t: 0, name: '따라쟁이', fx: 'mirror', desc: '둘 다 굴린 뒤, 상대 합이 더 크면 상대 주사위 눈을 그대로 베낀다',
-      late(c) { const a = c.R.vals[c.me], b = c.R.vals[c.op]; if (b[0] + b[1] > a[0] + a[1]) { c.set(c.me, 0, b[0], 'silver'); c.set(c.me, 1, b[1], 'silver'); } } },
+      late(c) { const a = c.R.vals[c.me], b = c.R.vals[c.op]; if (sm(b) > sm(a)) { c.set(c.me, 0, b[0], 'silver'); c.set(c.me, 1, b[1], 'silver'); } } },
     { id: 'dicerain', t: 0, name: '주사위 비', fx: 'rain', desc: '작은 주사위 3개를 더 굴려 낮은 주사위에 더한다 (3~18)',
       self(c) { c.add(c.me, c.lo(c.me), c.rnd(1, 6) + c.rnd(1, 6) + c.rnd(1, 6), 't0'); } },
     { id: 'fever', t: 0, name: '피버 타임', fx: 'sparkle', desc: '내 두 주사위 각각 +5, 대신 상대 낮은 주사위도 +2',
@@ -61,6 +63,33 @@
       mimic: true },
     { id: 'tax', t: 0, name: '별 세금', fx: 'harvest', desc: '상대의 별을 최대 3개 빼앗고, 낮은 주사위 +1',
       onUse(c) { const n = Math.min(3, c.m.stars[c.op]); c.m.stars[c.op] -= n; c.m.stars[c.me] += n; }, self(c) { c.add(c.me, c.lo(c.me), 1, 't0'); } },
+    { id: 'pebble', t: 0, name: '조약돌', fx: 'sparkle', desc: '낮은 주사위 +2, 높은 주사위 +1',
+      self(c) { c.add(c.me, c.lo(c.me), 2, 't0'); c.add(c.me, c.hi(c.me), 1, 't0'); } },
+    { id: 'even', t: 0, name: '짝수 보너스', fx: 'coin', desc: '짝수가 나온 주사위는 각각 +3',
+      self(c) { for (const i of [0, 1]) if (c.get(c.me, i) % 2 === 0) c.add(c.me, i, 3, 't0'); } },
+    { id: 'odd', t: 0, name: '홀수의 행운', fx: 'sparkle', desc: '홀수가 나온 주사위는 각각 +4',
+      self(c) { for (const i of [0, 1]) if (c.get(c.me, i) % 2 === 1) c.add(c.me, i, 4, 't0'); } },
+    { id: 'reroll', t: 0, name: '다시 굴리기', fx: 'flip', desc: '두 주사위를 1~6으로 다시 굴린다 (운에 맡기기)',
+      self(c) { c.set(c.me, 0, c.rnd(1, 6), 't0'); c.set(c.me, 1, c.rnd(1, 6), 't0'); } },
+    { id: 'magnifier', t: 0, name: '돋보기', fx: 'clone', desc: '높은 주사위의 눈이 2배',
+      self(c) { const i = c.hi(c.me); c.set(c.me, i, c.get(c.me, i) * 2, 't0'); } },
+    { id: 'sticky', t: 0, name: '끈끈이', fx: 'sand', desc: '상대 높은 주사위 −2 (최소 1)',
+      opp(c) { const i = c.hi(c.op); c.set(c.op, i, Math.max(1, c.get(c.op, i) - 2), 'curse'); } },
+    { id: 'sneeze', t: 0, name: '재채기', fx: 'hammer', desc: '상대 낮은 주사위를 1로 만든다',
+      opp(c) { c.set(c.op, c.lo(c.op), 1, 'curse'); } },
+    { id: 'clover', t: 0, name: '네잎클로버', fx: 'gold', desc: '4 미만인 주사위를 모두 4로 올린다, 그리고 각각 +1',
+      self(c) { for (const i of [0, 1]) c.set(c.me, i, Math.max(4, c.get(c.me, i)) + 1, 't0'); } },
+    { id: 'boomerang', t: 0, name: '부메랑', fx: 'rocket', desc: '낮은 주사위 +3. 둘 다 굴린 뒤 상대 합이 더 크면 한 번 더 +3',
+      self(c) { c.add(c.me, c.lo(c.me), 3, 't0'); }, late(c) { const a = c.R.vals[c.me], b = c.R.vals[c.op]; if (sm(b) > sm(a)) c.add(c.me, c.lo(c.me), 3, 't0'); } },
+    { id: 'snowflake', t: 0, name: '눈송이', fx: 'frost', desc: '상대 높은 주사위가 3보다 크면 3으로 얼린다',
+      opp(c) { const i = c.hi(c.op); if (c.get(c.op, i) > 3) c.set(c.op, i, 3, 'frost'); } },
+    { id: 'drum', t: 0, name: '북소리', fx: 'echo', desc: '더블이면 두 주사위 각각 +6, 아니면 각각 +1',
+      self(c) { const v = c.R.vals[c.me], k = v[0] === v[1] ? 6 : 1; c.add(c.me, 0, k, 't0'); c.add(c.me, 1, k, 't0'); } },
+    { id: 'compass', t: 0, name: '나침반', fx: 'mirror', desc: '낮은 주사위를 높은 주사위보다 1 큰 눈으로',
+      self(c) { c.set(c.me, c.lo(c.me), c.get(c.me, c.hi(c.me)) + 1, 't0'); } },
+    { id: 'extra1', t: 0, name: '주사위 한 개 더', fx: 'adddice', desc: '이번 굴림에 주사위를 1개 더 던진다 (최대 6개)', add: 1 },
+    { id: 'luckyextra', t: 0, name: '행운의 덤', fx: 'adddice', desc: '주사위 1개 추가. 추가 주사위가 5 이상이면 +5 더', add: 1,
+      self(c) { c.extraIdx(c.me).forEach(i => { if (c.get(c.me, i) >= 5) c.add(c.me, i, 5, 't0'); }); } },
     // ───── 9성 ─────
     { id: 'em20', t: 1, name: '에메랄드 눈', fx: 'gold', desc: '낮은 주사위 하나를 20으로 바꾼다',
       self(c) { c.set(c.me, c.lo(c.me), 20, 't1'); } },
@@ -86,6 +115,29 @@
       self(c) { const v = Math.max(c.get(c.me, 0), c.get(c.me, 1)); c.set(c.me, 0, v + 3, 't1'); c.set(c.me, 1, v + 3, 't1'); } },
     { id: 'seal', t: 1, name: '봉인의 사슬', fx: 'shield', desc: '상대는 이번 라운드에 더 이상 카드를 못 쓴다. 상대 높은 주사위 −2',
       onUse(c) { c.R.silenced[c.op] = 1; }, opp(c) { const i = c.hi(c.op); c.set(c.op, i, Math.max(0, c.get(c.op, i) - 2), 'curse'); } },
+    { id: 'cannonball', t: 1, name: '대포알', fx: 'hammer', desc: '상대 높은 주사위를 0으로, 내 낮은 주사위 +4',
+      opp(c) { c.set(c.op, c.hi(c.op), 0, 'curse'); c.give(c.me, 4, 't1'); } },
+    { id: 'eagle', t: 1, name: '독수리의 눈', fx: 'clone', desc: '높은 주사위의 눈이 3배',
+      self(c) { const i = c.hi(c.me); c.set(c.me, i, c.get(c.me, i) * 3, 't1'); } },
+    { id: 'storm', t: 1, name: '폭풍우', fx: 'lightning', desc: '상대 두 주사위 −3 (최소 0), 내 두 주사위 +2',
+      opp(c) { for (const i of [0, 1]) c.set(c.op, i, Math.max(0, c.get(c.op, i) - 3), 'curse'); }, self(c) { c.add(c.me, 0, 2, 't1'); c.add(c.me, 1, 2, 't1'); } },
+    { id: 'potion', t: 1, name: '거인의 물약', fx: 'gold', desc: '8 미만인 주사위를 모두 8로 키운다',
+      self(c) { for (const i of [0, 1]) if (c.get(c.me, i) < 8) c.set(c.me, i, 8, 't1'); } },
+    { id: 'reaction', t: 1, name: '연쇄 반응', fx: 'lightning', desc: '두 주사위에 각각 랜덤 +1~12',
+      self(c) { c.add(c.me, 0, c.rnd(1, 12), 't1'); c.add(c.me, 1, c.rnd(1, 12), 't1'); } },
+    { id: 'hourglass', t: 1, name: '모래시계', fx: 'clock', desc: '둘 다 굴린 뒤 상대 합이 더 크면 내 두 주사위 +7',
+      late(c) { const a = c.R.vals[c.me], b = c.R.vals[c.op]; if (sm(b) > sm(a)) { c.add(c.me, 0, 7, 't1'); c.add(c.me, 1, 7, 't1'); } } },
+    { id: 'twister', t: 1, name: '회오리', fx: 'swap', desc: '둘 다 굴린 뒤, 서로의 낮은 주사위를 맞바꾼다. 내 높은 주사위 +2',
+      self(c) { c.add(c.me, c.hi(c.me), 2, 't1'); }, late(c) { const i = c.lo(c.me), j = c.lo(c.op), a = c.get(c.me, i), b = c.get(c.op, j); c.set(c.me, i, b, 'silver'); c.set(c.op, j, a, 'silver'); } },
+    { id: 'forge', t: 1, name: '대장간', fx: 'giant', desc: '낮은 주사위를 3배로 두드린 뒤 +2',
+      self(c) { const i = c.lo(c.me); c.set(c.me, i, c.get(c.me, i) * 3 + 2, 't1'); } },
+    { id: 'spike', t: 1, name: '가시 함정', fx: 'sand', desc: '상대 높은 주사위 −8 (최소 0)',
+      opp(c) { const i = c.hi(c.op); c.set(c.op, i, Math.max(0, c.get(c.op, i) - 8), 'curse'); } },
+    { id: 'bet', t: 1, name: '더블 베팅', fx: 'slot', desc: '두 주사위 +2. 이번 라운드를 이기면 받는 별 3배',
+      onUse(c) { c.R.flags.bet3[c.me] = 1; }, self(c) { c.add(c.me, 0, 2, 't1'); c.add(c.me, 1, 2, 't1'); } },
+    { id: 'extra2', t: 1, name: '쌍둥이 주사위 상자', fx: 'adddice', desc: '이번 굴림에 주사위를 2개 더 던진다', add: 2 },
+    { id: 'loaded', t: 1, name: '무거운 주사위', fx: 'adddice', desc: '주사위 1개 추가. 추가된 주사위는 무조건 6이 나온다', add: 1,
+      self(c) { c.extraIdx(c.me).forEach(i => c.set(c.me, i, 6, 't1')); } },
     // ───── 18성 ─────
     { id: 'sap20', t: 2, name: '사파이어 쌍둥이', fx: 'gold', desc: '두 주사위를 모두 20으로 바꾼다',
       self(c) { c.set(c.me, 0, 20, 't2'); c.set(c.me, 1, 20, 't2'); } },
@@ -98,7 +150,7 @@
     { id: 'reflect', t: 2, name: '거울 반사', fx: 'shield', desc: '상대 카드를 무효화하고 봉인, 나에게 걸린 저주 해제, 두 주사위 +5',
       onUse(c) {
         const R = c.R, op = c.op;
-        if (R.vals[op]) for (const i of [0, 1]) if (R.vals[op][i] !== R.raw[op][i]) c.set(op, i, R.raw[op][i], 'silver');
+        if (R.vals[op]) for (const i of c.idx(op)) if (R.vals[op][i] !== R.raw[op][i]) c.set(op, i, R.raw[op][i], 'silver');
         R.silenced[op] = 1; R.pendOpp[c.me] = []; R.pendAdd[op] = 0; R.d4[c.me] = 0; R.late = R.late.filter(p => p.caster !== op);
         for (const k of Object.keys(R.flags)) R.flags[k][op] = 0;
       },
@@ -116,6 +168,25 @@
     { id: 'cardstorm', t: 2, name: '카드 폭풍', fx: 'cardstorm', desc: '랜덤 3성 카드 3장을 손패에 받는다. 낮은 주사위 +3',
       onUse(c) { const pool = CARDS.filter(x => x.t === 0); for (let k = 0; k < 3; k++) c.m.cards[c.me].push(pool[c.rnd(0, pool.length - 1)].id); },
       self(c) { c.add(c.me, c.lo(c.me), 3, 't2'); } },
+    { id: 'titan', t: 2, name: '거신의 망치', fx: 'giant', desc: '두 주사위를 각각 3배로 만든 뒤 +3',
+      self(c) { for (const i of [0, 1]) c.set(c.me, i, c.get(c.me, i) * 3 + 3, 't2'); } },
+    { id: 'avalanche', t: 2, name: '눈사태', fx: 'frost', desc: '상대 두 주사위를 눈 속에 파묻어 0으로',
+      opp(c) { c.set(c.op, 0, 0, 'frost'); c.set(c.op, 1, 0, 'frost'); } },
+    { id: 'mirage', t: 2, name: '신기루', fx: 'mirrorworld', desc: '둘 다 굴린 뒤 내 합이 낮으면, 상대 주사위 눈에 +2씩 한 값을 내 것으로',
+      late(c) { const a = c.R.vals[c.me], b = c.R.vals[c.op]; if (sm(a) < sm(b)) { c.set(c.me, 0, b[0] + 2, 'silver'); c.set(c.me, 1, b[1] + 2, 'silver'); } } },
+    { id: 'thunderlord', t: 2, name: '뇌신의 창', fx: 'lightning', desc: '상대 높은 주사위를 0으로, 내 두 주사위 +8',
+      opp(c) { c.set(c.op, c.hi(c.op), 0, 'curse'); }, self(c) { c.add(c.me, 0, 8, 't2'); c.add(c.me, 1, 8, 't2'); } },
+    { id: 'gemrain', t: 2, name: '보석비', fx: 'sparkle', desc: '두 주사위에 각각 랜덤 +5~15',
+      self(c) { c.add(c.me, 0, c.rnd(5, 15), 't2'); c.add(c.me, 1, c.rnd(5, 15), 't2'); } },
+    { id: 'megajackpot', t: 2, name: '메가 잭팟', fx: 'slot', desc: '더블이면 두 주사위 10배! 아니면 각각 +6',
+      self(c) { const v = c.R.vals[c.me]; if (v[0] === v[1]) { c.set(c.me, 0, v[0] * 10, 't2'); c.set(c.me, 1, v[1] * 10, 't2'); } else { c.add(c.me, 0, 6, 't2'); c.add(c.me, 1, 6, 't2'); } } },
+    { id: 'bastion', t: 2, name: '철옹성', fx: 'shield', desc: '이번 라운드에 상대의 저주·빙결이 나에게 통하지 않는다. 두 주사위 +3',
+      onUse(c) { c.R.immune[c.me] = 1; c.R.pendOpp[c.me] = []; c.R.d4[c.me] = 0; }, self(c) { c.add(c.me, 0, 3, 't2'); c.add(c.me, 1, 3, 't2'); } },
+    { id: 'hydra', t: 2, name: '히드라', fx: 'dragon', desc: '두 주사위 +4. 둘 다 굴린 뒤 내가 지고 있으면 +4씩 더',
+      self(c) { c.add(c.me, 0, 4, 't2'); c.add(c.me, 1, 4, 't2'); }, late(c) { const a = c.R.vals[c.me], b = c.R.vals[c.op]; if (sm(a) < sm(b)) { c.add(c.me, 0, 4, 't2'); c.add(c.me, 1, 4, 't2'); } } },
+    { id: 'extra3', t: 2, name: '주사위 폭포', fx: 'adddice', desc: '이번 굴림에 주사위를 3개 더 던진다', add: 3 },
+    { id: 'diceparty', t: 2, name: '주사위 파티', fx: 'adddice', desc: '주사위 2개 추가, 그리고 모든 주사위 +1', add: 2,
+      self(c) { c.idx(c.me).forEach(i => c.add(c.me, i, 1, 't2')); } },
     // ───── 27성 ─────
     { id: 'am50', t: 3, name: '자수정 눈', fx: 'gold', desc: '낮은 주사위 하나를 50으로 바꾼다',
       self(c) { c.set(c.me, c.lo(c.me), 50, 't3'); } },
@@ -140,24 +211,49 @@
       opp(c) { c.set(c.op, 0, 1, 'curse'); c.set(c.op, 1, 1, 'curse'); }, self(c) { c.add(c.me, 0, 10, 't3'); c.add(c.me, 1, 10, 't3'); } },
     { id: 'timewarp', t: 3, name: '시간 왜곡', fx: 'clock', desc: '두 주사위 +3, 이번 라운드를 이기면 승점 3점',
       onUse(c) { c.R.flags.timewarp[c.me] = 1; }, self(c) { c.add(c.me, 0, 3, 't3'); c.add(c.me, 1, 3, 't3'); } },
+    { id: 'kraken', t: 3, name: '크라켄의 촉수', fx: 'tsunami', desc: '상대 두 주사위를 바다로 끌고 가 0으로, 상대 카드 2장을 부순다',
+      onUse(c) { for (let k = 0; k < 2 && c.m.cards[c.op].length; k++) c.m.cards[c.op].splice(c.rnd(0, c.m.cards[c.op].length - 1), 1); }, opp(c) { c.set(c.op, 0, 0, 'curse'); c.set(c.op, 1, 0, 'curse'); } },
+    { id: 'starfall', t: 3, name: '별의 낙하', fx: 'comet', desc: '두 주사위에 각각 +25',
+      self(c) { c.add(c.me, 0, 25, 't3'); c.add(c.me, 1, 25, 't3'); } },
+    { id: 'idol', t: 3, name: '황금 신상', fx: 'gold', desc: '두 주사위를 모두 30으로',
+      self(c) { c.set(c.me, 0, 30, 't3'); c.set(c.me, 1, 30, 't3'); } },
+    { id: 'nullvoid', t: 3, name: '공허', fx: 'blackhole', desc: '상대 두 주사위를 0으로, 내 두 주사위 2배',
+      opp(c) { c.set(c.op, 0, 0, 'curse'); c.set(c.op, 1, 0, 'curse'); }, self(c) { for (const i of [0, 1]) c.set(c.me, i, c.get(c.me, i) * 2, 't3'); } },
+    { id: 'emperor', t: 3, name: '황제의 왕관', fx: 'decree', desc: '두 주사위 +6, 이번 라운드를 이기면 승점 4점',
+      onUse(c) { c.R.flags.crown4[c.me] = 1; }, self(c) { c.add(c.me, 0, 6, 't3'); c.add(c.me, 1, 6, 't3'); } },
+    { id: 'timestop', t: 3, name: '시간 정지', fx: 'clock', desc: '상대 두 주사위를 1로 멈추고 카드도 봉인. 내 두 주사위 +5',
+      onUse(c) { c.R.silenced[c.op] = 1; }, opp(c) { c.set(c.op, 0, 1, 'frost'); c.set(c.op, 1, 1, 'frost'); }, self(c) { c.add(c.me, 0, 5, 't3'); c.add(c.me, 1, 5, 't3'); } },
+    { id: 'dicearmy', t: 3, name: '주사위 군단', fx: 'adddice', desc: '주사위를 4개 더 던진다 (최대 6개)', add: 4 },
+    { id: 'golddice', t: 3, name: '황금 추가 주사위', fx: 'adddice', desc: '주사위 2개 추가. 추가된 주사위의 눈은 5배', add: 2,
+      self(c) { c.extraIdx(c.me).forEach(i => c.set(c.me, i, c.get(c.me, i) * 5, 't3')); } },
     // ───── 54성 ─────
     { id: 'pact', t: 4, name: '악마의 계약', fx: 'pact', desc: '계약의 악마를 소환해 상대와 악수한다. 상대의 두 주사위가 정사면체(최대 4)로 변하고, 이번 라운드 동안 맵이 이계로 바뀐다',
-      onUse(c) { c.R.d4[c.op] = 1; if (c.R.vals[c.op]) for (const i of [0, 1]) c.set(c.op, i, Math.min(4, c.get(c.op, i)), 'd4'); } },
+      onUse(c) { c.R.d4[c.op] = 1; if (c.R.vals[c.op]) for (const i of c.idx(c.op)) c.set(c.op, i, Math.min(4, c.get(c.op, i)), 'd4'); } },
     { id: 'apocalypse', t: 4, name: '종말의 주사위', fx: 'apocalypse', desc: '하늘에서 운석비가 쏟아진다. 상대의 카드 손패를 전부 파괴하고 상대 두 주사위를 0으로',
       onUse(c) { c.m.cards[c.op] = []; }, opp(c) { c.set(c.op, 0, 0, 'curse'); c.set(c.op, 1, 0, 'curse'); } },
     { id: 'abyss', t: 4, name: '심연의 문', fx: 'blackhole', desc: '심연이 열린다. 상대의 카드와 별을 전부 빼앗고, 상대 두 주사위를 절반으로',
       onUse(c) { const m = c.m; m.cards[c.me].push(...m.cards[c.op]); m.cards[c.op] = []; m.stars[c.me] += m.stars[c.op]; m.stars[c.op] = 0; },
       opp(c) { for (const i of [0, 1]) c.set(c.op, i, Math.floor(c.get(c.op, i) / 2), 'curse'); } },
+    { id: 'worldtree', t: 4, name: '세계수', fx: 'harvest', desc: '세계수의 축복. 두 주사위에 각각 +50',
+      self(c) { c.add(c.me, 0, 50, 't4'); c.add(c.me, 1, 50, 't4'); } },
+    { id: 'ragnarok', t: 4, name: '신들의 황혼', fx: 'apocalypse', desc: '상대의 카드와 별을 모두 소멸시키고 상대 두 주사위 0, 내 두 주사위 3배',
+      onUse(c) { c.m.cards[c.op] = []; c.m.stars[c.op] = 0; }, opp(c) { c.set(c.op, 0, 0, 'curse'); c.set(c.op, 1, 0, 'curse'); }, self(c) { for (const i of [0, 1]) c.set(c.me, i, c.get(c.me, i) * 3, 't4'); } },
+    { id: 'sunforge', t: 4, name: '태양 용광로', fx: 'supernova', desc: '두 주사위의 눈이 각각 6배',
+      self(c) { for (const i of [0, 1]) c.set(c.me, i, c.get(c.me, i) * 6, 't4'); } },
     // ───── 81성 ─────
     { id: 'orbital', t: 5, name: '오비탈 캐논', fx: 'orbital', desc: '하늘이 무너지고 별 궤도의 포대가 마지막 한 방울까지 충전해 테이블을 포격한다. 상대 두 주사위 0, 내 두 주사위 각각 +40, 이기면 승점 +1',
       onUse(c) { c.R.flags.decree[c.me] = 1; }, opp(c) { c.set(c.op, 0, 0, 'curse'); c.set(c.op, 1, 0, 'curse'); }, self(c) { c.add(c.me, 0, 40, 't5'); c.add(c.me, 1, 40, 't5'); } },
+    { id: 'blackstar', t: 5, name: '검은 별', fx: 'blackhole', desc: '별이 붕괴한다. 상대 두 주사위 0, 상대 카드를 전부 빼앗고, 내 두 주사위 각각 +60',
+      onUse(c) { c.m.cards[c.me].push(...c.m.cards[c.op]); c.m.cards[c.op] = []; }, opp(c) { c.set(c.op, 0, 0, 'curse'); c.set(c.op, 1, 0, 'curse'); }, self(c) { c.add(c.me, 0, 60, 't5'); c.add(c.me, 1, 60, 't5'); } },
+    { id: 'genesis', t: 5, name: '창세의 주사위', fx: 'supernova', desc: '두 주사위를 모두 99로. 이번 라운드를 이기면 승점 +2',
+      onUse(c) { c.R.flags.timewarp[c.me] = 1; }, self(c) { c.set(c.me, 0, 99, 't5'); c.set(c.me, 1, 99, 't5'); } },
   ];
   const BY_ID = Object.fromEntries(CARDS.map(c => [c.id, c]));
   BY_ID.__plus3 = { id: '__plus3', self(c) { c.add(c.me, c.lo(c.me), 3, 't0'); } };  // 흉내쟁이 대체 효과
 
   const newRound = () => ({
     raw: [null, null], vals: [null, null], used: [0, 0], selfFx: [[], []], pendOpp: [[], []], pendAdd: [0, 0],
-    silenced: [0, 0], d4: [0, 0], late: [], flags: { tieWin: [0, 0], insure: [0, 0], harvest: [0, 0], decree: [0, 0], clock: [0, 0], judge: [0, 0], starx: [0, 0], piggy: [0, 0], phoenix: [0, 0], timewarp: [0, 0] }, lastCard: [null, null],
+    silenced: [0, 0], d4: [0, 0], extra: [0, 0], late: [], flags: { tieWin: [0, 0], insure: [0, 0], harvest: [0, 0], decree: [0, 0], clock: [0, 0], judge: [0, 0], starx: [0, 0], piggy: [0, 0], phoenix: [0, 0], timewarp: [0, 0], bet3: [0, 0], crown4: [0, 0] }, lastCard: [null, null], immune: [0, 0],
   });
   const ri = (rng, a, b) => a + Math.floor(rng() * (b - a + 1));
   const randomOfTier = (t, rng) => { const pool = CARDS.filter(c => c.t === t); return pool[ri(rng, 0, pool.length - 1)].id; };
@@ -172,9 +268,12 @@
       m, R, me, op: 1 - me, steps,
       rnd: (a, b) => ri(rng, a, b),
       get: (s, i) => R.vals[s][i],
-      lo: s => (R.vals[s][1] < R.vals[s][0] ? 1 : 0),
-      hi: s => (R.vals[s][1] < R.vals[s][0] ? 0 : 1),
-      set(s, i, v, th) { v = Math.max(0, Math.round(v)); R.vals[s][i] = v; steps.push({ s, i, v, th }); },
+      lo: s => { const v = R.vals[s]; let k = 0; v.forEach((x, i) => { if (x < v[k]) k = i; }); return k; },
+      hi: s => { const v = R.vals[s]; let k = v.length - 1; v.forEach((x, i) => { if (x > v[k]) k = i; }); return k; },
+      sum: s => sm(R.vals[s]),
+      idx: s => R.vals[s].map((_, i) => i),
+      extraIdx: s => R.vals[s].map((_, i) => i).filter(i => i >= 2),
+      set(s, i, v, th) { if (s !== me && R.immune[s] && (th === 'curse' || th === 'frost' || th === 'd4')) return; v = Math.max(0, Math.round(v)); R.vals[s][i] = v; steps.push({ s, i, v, th }); },
       add(s, i, dv, th) { c.set(s, i, R.vals[s][i] + dv, th); },
       give(s, amount, th) { if (R.vals[s]) c.add(s, c.lo(s), amount, th); else R.pendAdd[s] += amount; },
     };
@@ -195,6 +294,7 @@
       for (let k = 0; k < 3; k++) { const p = pool[ri(rng, 0, pool.length - 1)].id; picks.push(p); activate(m, seat, p, rng, steps, picks); }
       return;
     }
+    if (card.add) R.extra[seat] = Math.min(MAXD - 2, R.extra[seat] + card.add);
     if (card.onUse) card.onUse(c);
     if (card.self) R.selfFx[seat].push(id);
     if (card.opp) { if (R.vals[1 - seat]) card.opp(c); else R.pendOpp[1 - seat].push({ id, caster: seat }); }
@@ -204,7 +304,7 @@
   function settleLate(m, rng, steps) {
     const R = m.round;
     if (R.vals[0] && R.vals[1] && R.late.length) { const L = R.late; R.late = []; for (const p of L) BY_ID[p.id].late(ctx(m, p.caster, rng, steps)); }
-    for (const s of [0, 1]) if (R.d4[s] && R.vals[s]) { const c = ctx(m, s, rng, steps); for (const i of [0, 1]) if (R.vals[s][i] > 4) c.set(s, i, 4, 'd4'); }
+    for (const s of [0, 1]) if (R.d4[s] && R.vals[s]) { const c = ctx(m, s, rng, steps); for (const i of c.idx(s)) if (R.vals[s][i] > 4) c.set(s, i, 4, 'd4'); }
   }
 
   // 카드 사용 (자기 차례, 던지기 전, 한 번)
@@ -223,6 +323,8 @@
   // 주사위가 멈췄을 때: 내 카드 효과 → 넘겨받은 보너스 → 상대가 건 저주 순서
   function rollEnd(m, seat, raw, rng = Math.random) {
     const R = m.round, steps = [];
+    const need = 2 + R.extra[seat];
+    raw = raw.slice(0, need); while (raw.length < need) raw.push(1 + Math.floor(rng() * 6));
     if (R.d4[seat]) raw = raw.map(v => Math.min(4, v));
     R.raw[seat] = raw.slice(); R.vals[seat] = raw.slice();
     const me = ctx(m, seat, rng, steps);
@@ -243,7 +345,7 @@
 
   function resolve(m, rng = Math.random) {
     const R = m.round, F = R.flags, notes = [];
-    let sums = R.vals.map(v => v[0] + v[1]);
+    let sums = R.vals.map(sm);
     for (const s of [0, 1]) if (F.clock[s] && !F.clock[1 - s] && sums[s] < sums[1 - s]) {
       R.vals.reverse(); sums.reverse(); notes.push({ k: 'clock', s });
     }
@@ -255,7 +357,7 @@
     if (w >= 0 && F.judge[1 - w] && !F.judge[w]) { notes.push({ k: 'judgeDraw', s: 1 - w }); w = -1; }
     let points = 0, gains = [], steal = null;
     if (w >= 0) {
-      points = 1 + (F.decree[w] ? 1 : 0) + (F.judge[w] ? 1 : 0) + (F.timewarp[w] ? 2 : 0); m.scores[w] += points;
+      points = 1 + (F.decree[w] ? 1 : 0) + (F.judge[w] ? 1 : 0) + (F.timewarp[w] ? 2 : 0) + (F.crown4[w] ? 3 : 0); m.scores[w] += points;
       if (F.decree[w]) notes.push({ k: 'decree', s: w });
       if (F.judge[w]) notes.push({ k: 'judge', s: w });
       const l = 1 - w, diff = Math.abs(sums[w] - sums[l]), mult = F.insure[l] ? 2 : 1;
@@ -264,9 +366,9 @@
         m.cards[w].push(id); steal = { from: l, to: w, id };
       }
       // 승자는 눈금차 그대로, 패자는 눈금차의 절반(보험이면 2배)
-      const ws = diff * (F.starx[w] ? 2 : 1), ls = Math.floor(diff / 2) * mult * (F.starx[l] ? 2 : 1) * (F.piggy[l] ? 3 : 1) * (F.phoenix[l] ? 5 : 1);
+      const ws = diff * (F.starx[w] ? 2 : 1) * (F.bet3[w] ? 3 : 1), ls = Math.floor(diff / 2) * mult * (F.starx[l] ? 2 : 1) * (F.piggy[l] ? 3 : 1) * (F.phoenix[l] ? 5 : 1);
       m.stars[w] += ws; m.earned[w] += ws; m.stars[l] += ls; m.earned[l] += ls;
-      gains = [{ seat: w, stars: ws, mult: F.starx[w] ? 2 : 1, cards: grant(m, w, rng) }, { seat: l, stars: ls, mult: mult * (F.starx[l] ? 2 : 1) * (F.piggy[l] ? 3 : 1) * (F.phoenix[l] ? 5 : 1), cards: grant(m, l, rng) }];
+      gains = [{ seat: w, stars: ws, mult: (F.starx[w] ? 2 : 1) * (F.bet3[w] ? 3 : 1), cards: grant(m, w, rng) }, { seat: l, stars: ls, mult: mult * (F.starx[l] ? 2 : 1) * (F.piggy[l] ? 3 : 1) * (F.phoenix[l] ? 5 : 1), cards: grant(m, l, rng) }];
     }
     const over = w >= 0 && m.scores[w] >= m.target;
     return { winner: w, sums, values: R.vals.map(v => v.slice()), points, notes, gains, steal, over, scores: m.scores.slice(), cards: m.cards.map(a => a.slice()), stars: m.stars.slice(), earned: m.earned.slice() };
@@ -279,8 +381,9 @@
     for (let k = 0; k < trials; k++) {
       const mm = clone(m);
       if (id) useCard(mm, seat, id, rng);
-      if (!mm.round.vals[seat]) rollEnd(mm, seat, [ri(rng, 1, 6), ri(rng, 1, 6)], rng);
-      if (!mm.round.vals[1 - seat]) rollEnd(mm, 1 - seat, [ri(rng, 1, 6), ri(rng, 1, 6)], rng);
+      const rr = s_ => Array.from({ length: 2 + mm.round.extra[s_] }, () => ri(rng, 1, 6));
+      if (!mm.round.vals[seat]) rollEnd(mm, seat, rr(seat), rng);
+      if (!mm.round.vals[1 - seat]) rollEnd(mm, 1 - seat, rr(1 - seat), rng);
       const r = resolve(mm, rng);
       w += r.winner === seat ? 1 : r.winner < 0 ? 0.5 : 0;
     }
@@ -302,5 +405,5 @@
     return null;
   }
 
-  return { VERSION, TIER_STARS, CARDS, BY_ID, newMatch, newRound, useCard, rollEnd, resolve, botChoose };
+  return { VERSION, MAXD, TIER_STARS, CARDS, BY_ID, newMatch, newRound, useCard, rollEnd, resolve, botChoose };
 });
