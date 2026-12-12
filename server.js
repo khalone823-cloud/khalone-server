@@ -49,10 +49,10 @@ app.get('/health', (_q, r) => r.send('ok'));
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' } });
 
-const TARGET = { 2: 10, 4: 7 };   // 2인: 10선승, 4인 개인전: 7선승
+const TARGET = { 2: 10, 3: 8, 4: 7, 5: 6, 6: 6, 7: 5, 8: 5 };   // 인원이 많을수록 선승 수를 줄여 판 길이를 맞춤
 const rooms = new Map();
-const quickRooms = { 2: null, 4: null };
-const sizeOf = v => (Number(v) === 4 ? 4 : 2);
+const quickRooms = {};
+const sizeOf = v => { const n = Math.round(Number(v)); return n >= 2 && n <= 8 ? n : 2; };   // 2~8명
 
 function newCode() {
   const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -105,7 +105,7 @@ function finishRoll(r, seat, raw, poses, sock) {
     r.round++; r.first = (r.first + 1) % r.size; r.m.round = Rules.newRound(r.size);
     r.turn = r.first; io.to(r.code).emit('newRound', { round: r.round, turn: r.turn });
     if (r.players[r.turn] && r.players[r.turn].gone) setTurn(r, r.turn);
-  }, r.size === 4 ? 3000 : 2600);
+  }, r.size > 2 ? 3000 : 2600);
 }
 const waitInfo = r => ({ code: r.code, quick: r.quick, size: r.size, names: r.players.map(p => p.name) });
 function join(sock, r, name) {
@@ -143,10 +143,10 @@ function leave(sock) {
   if (!r) return;
   const ls = r.players.findIndex(p => p.id === sock.id);
   // 4인전: 대기 중이면 자리만 빼고, 경기 중이면 그 자리는 서버가 대신 굴리며 계속 진행
-  if (r.size === 4 && ls >= 0) {
+  if (r.size > 2 && ls >= 0) {
     if (r.phase === 'waiting') {
       r.players.splice(ls, 1);
-      if (!r.players.length) { rooms.delete(c); if (quickRooms[4] === r) quickRooms[4] = null; }
+      if (!r.players.length) { rooms.delete(c); if (quickRooms[r.size] === r) quickRooms[r.size] = null; }
       else io.to(r.code).emit('waiting', waitInfo(r));
       return;
     }

@@ -15,28 +15,44 @@ html,body{height:100%;overflow:hidden;background:#fff;color:#111;font-family:-ap
 #top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .pl{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1.5px solid #eee;border-radius:18px;padding:10px 14px;box-shadow:0 8px 26px rgba(0,0,0,.05);transition:border-color .3s,box-shadow .3s,transform .3s;min-width:0}
 .pl.right{flex-direction:row-reverse;text-align:right}
-/* 4인전: 상대 패널을 각자 앉은 자리 쪽에 */
+/* 여러 명: 상대 패널을 각자 앉은 방향 쪽에 (왼쪽 줄 · 오른쪽 줄 · 맞은편) */
 #opps{display:none}
 body.p4 #plR{visibility:hidden}
 body.p4 #opps{display:block}
-.pl.mini{position:absolute;padding:8px 11px;gap:8px;border-radius:14px;width:min(230px,30vw);pointer-events:auto}
-.pl.mini.r1{left:14px;top:50%;transform:translateY(-50%)}
-.pl.mini.r3{right:14px;top:50%;transform:translateY(-50%);flex-direction:row-reverse;text-align:right}
-.pl.mini.r3 .pips{justify-content:flex-end}
-.pl.mini.r2{right:14px;top:14px;width:min(300px,34vw)}
-.pl.mini.r1.active,.pl.mini.r3.active{transform:translateY(-50%) scale(1.04)}
+.pl.mini{position:absolute;padding:8px 11px;gap:8px;border-radius:14px;width:min(230px,30vw);pointer-events:auto;--k:.5}
+.pl.mini.sl,.pl.mini.sr{top:calc(26% + var(--k) * 48%);transform:translateY(-50%)}
+.pl.mini.sl{left:14px}
+.pl.mini.sr{right:14px;flex-direction:row-reverse;text-align:right}
+.pl.mini.sr .pips{justify-content:flex-end}
+.pl.mini.st{right:14px;top:14px;width:min(300px,34vw)}
+.pl.mini.sl.active,.pl.mini.sr.active{transform:translateY(-50%) scale(1.05)}
+.pl.mini.st.active{transform:scale(1.04)}
 .pl.mini .nm{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl.mini .sum{font-size:26px;min-width:28px;margin-left:auto}
-.pl.mini.r3 .sum{margin-left:0;margin-right:auto}
+.pl.mini.sr .sum{margin-left:0;margin-right:auto}
 .pl.mini .chip{width:18px;height:18px;flex:none}
 .pl.mini .pips i{width:7px;height:7px}
 .pl.mini .chips{font-size:11px}
 .pl.mini .dir{font-size:11px;color:#999;font-weight:800;margin-right:4px}
 .pl.mini.gone{opacity:.45;filter:grayscale(1)}
 .pl.mini.gone .nm::after{content:' (자동)';color:#999;font-size:11px}
-body.p4 .used{max-height:calc(50vh - 180px)}
-@media (max-width:560px){.pl.mini.r1,.pl.mini.r3,.pl.mini.r1.active,.pl.mini.r3.active{top:98px;transform:none}.pl.mini.r1,.pl.mini.r3{width:96px;padding:6px 8px;gap:5px;flex-direction:column;align-items:flex-start}.pl.mini.r3{align-items:flex-end}.pl.mini.r1 .chips,.pl.mini.r3 .chips{display:none}.pl.mini .sum{font-size:20px;margin:0}.pl.mini .dir{display:none}.pl.mini.r2{top:10px;right:10px;width:44vw;padding:8px 10px}.pl.mini .nm{font-size:12px}body.p4 .used{top:200px;max-height:calc(100vh - 430px)}}
+body.p4 .used{max-height:calc(26vh - 150px + 30px)}
+body.p8 .pl.mini{width:min(190px,24vw);padding:6px 9px}
+body.p8 .pl.mini .sum{font-size:22px}
+@media (max-width:560px){
+  .pl.mini.sl,.pl.mini.sr,.pl.mini.sl.active,.pl.mini.sr.active,body.p8 .pl.mini.sl,body.p8 .pl.mini.sr{top:calc(96px + var(--k) * 130px);transform:none;width:92px;padding:5px 7px;gap:3px;flex-direction:column;align-items:flex-start}
+  .pl.mini.sr{align-items:flex-end}
+  .pl.mini.sl .chips,.pl.mini.sr .chips,.pl.mini .dir{display:none}
+  .pl.mini .sum{font-size:18px;margin:0}
+  body.p4 #plR{display:none}
+  body.p4 .pl.mini.st{top:10px;right:10px;width:44vw!important;padding:8px 10px;flex-direction:row!important;align-items:center;gap:6px}
+  body.p4 .pl.mini.st .pips{flex-wrap:wrap}
+  .pl.mini .nm{font-size:12px}
+  body.p4 .used{top:244px;max-height:calc(100vh - 480px)}
+  body.p8 .used{display:none!important}
+}
 /* 대상 고르기 */
+#pickList{max-height:52vh;overflow:auto}
 #pickOv .tg{display:flex;align-items:center;gap:10px;width:100%;padding:13px 14px;border-radius:14px;border:1.5px solid #e5e5e5;background:#fff;font:800 15px system-ui;cursor:pointer;margin-top:8px;text-align:left}
 #pickOv .tg:hover{border-color:#111;transform:translateY(-1px)}
 #pickOv .tg i{width:18px;height:18px;border-radius:6px;flex:none}
@@ -71,7 +87,7 @@ body.p4 .used{max-height:calc(50vh - 180px)}
 #labels{position:fixed;inset:0;pointer-events:none;z-index:1}
 .dl{position:absolute;width:0;height:0}
 .dl b{position:absolute;left:-23px;top:-23px;width:46px;height:46px;border-radius:50%;background:#111;color:#fff;font-weight:900;font-size:23px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.22);animation:lpop .5s cubic-bezier(.2,1.9,.4,1)}
-.dl.ruby b{background:#c8102e}.dl.s2 b{background:#2563eb}.dl.s3 b{background:#10a35f}
+.dl.ruby b{background:#c8102e}.dl.s2 b{background:#2563eb}.dl.s3 b{background:#10a35f}.dl.s4 b{background:#f59e0b}.dl.s5 b{background:#7c3aed}.dl.s6 b{background:#1f2430}.dl.s7 b{background:#ec4899}
 .dl.win b{background:#ffb800;color:#111;box-shadow:0 0 0 5px rgba(255,184,0,.3),0 8px 22px rgba(255,160,0,.45)}
 .ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:10;padding:16px}
 #lobby{background:rgba(255,255,255,.15);backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -98,9 +114,12 @@ input:focus{border-color:#111;background:#fff}
 #status.ok i{background:#2fd27a}
 .big{font-size:54px;font-weight:900;letter-spacing:.12em;margin:10px 0}
 .muted{color:#888;font-weight:700;font-size:14px}
-#modeSeg{display:flex;gap:4px;background:#f2f2f2;border-radius:14px;padding:4px;margin-top:12px}
-#modeSeg button{flex:1;border:0;background:transparent;border-radius:11px;padding:10px 6px;font:800 13px system-ui;color:#777;cursor:pointer}
-#modeSeg button.on{background:#fff;color:#111;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+#modeSeg{display:flex;align-items:center;gap:6px;background:#f2f2f2;border-radius:14px;padding:5px;margin-top:12px}
+#modeSeg button{width:44px;height:44px;border:0;border-radius:11px;background:#fff;font:900 22px system-ui;color:#111;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+#modeSeg button:disabled{opacity:.3;cursor:default}
+#szTxt{flex:1;text-align:center;line-height:1.2}
+#szTxt b{display:block;font-size:18px}
+#szTxt span{font-size:12px;color:#888;font-weight:700}
 #waitNames{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
 #waitNames span{background:#f2f2f2;border-radius:10px;padding:6px 10px;font-weight:800;font-size:13px}
 #waitNames span.empty{color:#bbb;background:#fafafa;border:1.5px dashed #e5e5e5}
@@ -344,7 +363,7 @@ body.low .card{background:rgba(255,255,255,.97)}
     <h1>주사위 결투</h1>
     <div class="sub">DICE DUEL · 높은 눈이 이긴다 · 10선승</div>
     <input id="nameIn" maxlength="12" placeholder="닉네임">
-    <div id="modeSeg"><button data-n="2" class="on">⚔️ 1:1 대결 · 10선승</button><button data-n="4">👥 4인 개인전 · 7선승</button></div>
+    <div id="modeSeg"><button id="szDn" aria-label="인원 줄이기">−</button><div id="szTxt"><b>2명</b><span>1:1 대결 · 10선승</span></div><button id="szUp" aria-label="인원 늘리기">+</button></div>
     <button class="btn" id="quickBtn">⚡ 빠른 매칭</button>
     <div class="row">
       <button class="btn ghost" id="createBtn" style="flex:1">방 만들기</button>
@@ -435,6 +454,10 @@ const STYLES = [
   { bg: '#9e0b22', pip: '#fdf8ee', one: '#fdf8ee', rough: .28, css: '#c8102e' },
   { bg: '#1d4fb8', pip: '#fdf8ee', one: '#ffd84d', rough: .3, css: '#2563eb' },   // 4인전 3번째 자리 (사파이어)
   { bg: '#0d7a4b', pip: '#fdf8ee', one: '#ffd84d', rough: .3, css: '#10a35f' },   // 4인전 4번째 자리 (에메랄드)
+  { bg: '#e08a00', pip: '#2a1600', one: '#9e0b22', rough: .3, css: '#f59e0b' },   // 8인전: 앰버
+  { bg: '#6d28d9', pip: '#fdf8ee', one: '#ffd84d', rough: .3, css: '#7c3aed' },   // 바이올렛
+  { bg: '#1f2430', pip: '#fdf8ee', one: '#ff4d6d', rough: .25, css: '#1f2430' },  // 흑요석
+  { bg: '#e0559a', pip: '#fdf8ee', one: '#fff3a0', rough: .3, css: '#ec4899' },   // 핑크
 ];
 const FACE_OF_GROUP = [3, 4, 1, 6, 2, 5]; // BoxGeometry 그룹 순서: +x -x +y -y +z -z
 const AXES = [[1,0,0,3],[-1,0,0,4],[0,1,0,1],[0,-1,0,6],[0,0,1,2],[0,0,-1,5]];
@@ -686,7 +709,7 @@ function hideBody(d) {
   d.body.position.set(d.idx * 4 - 12, -60, d.body.setRef.seat * 4);
   d.body.aabbNeedsUpdate = true;
 }
-const sets = [0, 1, 2, 3].map(seat => {
+const sets = [0, 1, 2, 3, 4, 5, 6, 7].map(seat => {
   const set = { seat, state: 'hidden', hand: new THREE.Vector3(), handTarget: new THREE.Vector3(), energy: 0, phase: 0,
     auto: null, flyT: 0, calmT: 0, nudges: 0, values: null, frames: [], final: null, base: null, playIdx: 0,
     streamStart: 0, nextSend: 0, impacts: [] };
@@ -725,10 +748,12 @@ const oppSet = () => sets[1 - G.mySeat];
 const seatList = () => Array.from({ length: G.n }, (_, i) => i);
 const fillN = v => Array.from({ length: G.n }, () => v);
 const relOf = s_ => ((s_ - G.mySeat) % G.n + G.n) % G.n;
-const angOf = s_ => G.n === 2 ? relOf(s_) * Math.PI : [0, -Math.PI / 2, Math.PI, Math.PI / 2][relOf(s_)];
+const angOf = s_ => G.n === 2 ? relOf(s_) * Math.PI : -relOf(s_) * Math.PI * 2 / G.n;   // 시계 방향: 왼쪽 → 위 → 오른쪽
 const dirOf = s_ => { const a = angOf(s_); return new THREE.Vector3(Math.round(Math.sin(a) * 1e6) / 1e6, 0, Math.round(Math.cos(a) * 1e6) / 1e6); };
 const sideways = s_ => Math.abs(dirOf(s_).x) > .5;
-const homeDist = set => sideways(set.seat) ? hxFor(set) : hzFor(set);
+// 자리 방향으로 테이블 안쪽 한계까지의 거리 (대각선 자리도 테이블 밖으로 안 나가게)
+const seatDist = (s_, hr, capX = HX, capZ = HZ) => { const dv = dirOf(s_), ax = Math.abs(dv.x), az = Math.abs(dv.z); return Math.min(ax > .01 ? Math.min(capX, W - 1.4 - hr) / ax : 1e9, az > .01 ? Math.min(capZ, D - 1.3 - hr) / az : 1e9); };
+const homeDist = set => seatDist(set.seat, handR(set.dice.length));
 const othersOf = () => seatList().filter(s_ => s_ !== G.mySeat).sort((a, b) => relOf(a) - relOf(b));
 const tgtOf = d => (Number.isInteger(d.target) && d.target !== d.seat && d.target < G.n ? d.target : G.n === 2 ? 1 - d.seat : (d.seat + 1) % G.n);
 const nameOf = s_ => s_ === G.mySeat ? '나' : (G.names[s_] || '상대');
@@ -871,7 +896,7 @@ function mirror(a, seat = 1 - G.mySeat) {
 }
 // 궤적 없이 결과만 온 경우(나간 자리 자동 굴림): 그 자리 앞 테이블에 결과대로 놓기
 function restPoses(set, values) {
-  const dv = dirOf(set.seat), dist = (sideways(set.seat) ? HX : HZ) * .45, n = values.length, o = [];
+  const dv = dirOf(set.seat), dist = seatDist(set.seat, 1) * .5, n = values.length, o = [];
   values.forEach((v, i) => {
     const lat = (i - (n - 1) / 2) * 1.25, x = dv.x * dist + dv.z * lat + rand(-.2, .2), z = dv.z * dist - dv.x * lat + rand(-.2, .2);
     let q;
@@ -968,12 +993,12 @@ function tetraUpQuat(v) { // 값 v인 꼭짓점이 위로 오도록
 // 이번 라운드에 쓴 카드 목록 (라운드가 끝나면 사라짐)
 function pushUsed(seat, id, picks) {
   const box = seat === G.mySeat ? $('usedL') : $('usedR');
-  if (!box.children.length) { const hd = document.createElement('div'); hd.className = 'hd'; hd.textContent = seat === G.mySeat ? '내가 쓴 카드' : G.n === 4 ? '상대들이 쓴 카드' : '상대가 쓴 카드'; box.appendChild(hd); }
+  if (!box.children.length) { const hd = document.createElement('div'); hd.className = 'hd'; hd.textContent = seat === G.mySeat ? '내가 쓴 카드' : G.n > 2 ? '상대들이 쓴 카드' : '상대가 쓴 카드'; box.appendChild(hd); }
   const row = (cid, sub) => {
     const c = CARD[cid]; if (!c) return;
     const el = document.createElement('div'); el.className = `uc t${c.t}${sub ? ' sub' : ''}${seat === G.mySeat ? '' : ' op'}`;
     el.innerHTML = `<div class="th">${ART[cid] || ''}</div><div><b><i>${Rules.TIER_STARS[c.t]}★</i><span></span></b><p></p></div>`;
-    el.querySelector('b span').textContent = (sub ? '↳ ' : '') + (G.n === 4 && seat !== G.mySeat && !sub ? G.names[seat] + ' · ' : '') + c.name; el.querySelector('p').textContent = (G.n === 4 && !sub && pushUsed.tgt != null ? `→ ${nameOf(pushUsed.tgt)} · ` : '') + c.desc;
+    el.querySelector('b span').textContent = (sub ? '↳ ' : '') + (G.n > 2 && seat !== G.mySeat && !sub ? G.names[seat] + ' · ' : '') + c.name; el.querySelector('p').textContent = (G.n === 4 && !sub && pushUsed.tgt != null ? `→ ${nameOf(pushUsed.tgt)} · ` : '') + c.desc;
     box.appendChild(el);
   };
   row(id, false); picks.forEach(pid => row(pid, true));
@@ -985,7 +1010,7 @@ function clearLabels(set) { set.values = null; for (const d of set.all) { d.hi =
 function startHover(set) {
   set.state = 'hover'; set.energy = 0; set.auto = null; set.values = null; set.frames = []; set.final = null; set.base = null; set.nudges = 0; set.impacts = []; set.rolled = false; set.hoverAt = performance.now();
   clearLabels(set);
-  { const hr = handR(2 + (G.phase === 'game' ? (G.extra[set.seat] || 0) : 0)), dv = dirOf(set.seat), dist = sideways(set.seat) ? Math.min(HX, W - 1.4 - hr) : Math.min(HZ, D - 1.3 - hr);
+  { const hr = handR(2 + (G.phase === 'game' ? (G.extra[set.seat] || 0) : 0)), dv = dirOf(set.seat), dist = seatDist(set.seat, hr);
     set.hand.set(dv.x * dist, HAND_Y, dv.z * dist); } set.handTarget.copy(set.hand);
   setDiceCount(set, G.phase === 'game' ? 2 + (G.extra[set.seat] || 0) : 2);
   set.dice.forEach((d, i) => {
@@ -1060,7 +1085,7 @@ function showValues(set, values, quick) {
   setTimeout(() => updateSum(set, true), quick ? 0 : 480);
 }
 function setLabel(d, set, v, pop) {
-  if (!d.label) { d.label = document.createElement('div'); d.label.className = 'dl' + ['', ' ruby', ' s2', ' s3'][set.seat]; d.label.innerHTML = '<b></b>'; $('labels').appendChild(d.label); }
+  if (!d.label) { d.label = document.createElement('div'); d.label.className = 'dl' + (set.seat === 1 ? ' ruby' : set.seat ? ' s' + set.seat : ''); d.label.innerHTML = '<b></b>'; $('labels').appendChild(d.label); }
   const b = d.label.querySelector('b'); b.textContent = v;
   if (pop) { b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; }
 }
@@ -2268,7 +2293,7 @@ function useCard(id, target) {
   if (!canCard(id)) { if (G.silenced[G.mySeat]) toast('봉인되어 카드를 쓸 수 없어요'); else if (G.anim) toast('카드 연출이 끝나면 다음 카드를 쓸 수 있어요'); else if (G.turn === G.mySeat) toast('던지기 전에만 쓸 수 있어요'); return; }
   // 누르는 즉시 손패에서 빼서 '이미 쓴 카드가 남아 있는' 일이 없게 함 (서버가 거절하면 되돌림)
   // 4인전: 상대를 노리는 카드는 대상부터 고름
-  if (G.n === 4 && Rules.needsTarget(id) && target == null) return openPicker(id);
+  if (G.n > 2 && Rules.needsTarget(id) && target == null) return openPicker(id);
   const inv = G.cards[G.mySeat], k = inv.indexOf(id);
   if (k >= 0) { inv.splice(k, 1); G.pending.push(id); handKey = ''; updateCard(); }
   G.net.emit('card:use', target != null ? { id, target } : { id });
@@ -2279,7 +2304,7 @@ function openPicker(id) {
   for (const s_ of othersOf()) {
     const b = document.createElement('button'); b.className = 'tg' + (G.gone[s_] ? '' : ''); b.dataset.s = s_;
     const sumTxt = sets[s_].values ? `합 ${sets[s_].values.reduce((a, v) => a + v, 0)}` : '아직 안 굴림';
-    b.innerHTML = `<i style="background:${STYLES[s_].css}"></i><span></span><small>${DIRS[relOf(s_)]} · ${G.scores[s_]}승 · ${sumTxt}</small>`;
+    b.innerHTML = `<i style="background:${STYLES[s_].css}"></i><span></span><small>${dirName(s_)} · ${G.scores[s_]}승 · ${sumTxt}</small>`;
     b.querySelector('span').textContent = G.names[s_];
     b.onclick = () => { show('pickOv', false); SFX.chime(1047); useCard(id, s_); };
     list.appendChild(b);
@@ -2331,7 +2356,7 @@ $('hand').addEventListener('pointerdown', e => {
 addEventListener('pointerdown', e => { if ((liftId || inspectId) && !e.target.closest('#hand') && !e.target.closest('#inspect')) { liftId = null; $('hand').querySelectorAll('.cd').forEach(x => x.classList.remove('lift')); inspect(null); } });
 
 // 위치 도우미
-const setCenter = set => { const v = new THREE.Vector3(); set.dice.forEach(d => v.add(d.mesh.position)); v.multiplyScalar(1 / set.dice.length); if (!set.dice[0].mesh.visible) { const dv = dirOf(set.seat), k = sideways(set.seat) ? HX : HZ; v.set(dv.x * k, HAND_Y, dv.z * k); } return v; };
+const setCenter = set => { const v = new THREE.Vector3(); set.dice.forEach(d => v.add(d.mesh.position)); v.multiplyScalar(1 / set.dice.length); if (!set.dice[0].mesh.visible) { const dv = dirOf(set.seat), k = seatDist(set.seat, 1); v.set(dv.x * k, HAND_Y, dv.z * k); } return v; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 // 카드 발동 연출 (카드마다 다름)
@@ -2500,20 +2525,28 @@ function banner(big, small = '', color = '#111', ms = 1500) {
   clearTimeout(bannerT); bannerT = setTimeout(() => el.classList.remove('show'), ms);
 }
 const sumEl = s_ => s_ === G.mySeat ? $('sumL') : G.n === 2 ? $('sumR') : ($('sumO' + s_) || $('sumR'));
-const DIRS = ['', '⬅ 왼쪽', '⬆ 맞은편', '➡ 오른쪽'];
+// 그 사람이 앉은 방향 이름 (인원 수에 따라 각도로 계산)
+function dirName(s_) {
+  const dv = dirOf(s_), up = dv.z < -.35, down = dv.z > .35, l = dv.x < -.35, r = dv.x > .35;
+  if (up && !l && !r) return '⬆ 맞은편';
+  return (l ? (up ? '↖ 왼쪽 위' : down ? '↙ 왼쪽 아래' : '⬅ 왼쪽') : (up ? '↗ 오른쪽 위' : down ? '↘ 오른쪽 아래' : '➡ 오른쪽'));
+}
+// 상대 패널 위치: 왼쪽/오른쪽 줄 또는 맞은편(오른쪽 위). --k = 0(위)~1(아래)
+const panelSide = s_ => { const dv = dirOf(s_); return Math.abs(dv.x) < .35 && dv.z < 0 ? 'st' : dv.x < 0 ? 'sl' : 'sr'; };
+const panelK = s_ => ((dirOf(s_).z + 1) / 2).toFixed(3);
 function buildOpps() {
   const box = $('opps'); box.innerHTML = '';
-  if (G.n !== 4) return;
+  if (G.n < 3) return;
   for (const s_ of othersOf()) {
-    const el = document.createElement('div'); el.className = 'pl mini r' + relOf(s_); el.id = 'op' + s_;
-    el.innerHTML = `<div class="chip" style="background:${STYLES[s_].css}"></div><div style="min-width:0"><div class="nm"><span class="dir">${DIRS[relOf(s_)]}</span><span class="nmT"></span></div><div class="pips"></div><div class="chips"></div></div><div class="sum" id="sumO${s_}">–</div>`;
+    const el = document.createElement('div'); el.className = 'pl mini ' + panelSide(s_); el.id = 'op' + s_; el.style.setProperty('--k', panelK(s_));
+    el.innerHTML = `<div class="chip" style="background:${STYLES[s_].css}"></div><div style="min-width:0"><div class="nm"><span class="dir">${dirName(s_)}</span><span class="nmT"></span></div><div class="pips"></div><div class="chips"></div></div><div class="sum" id="sumO${s_}">–</div>`;
     el.querySelector('.nmT').textContent = G.names[s_] || '';
     box.appendChild(el);
   }
 }
 function setHUD() {
   const me = G.mySeat, op = G.n === 2 ? 1 - me : othersOf()[0];
-  if (G.n === 4) {
+  if (G.n > 2) {
     const chips4 = s_ => `<span>🃏 ${G.cards[s_].length}</span><span class="star">★ ${G.stars[s_]}</span>`, pips4 = n => Array.from({ length: G.target }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
     for (const s_ of othersOf()) { const el = $('op' + s_); if (!el) continue; el.querySelector('.pips').innerHTML = pips4(G.scores[s_]); el.querySelector('.chips').innerHTML = chips4(s_); el.classList.toggle('active', G.turn === s_); el.classList.toggle('gone', !!(G.gone && G.gone[s_])); }
   }
@@ -2526,7 +2559,7 @@ function setHUD() {
   $('pipsL').innerHTML = pips(G.scores[me]); $('pipsR').innerHTML = pips(G.scores[op]);
   $('round').textContent = 'ROUND ' + G.round;
   $('plL').classList.toggle('active', G.turn === me); $('plR').classList.toggle('active', G.turn === op);
-  $('turnTxt').textContent = G.turn === me ? '🎲 내 차례' : G.turn >= 0 ? (G.n === 4 ? `${G.names[G.turn]} 님이 굴리는 중…` : '상대가 굴리는 중…') : '';
+  $('turnTxt').textContent = G.turn === me ? '🎲 내 차례' : G.turn >= 0 ? (G.n > 2 ? `${G.names[G.turn]} 님이 굴리는 중…` : '상대가 굴리는 중…') : '';
 }
 function show(id, on) { $(id).classList.toggle('hide', !on); }
 
@@ -2556,7 +2589,7 @@ function showRound(d) {
     // 역전의 시계: 서로의 주사위를 맞바꿈
     const clock = d.notes.find(n => n.k === 'clock');
     if (clock) {
-      banner('역전의 시계!', G.n === 4 ? `${nameOf(clock.s)} ⇄ ${nameOf(clock.t)} 주사위를 맞바꿉니다` : (clock.s === me ? '내' : '상대') + ' 주사위와 맞바꿉니다', '#8b3fd9', 1600);
+      banner('역전의 시계!', G.n > 2 ? `${nameOf(clock.s)} ⇄ ${nameOf(clock.t)} 주사위를 맞바꿉니다` : (clock.s === me ? '내' : '상대') + ' 주사위와 맞바꿉니다', '#8b3fd9', 1600);
       spinRing(new THREE.Vector3(0, .05, 0), ['#8b3fd9', '#ffd84d'], 1.6, 4.2, 'clock'); flash('#d7b0ff', .4);
       await wait(900);
       const steps = [];
@@ -2564,7 +2597,7 @@ function showRound(d) {
       await playSteps(steps);
     }
     setHUD();
-    const line = G.n === 4 ? [me, ...othersOf()].map(s_ => `${s_ === me ? '나' : G.names[s_]} ${d.sums[s_]}`).join(' · ') : `${d.sums[me]}  vs  ${d.sums[1 - me]}`;
+    const line = G.n > 2 ? [me, ...othersOf()].map(s_ => `${s_ === me ? '나' : G.names[s_]} ${d.sums[s_]}`).join(' · ') : `${d.sums[me]}  vs  ${d.sums[1 - me]}`;
     const tie = d.notes.find(n => n.k === 'tie'), dec = d.notes.find(n => n.k === 'decree') || d.notes.find(n => n.k === 'judge'), jd = d.notes.find(n => n.k === 'judgeDraw');
     if (jd) { SCR.gray(1500); SCR.bolts(3, '#ffd84d', 6); toast('최후의 심판: 패배가 무승부로 바뀌었다!'); }
     if (w >= 0) sets[w].dice.forEach(x => { x.win = true; x.aura = false; x.ring.material.color.set(0xffb800); x.label && x.label.classList.add('win'); });
@@ -2572,7 +2605,7 @@ function showRound(d) {
     if (w >= 0 && Math.random() < .35) aiSay(w === me ? 'lose' : 'win', 1500);
     if (w === me) { banner(dec ? '대승리!' : '승리!', line + extra, '#111', 1800); winJingle(); const c = setCenter(sets[w]); burst(new THREE.Vector3(c.x, 1, c.z)); buzz(80); }
     else if (w < 0) { banner('무승부', line + ' · 점수 없음', '#999', 1800); drawJingle(); }
-    else if (G.n === 4) { banner(`${G.names[w]} 승리`, line + extra, '#c8102e', 2000); loseJingle(); const c = setCenter(sets[w]); burst(new THREE.Vector3(c.x, 1, c.z)); }
+    else if (G.n > 2) { banner(`${G.names[w]} 승리`, line + extra, '#c8102e', 2000); loseJingle(); const c = setCenter(sets[w]); burst(new THREE.Vector3(c.x, 1, c.z)); }
     else { banner('패배…', line + extra, '#c8102e', 1800); loseJingle(); }
     if (d.steal) setTimeout(() => {
       const c = CARD[d.steal.id], mine = d.steal.to === me;
@@ -2601,11 +2634,11 @@ function showGain(gains) {
 }
 function showOver(d) {
   const me = G.mySeat, win = d.winner === me;
-  $('overTitle').textContent = win ? '🏆 최종 승리!' : G.n === 4 ? `최종 우승: ${G.names[d.winner]}` : '최종 패배';
-  $('overScore').textContent = G.n === 4 ? [me, ...othersOf()].map(s_ => `${s_ === me ? '나' : G.names[s_]} ${d.scores[s_]}`).join(' · ') : `${d.scores[me]} : ${d.scores[1 - me]}`;
-  $('overScore').style.fontSize = G.n === 4 ? '18px' : '';
+  $('overTitle').textContent = win ? '🏆 최종 승리!' : G.n > 2 ? `최종 우승: ${G.names[d.winner]}` : '최종 패배';
+  $('overScore').textContent = G.n > 2 ? [me, ...othersOf()].map(s_ => `${s_ === me ? '나' : G.names[s_]} ${d.scores[s_]}`).join(' · ') : `${d.scores[me]} : ${d.scores[1 - me]}`;
+  $('overScore').style.fontSize = G.n >= 6 ? '14px' : G.n > 2 ? '18px' : '';
   $('overSub').textContent = win ? '주사위의 신이 함께했어요' : '다음 판엔 더 세게 흔들어 보세요';
-  $('rematchBtn').disabled = false; $('rematchBtn').textContent = G.n === 4 ? '🔁 다시 하기 (4명 모두 누르면 시작)' : '🔁 재대결';
+  $('rematchBtn').disabled = false; $('rematchBtn').textContent = G.n > 2 ? `🔁 다시 하기 (${G.n}명 모두 누르면 시작)` : '🔁 재대결';
   if (G.mode !== 'online') $('overRate').innerHTML = '<span style="color:#999;font-size:13px">AI 연습은 랭킹 점수에 반영되지 않아요</span>'; else if (!$('overRate').textContent) $('overRate').textContent = '점수 계산 중…';
   show('overOv', true);
   if (win) {
@@ -2618,14 +2651,14 @@ function showOver(d) {
 // 서버/로컬 공용 이벤트 핸들러
 const Hn = {
   start(d) {
-    G.n = d.n === 4 ? 4 : 2; G.mySeat = d.seat; G.gone = fillN(0);
+    G.n = Math.min(8, Math.max(2, d.n | 0 || 2)); G.mySeat = d.seat; G.gone = fillN(0);
     const sk_ = d.skins || []; for (let i = 0; i < G.n; i++) applySkin(i, sk_[i] || 'classic');
     G.token++; G.phase = 'game'; G.names = d.names; G.scores = d.scores; G.target = d.target; G.round = d.round; G.turn = -1; G.awarded = false; $('overRate').textContent = ''; G.cards = d.cards.map(a => a.slice()); G.pending = []; G.stars = d.stars.slice(); G.earned = (d.earned || fillN(0)).slice(); G.used = fillN(0); G.silenced = fillN(0); G.d4 = fillN(0); G.extra = fillN(0); G.anim = 0
-    document.body.classList.toggle('p4', G.n === 4); buildOpps(); show('pickOv', false);; handKey = ''; endVoid(); clearUsed();
+    document.body.classList.toggle('p4', G.n > 2); document.body.classList.toggle('p8', G.n >= 6); buildOpps(); show('pickOv', false);; handKey = ''; endVoid(); clearUsed();
     queue.length = 0;
     ['lobby', 'waitOv', 'overOv'].forEach(id => show(id, false)); show('hud', true);
     clearTable(); setHUD();
-    banner(G.n === 4 ? '4인 개인전!' : '주사위 결투!', G.n === 4 ? `${d.names.join(' · ')} · ${d.target}선승` : `${d.names[d.seat]}  vs  ${d.names[1 - d.seat]} · ${d.target}선승`, '#111', 1200);
+    banner(G.n > 2 ? `${G.n}인 개인전!` : '주사위 결투!', G.n >= 5 ? `${G.n}명 · ${d.target}선승` : G.n > 2 ? `${d.names.join(' · ')} · ${d.target}선승` : `${d.names[d.seat]}  vs  ${d.names[1 - d.seat]} · ${d.target}선승`, '#111', 1200);
     $('chatLog').innerHTML = ''; aiSay('hi', 1600);
     const tk = G.token; setTimeout(() => { if (G.token === tk) handleTurn(d.turn); }, 800);
   },
@@ -2657,7 +2690,7 @@ const Hn = {
   card(d) { enqueue(() => locked(async () => {
     const c = CARD[d.id], mine = d.seat === G.mySeat, th = THEMES[TIER_TH[c.t]];
     const combo = (G.used[d.seat] || 0) + 1;
-    pushUsed.tgt = G.n === 4 && Rules.needsTarget(d.id) ? tgtOf(d) : null; pushUsed(d.seat, d.id, d.picks || []); pushUsed.tgt = null;
+    pushUsed.tgt = G.n > 2 && Rules.needsTarget(d.id) ? tgtOf(d) : null; pushUsed(d.seat, d.id, d.picks || []); pushUsed.tgt = null;
     if (d.seat === G.mySeat) { const k = G.pending.indexOf(d.id); if (k >= 0) G.pending.splice(k, 1); }
     G.cards = d.cards.map(a => a.slice()); G.pending.forEach(id => { const k = G.cards[G.mySeat].indexOf(id); if (k >= 0) G.cards[G.mySeat].splice(k, 1); }); G.stars = d.stars.slice(); G.used[d.seat] = (G.used[d.seat] || 0) + 1; G.silenced = d.silenced.slice(); handKey = '';
     const prevD4 = G.d4.slice(); G.d4 = (d.d4 || fillN(0)).slice();
@@ -2665,7 +2698,7 @@ const Hn = {
     for (const s_ of seatList()) if (prevD4[s_] && !G.d4[s_] && !sets[s_].values) sets[s_].dice.forEach(x => setTetra(x, false));
     setHUD();
     sets[d.seat].dice.forEach(x => { x.aura = true; x.ring.material.color.set(th.fx[0]); });
-    const toWho = G.n === 4 && Rules.needsTarget(d.id) ? ` → ${tgtOf(d) === G.mySeat ? '나에게!' : G.names[tgtOf(d)]}` : '';
+    const toWho = G.n > 2 && Rules.needsTarget(d.id) ? ` → ${tgtOf(d) === G.mySeat ? '나에게!' : G.names[tgtOf(d)]}` : '';
     const sp = $('splash'); sp.innerHTML = cardHTML(d.id, 1) + `<div class="who">${combo > 1 ? `🔥 ${combo}연속 콤보! ` : ''}${mine ? '카드 발동!' : G.names[d.seat] + ' 님의 카드!'}${toWho}</div>`;
     if (combo > 1) { SCR.zoom(4 + combo * 2); SCR.shake(.3 + combo * .1); voice('square', 440 * combo, 880 * combo, .12, .25, 0, .5); }
     sp.classList.remove('go'); void sp.offsetWidth; sp.classList.add('go');
@@ -2707,7 +2740,7 @@ const Hn = {
     }
     toast(`${d.name} 님이 나갔어요 — 그 자리는 자동으로 굴려요`);
   },
-  rematchAsk() { $('overSub').textContent = G.n === 4 ? '다른 플레이어가 다시 하기를 눌렀어요!' : '상대가 재대결을 원해요!'; },
+  rematchAsk() { $('overSub').textContent = G.n > 2 ? '다른 플레이어가 다시 하기를 눌렀어요!' : '상대가 재대결을 원해요!'; },
 };
 
 // AI 연습용 로컬 진행자 (서버와 같은 규칙)
@@ -2781,7 +2814,7 @@ function addChat(seat, name, text) {
   $('chatLog').appendChild(el); while ($('chatLog').children.length > 6) $('chatLog').firstChild.remove();
   setTimeout(() => el.classList.add('old'), 7000); setTimeout(() => el.remove(), 7700);
   // 플레이어 패널 아래 말풍선
-  const pl = mine ? $('plL') : (G.n === 4 ? $('op' + seat) : null) || $('plR'); const old = pl.querySelector('.bub'); if (old) old.remove();
+  const pl = mine ? $('plL') : (G.n > 2 ? $('op' + seat) : null) || $('plR'); const old = pl.querySelector('.bub'); if (old) old.remove();
   const bub = document.createElement('div'); bub.className = 'bub'; bub.textContent = text; pl.appendChild(bub); setTimeout(() => bub.remove(), 3500);
   voice('sine', mine ? 880 : 660, mine ? 1100 : 820, .06, .08, 0, .2);
 }
@@ -2813,10 +2846,10 @@ if (window.io) {
   sock.on('connect_error', () => { online = false; setStatus(false, '서버에 연결할 수 없어요 — AI 연습은 가능해요'); });
   sock.on('disconnect', () => { online = false; setStatus(false, '서버 연결 끊김'); if (G.mode === 'online' && G.phase === 'game') { toast('서버 연결이 끊겼어요'); toLobby(); } });
   sock.on('waiting', d => {
-    const n4 = d.size === 4, names = d.names || [];
-    $('waitCode').textContent = d.code; $('waitTitle').textContent = d.quick ? (n4 ? '4인 개인전 상대를 찾는 중이에요' : '상대를 찾는 중이에요') : '친구에게 코드를 알려주세요';
-    $('waitMsg').textContent = n4 ? `${names.length} / 4명 모임 · 4명이 모이면 바로 시작해요` : '상대를 기다리는 중…';
-    $('waitNames').innerHTML = n4 ? Array.from({ length: 4 }, (_, i) => names[i] ? `<span></span>` : `<span class="empty">빈자리</span>`).join('') : '';
+    const n4 = d.size > 2, names = d.names || [], sz = d.size || 2;
+    $('waitCode').textContent = d.code; $('waitTitle').textContent = d.quick ? (n4 ? `${sz}인 개인전 상대를 찾는 중이에요` : '상대를 찾는 중이에요') : '친구에게 코드를 알려주세요';
+    $('waitMsg').textContent = n4 ? `${names.length} / ${sz}명 모임 · ${sz}명이 모이면 바로 시작해요` : '상대를 기다리는 중…';
+    $('waitNames').innerHTML = n4 ? Array.from({ length: sz }, (_, i) => names[i] ? `<span></span>` : `<span class="empty">빈자리</span>`).join('') : '';
     if (n4) [...$('waitNames').children].forEach((el, i) => { if (names[i]) el.textContent = names[i]; });
     if ($('waitOv').classList.contains('hide')) SFX.chime(988);
     show('lobby', false); show('waitOv', true);
@@ -2829,9 +2862,15 @@ const myName = () => { const n = $('nameIn').value.trim() || '플레이어'; try
 $('nameIn').addEventListener('change', () => { if (sock && online) sock.emit('hello', { pid: PID, name: myName(), token: store.get('rank', null) }); });
 try { $('nameIn').value = localStorage.getItem('dd_name') || ''; } catch (e) {}
 const onlineNet = { emit: (t, d) => sock && sock.emit(t, d) };
-let lobbySize = store.get('size', 2) === 4 ? 4 : 2;
-function paintSeg() { document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', +b.dataset.n === lobbySize)); $('botBtn').style.display = lobbySize === 4 ? 'none' : ''; }
-$('modeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; lobbySize = +b.dataset.n; store.set('size', lobbySize); paintSeg(); SFX.chime(880); });
+const TARGET_OF = { 2: 10, 3: 8, 4: 7, 5: 6, 6: 6, 7: 5, 8: 5 };   // 서버와 같은 표
+let lobbySize = Math.min(8, Math.max(2, +store.get('size', 2) || 2));
+function paintSeg() {
+  $('szTxt').innerHTML = `<b>${lobbySize}명</b><span>${lobbySize === 2 ? '1:1 대결' : '개인전'} · ${TARGET_OF[lobbySize]}선승</span>`;
+  $('szDn').disabled = lobbySize <= 2; $('szUp').disabled = lobbySize >= 8;
+  $('botBtn').style.display = lobbySize > 2 ? 'none' : '';
+}
+const stepSize = d => { const n = Math.min(8, Math.max(2, lobbySize + d)); if (n === lobbySize) return; lobbySize = n; store.set('size', n); paintSeg(); SFX.chime(700 + n * 60); };
+$('szDn').onclick = () => stepSize(-1); $('szUp').onclick = () => stepSize(1);
 paintSeg();
 function goOnline(ev, extra = {}) { initAudio(); if (!online) return toast('서버에 연결되지 않았어요'); G.mode = 'online'; G.net = onlineNet; sock.emit(ev, { name: myName(), skin: Wallet.skin, size: lobbySize, ...extra }); }
 $('quickBtn').onclick = () => goOnline('quick');
@@ -2840,7 +2879,7 @@ $('joinBtn').onclick = () => { const c = $('codeIn').value.trim().toUpperCase();
 $('codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('joinBtn').click(); });
 $('botBtn').onclick = () => { initAudio(); G.mode = 'bot'; G.net = new LocalNet(myName()); G.net.start(); };
 $('cancelBtn').onclick = () => { sock && sock.emit('leave'); G.mode = null; show('waitOv', false); show('lobby', true); };
-$('rematchBtn').onclick = () => { G.net.emit('rematch'); if (G.mode === 'online') { $('rematchBtn').disabled = true; $('rematchBtn').textContent = G.n === 4 ? '다른 플레이어를 기다리는 중…' : '상대를 기다리는 중…'; } };
+$('rematchBtn').onclick = () => { G.net.emit('rematch'); if (G.mode === 'online') { $('rematchBtn').disabled = true; $('rematchBtn').textContent = G.n > 2 ? '다른 플레이어를 기다리는 중…' : '상대를 기다리는 중…'; } };
 $('lobbyBtn').onclick = () => toLobby();
 $('exitBtn').onclick = () => toLobby();
 
@@ -2857,7 +2896,7 @@ $('skinGrid').addEventListener('click', e => {
 });
 function toLobby() {
   if (G.mode === 'online' && sock) sock.emit('leave');
-  G.token++; G.phase = 'lobby'; G.mode = null; G.net = null; G.mySeat = 0; G.n = 2; G.gone = []; document.body.classList.remove('p4'); buildOpps(); G.turn = -1; queue.length = 0; G.d4 = [0, 0]; G.extra = [0, 0]; endVoid(); show('pickOv', false);
+  G.token++; G.phase = 'lobby'; G.mode = null; G.net = null; G.mySeat = 0; G.n = 2; G.gone = []; document.body.classList.remove('p4', 'p8'); buildOpps(); G.turn = -1; queue.length = 0; G.d4 = [0, 0]; G.extra = [0, 0]; endVoid(); show('pickOv', false);
   ['hud', 'waitOv', 'overOv'].forEach(id => show(id, false)); show('lobby', true); previewSkin(Wallet.skin); renderShop(); clearUsed(); $('chatLog').innerHTML = ''; $('chatForm').classList.add('hide');
   canvas.className = '';
   clearTable();
