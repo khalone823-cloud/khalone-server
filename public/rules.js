@@ -3,10 +3,10 @@
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.DiceRules = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
-  const VERSION = '2026-12-12b';  // index.html과 같은 버전인지 확인용
-  const TIER_STARS = [3, 9, 18, 27, 54];
+  const VERSION = '2026-12-12c';  // index.html과 같은 버전인지 확인용
+  const TIER_STARS = [3, 9, 18, 27, 54, 81];
 
-  // th(테마): t0 금, t1 에메랄드, t2 사파이어, t3 자수정, t4 계약, curse 저주, frost 빙결, silver 은빛, d4 정사면체
+  // th(테마): t0 금, t1 에메랄드, t2 사파이어, t3 자수정, t4 계약, t5 우주, curse 저주, frost 빙결, silver 은빛, d4 정사면체
   const CARDS = [
     // ───── 3성 ─────
     { id: 'gold10', t: 0, name: '황금 눈', fx: 'gold', desc: '낮은 주사위 하나를 10으로 바꾼다',
@@ -57,6 +57,10 @@
       self(c) { c.add(c.me, 0, 5, 't0'); c.add(c.me, 1, 5, 't0'); }, opp(c) { c.add(c.op, c.lo(c.op), 2, 'silver'); } },
     { id: 'strike', t: 0, name: '벼락 행운', fx: 'lightning', desc: '1이 나온 주사위는 20으로! 1이 없으면 낮은 주사위 +3',
       self(c) { let hit = false; for (const i of [0, 1]) if (c.get(c.me, i) === 1) { c.set(c.me, i, 20, 't0'); hit = true; } if (!hit) c.add(c.me, c.lo(c.me), 3, 't0'); } },
+    { id: 'mimic', t: 0, name: '흉내쟁이', fx: 'mirror', desc: '상대가 이번 라운드에 마지막으로 쓴 카드 효과를 나도 쓴다. 없으면 낮은 주사위 +3',
+      mimic: true },
+    { id: 'tax', t: 0, name: '별 세금', fx: 'harvest', desc: '상대의 별을 최대 3개 빼앗고, 낮은 주사위 +1',
+      onUse(c) { const n = Math.min(3, c.m.stars[c.op]); c.m.stars[c.op] -= n; c.m.stars[c.me] += n; }, self(c) { c.add(c.me, c.lo(c.me), 1, 't0'); } },
     // ───── 9성 ─────
     { id: 'em20', t: 1, name: '에메랄드 눈', fx: 'gold', desc: '낮은 주사위 하나를 20으로 바꾼다',
       self(c) { c.set(c.me, c.lo(c.me), 20, 't1'); } },
@@ -76,6 +80,12 @@
       opp(c) { for (const i of [0, 1]) c.set(c.op, i, Math.max(1, Math.floor(c.get(c.op, i) / 2)), 'curse'); } },
     { id: 'echo', t: 1, name: '메아리', fx: 'echo', desc: '두 주사위 눈이 각각 2배가 되고 +2',
       self(c) { for (const i of [0, 1]) c.set(c.me, i, c.get(c.me, i) * 2 + 2, 't1'); } },
+    { id: 'meteorite', t: 1, name: '운석 조각', fx: 'rocket', desc: '높은 주사위 +12',
+      self(c) { c.add(c.me, c.hi(c.me), 12, 't1'); } },
+    { id: 'twin', t: 1, name: '쌍둥이 별', fx: 'clone', desc: '두 주사위를 둘 중 큰 눈으로 맞춘 뒤 각각 +3',
+      self(c) { const v = Math.max(c.get(c.me, 0), c.get(c.me, 1)); c.set(c.me, 0, v + 3, 't1'); c.set(c.me, 1, v + 3, 't1'); } },
+    { id: 'seal', t: 1, name: '봉인의 사슬', fx: 'shield', desc: '상대는 이번 라운드에 더 이상 카드를 못 쓴다. 상대 높은 주사위 −2',
+      onUse(c) { c.R.silenced[c.op] = 1; }, opp(c) { const i = c.hi(c.op); c.set(c.op, i, Math.max(0, c.get(c.op, i) - 2), 'curse'); } },
     // ───── 18성 ─────
     { id: 'sap20', t: 2, name: '사파이어 쌍둥이', fx: 'gold', desc: '두 주사위를 모두 20으로 바꾼다',
       self(c) { c.set(c.me, 0, 20, 't2'); c.set(c.me, 1, 20, 't2'); } },
@@ -99,6 +109,13 @@
     { id: 'mirrorworld', t: 2, name: '거울 세계', fx: 'mirrorworld', desc: '둘 다 굴린 뒤, 서로의 높은 주사위를 맞바꾼다. 내 두 주사위 +3',
       self(c) { c.add(c.me, 0, 3, 't2'); c.add(c.me, 1, 3, 't2'); },
       late(c) { const a = c.hi(c.me), b = c.hi(c.op), va = c.get(c.me, a), vb = c.get(c.op, b); c.set(c.me, a, vb, 'silver'); c.set(c.op, b, va, 'silver'); } },
+    { id: 'tsunami', t: 2, name: '해일', fx: 'tsunami', desc: '상대 두 주사위 −6 (최소 0), 내 낮은 주사위 +6',
+      opp(c) { for (const i of [0, 1]) c.set(c.op, i, Math.max(0, c.get(c.op, i) - 6), 'frost'); c.give(c.me, 6, 't2'); } },
+    { id: 'phoenix', t: 2, name: '불사조의 깃털', fx: 'phoenix', desc: '두 주사위 +4, 이번 라운드에 지면 받는 별 5배',
+      onUse(c) { c.R.flags.phoenix[c.me] = 1; }, self(c) { c.add(c.me, 0, 4, 't2'); c.add(c.me, 1, 4, 't2'); } },
+    { id: 'cardstorm', t: 2, name: '카드 폭풍', fx: 'cardstorm', desc: '랜덤 3성 카드 3장을 손패에 받는다. 낮은 주사위 +3',
+      onUse(c) { const pool = CARDS.filter(x => x.t === 0); for (let k = 0; k < 3; k++) c.m.cards[c.me].push(pool[c.rnd(0, pool.length - 1)].id); },
+      self(c) { c.add(c.me, c.lo(c.me), 3, 't2'); } },
     // ───── 27성 ─────
     { id: 'am50', t: 3, name: '자수정 눈', fx: 'gold', desc: '낮은 주사위 하나를 50으로 바꾼다',
       self(c) { c.set(c.me, c.lo(c.me), 50, 't3'); } },
@@ -117,17 +134,30 @@
       opp(c) { c.set(c.op, 0, 0, 'curse'); c.set(c.op, 1, 0, 'curse'); }, self(c) { c.set(c.me, c.lo(c.me), 30, 't3'); } },
     { id: 'judgment', t: 3, name: '최후의 심판', fx: 'judgment', desc: '두 주사위 +5. 이기면 승점 +1 추가, 지면 이 라운드는 무승부가 된다',
       onUse(c) { c.R.flags.judge[c.me] = 1; }, self(c) { c.add(c.me, 0, 5, 't3'); c.add(c.me, 1, 5, 't3'); } },
+    { id: 'supernova', t: 3, name: '초신성', fx: 'supernova', desc: '두 주사위의 눈이 각각 4배',
+      self(c) { for (const i of [0, 1]) c.set(c.me, i, c.get(c.me, i) * 4, 't3'); } },
+    { id: 'eclipse', t: 3, name: '일식', fx: 'eclipse', desc: '세상이 어두워진다. 상대 두 주사위를 1로, 내 두 주사위 +10',
+      opp(c) { c.set(c.op, 0, 1, 'curse'); c.set(c.op, 1, 1, 'curse'); }, self(c) { c.add(c.me, 0, 10, 't3'); c.add(c.me, 1, 10, 't3'); } },
+    { id: 'timewarp', t: 3, name: '시간 왜곡', fx: 'clock', desc: '두 주사위 +3, 이번 라운드를 이기면 승점 3점',
+      onUse(c) { c.R.flags.timewarp[c.me] = 1; }, self(c) { c.add(c.me, 0, 3, 't3'); c.add(c.me, 1, 3, 't3'); } },
     // ───── 54성 ─────
     { id: 'pact', t: 4, name: '악마의 계약', fx: 'pact', desc: '계약의 악마를 소환해 상대와 악수한다. 상대의 두 주사위가 정사면체(최대 4)로 변하고, 이번 라운드 동안 맵이 이계로 바뀐다',
       onUse(c) { c.R.d4[c.op] = 1; if (c.R.vals[c.op]) for (const i of [0, 1]) c.set(c.op, i, Math.min(4, c.get(c.op, i)), 'd4'); } },
     { id: 'apocalypse', t: 4, name: '종말의 주사위', fx: 'apocalypse', desc: '하늘에서 운석비가 쏟아진다. 상대의 카드 손패를 전부 파괴하고 상대 두 주사위를 0으로',
       onUse(c) { c.m.cards[c.op] = []; }, opp(c) { c.set(c.op, 0, 0, 'curse'); c.set(c.op, 1, 0, 'curse'); } },
+    { id: 'abyss', t: 4, name: '심연의 문', fx: 'blackhole', desc: '심연이 열린다. 상대의 카드와 별을 전부 빼앗고, 상대 두 주사위를 절반으로',
+      onUse(c) { const m = c.m; m.cards[c.me].push(...m.cards[c.op]); m.cards[c.op] = []; m.stars[c.me] += m.stars[c.op]; m.stars[c.op] = 0; },
+      opp(c) { for (const i of [0, 1]) c.set(c.op, i, Math.floor(c.get(c.op, i) / 2), 'curse'); } },
+    // ───── 81성 ─────
+    { id: 'orbital', t: 5, name: '오비탈 캐논', fx: 'orbital', desc: '하늘이 무너지고 별 궤도의 포대가 마지막 한 방울까지 충전해 테이블을 포격한다. 상대 두 주사위 0, 내 두 주사위 각각 +40, 이기면 승점 +1',
+      onUse(c) { c.R.flags.decree[c.me] = 1; }, opp(c) { c.set(c.op, 0, 0, 'curse'); c.set(c.op, 1, 0, 'curse'); }, self(c) { c.add(c.me, 0, 40, 't5'); c.add(c.me, 1, 40, 't5'); } },
   ];
   const BY_ID = Object.fromEntries(CARDS.map(c => [c.id, c]));
+  BY_ID.__plus3 = { id: '__plus3', self(c) { c.add(c.me, c.lo(c.me), 3, 't0'); } };  // 흉내쟁이 대체 효과
 
   const newRound = () => ({
     raw: [null, null], vals: [null, null], used: [0, 0], selfFx: [[], []], pendOpp: [[], []], pendAdd: [0, 0],
-    silenced: [0, 0], d4: [0, 0], late: [], flags: { tieWin: [0, 0], insure: [0, 0], harvest: [0, 0], decree: [0, 0], clock: [0, 0], judge: [0, 0], starx: [0, 0], piggy: [0, 0] },
+    silenced: [0, 0], d4: [0, 0], late: [], flags: { tieWin: [0, 0], insure: [0, 0], harvest: [0, 0], decree: [0, 0], clock: [0, 0], judge: [0, 0], starx: [0, 0], piggy: [0, 0], phoenix: [0, 0], timewarp: [0, 0] }, lastCard: [null, null],
   });
   const ri = (rng, a, b) => a + Math.floor(rng() * (b - a + 1));
   const randomOfTier = (t, rng) => { const pool = CARDS.filter(c => c.t === t); return pool[ri(rng, 0, pool.length - 1)].id; };
@@ -153,6 +183,13 @@
 
   function activate(m, seat, id, rng, steps, picks) {
     const card = BY_ID[id], R = m.round, c = ctx(m, seat, rng, steps);
+    if (card.mimic) {
+      const NO = ['mimic', 'swap', 'pact', 'orbital', 'apocalypse', 'abyss', 'cardstorm', 'chain'];
+      const t = R.lastCard[1 - seat];
+      if (t && !NO.includes(t)) { picks.push(t); activate(m, seat, t, rng, steps, picks); }
+      else { R.selfFx[seat].push('__plus3'); }
+      return;
+    }
     if (card.chain) {
       const pool = CARDS.filter(x => x.t <= 1);
       for (let k = 0; k < 3; k++) { const p = pool[ri(rng, 0, pool.length - 1)].id; picks.push(p); activate(m, seat, p, rng, steps, picks); }
@@ -175,10 +212,11 @@
     const R = m.round, inv = m.cards[seat], k = inv.indexOf(id);
     if (!BY_ID[id] || k < 0) return { ok: false, msg: '그 카드를 가지고 있지 않아요' };
     if (R.vals[seat]) return { ok: false, msg: '이미 굴렸어요' };
-    if (R.silenced[seat]) return { ok: false, msg: '거울 반사로 봉인되어 카드를 쓸 수 없어요' };
+    if (R.silenced[seat]) return { ok: false, msg: '봉인되어 이번 라운드엔 카드를 쓸 수 없어요' };
     inv.splice(k, 1); R.used[seat]++;
     const steps = [], picks = [];
     activate(m, seat, id, rng, steps, picks);
+    if (!BY_ID[id].mimic) R.lastCard[seat] = id;
     return { ok: true, steps, picks };
   }
 
@@ -217,7 +255,7 @@
     if (w >= 0 && F.judge[1 - w] && !F.judge[w]) { notes.push({ k: 'judgeDraw', s: 1 - w }); w = -1; }
     let points = 0, gains = [], steal = null;
     if (w >= 0) {
-      points = 1 + (F.decree[w] ? 1 : 0) + (F.judge[w] ? 1 : 0); m.scores[w] += points;
+      points = 1 + (F.decree[w] ? 1 : 0) + (F.judge[w] ? 1 : 0) + (F.timewarp[w] ? 2 : 0); m.scores[w] += points;
       if (F.decree[w]) notes.push({ k: 'decree', s: w });
       if (F.judge[w]) notes.push({ k: 'judge', s: w });
       const l = 1 - w, diff = Math.abs(sums[w] - sums[l]), mult = F.insure[l] ? 2 : 1;
@@ -226,9 +264,9 @@
         m.cards[w].push(id); steal = { from: l, to: w, id };
       }
       // 승자는 눈금차 그대로, 패자는 눈금차의 절반(보험이면 2배)
-      const ws = diff * (F.starx[w] ? 2 : 1), ls = Math.floor(diff / 2) * mult * (F.starx[l] ? 2 : 1) * (F.piggy[l] ? 3 : 1);
+      const ws = diff * (F.starx[w] ? 2 : 1), ls = Math.floor(diff / 2) * mult * (F.starx[l] ? 2 : 1) * (F.piggy[l] ? 3 : 1) * (F.phoenix[l] ? 5 : 1);
       m.stars[w] += ws; m.earned[w] += ws; m.stars[l] += ls; m.earned[l] += ls;
-      gains = [{ seat: w, stars: ws, mult: F.starx[w] ? 2 : 1, cards: grant(m, w, rng) }, { seat: l, stars: ls, mult: mult * (F.starx[l] ? 2 : 1) * (F.piggy[l] ? 3 : 1), cards: grant(m, l, rng) }];
+      gains = [{ seat: w, stars: ws, mult: F.starx[w] ? 2 : 1, cards: grant(m, w, rng) }, { seat: l, stars: ls, mult: mult * (F.starx[l] ? 2 : 1) * (F.piggy[l] ? 3 : 1) * (F.phoenix[l] ? 5 : 1), cards: grant(m, l, rng) }];
     }
     const over = w >= 0 && m.scores[w] >= m.target;
     return { winner: w, sums, values: R.vals.map(v => v.slice()), points, notes, gains, steal, over, scores: m.scores.slice(), cards: m.cards.map(a => a.slice()), stars: m.stars.slice(), earned: m.earned.slice() };
