@@ -35,11 +35,11 @@ function startMatch(r) {
   r.m = Rules.newMatch(TARGET, Math.random);
   r.round = 1; r.first = Math.random() < 0.5 ? 0 : 1; r.turn = r.first; r.phase = 'playing'; r.rematch.clear();
   r.players.forEach((p, i) => io.to(p.id).emit('start', {
-    seat: i, names: r.players.map(q => q.name), round: r.round, turn: r.turn, target: TARGET, code: r.code, ...pub(r.m),
+    seat: i, names: r.players.map(q => q.name), skins: r.players.map(q => q.skin), round: r.round, turn: r.turn, target: TARGET, code: r.code, ...pub(r.m),
   }));
 }
 function join(sock, r, name) {
-  r.players.push({ id: sock.id, name });
+  r.players.push({ id: sock.id, name, skin: sock.data.skin || 'classic' });
   sock.data.room = r.code;
   sock.join(r.code);
   if (r.players.length === 2) { if (quickRoom === r) quickRoom = null; startMatch(r); }
@@ -65,6 +65,7 @@ function leave(sock) {
 
 io.on('connection', sock => {
   const nm = n => String(n || '플레이어').trim().slice(0, 12) || '플레이어';
+  const sk = v => { const t = String(v || '').replace(/[^a-z0-9]/g, '').slice(0, 16); sock.data.skin = t || 'classic'; };  // 주사위 스킨(외형만)
   const ctx = () => {
     const r = rooms.get(sock.data.room);
     if (!r) return null;
@@ -72,13 +73,14 @@ io.on('connection', sock => {
     return seat < 0 ? null : { r, seat };
   };
 
-  sock.on('quick', ({ name } = {}) => {
-    leave(sock);
+  sock.on('quick', ({ name, skin } = {}) => {
+    sk(skin); leave(sock);
     if (quickRoom && quickRoom.players.length === 1) join(sock, quickRoom, nm(name));
     else { quickRoom = makeRoom(true); join(sock, quickRoom, nm(name)); }
   });
-  sock.on('create', ({ name } = {}) => { leave(sock); join(sock, makeRoom(false), nm(name)); });
-  sock.on('join', ({ code, name } = {}) => {
+  sock.on('create', ({ name, skin } = {}) => { sk(skin); leave(sock); join(sock, makeRoom(false), nm(name)); });
+  sock.on('join', ({ code, name, skin } = {}) => {
+    sk(skin);
     const r = rooms.get(String(code || '').trim().toUpperCase());
     if (!r || r.players.length >= 2) return sock.emit('err', '방을 찾을 수 없거나 이미 가득 찼어요');
     leave(sock);
