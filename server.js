@@ -49,9 +49,10 @@ app.get('/health', (_q, r) => r.send('ok'));
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' } });
 
-const TARGET = 10;           // 먼저 10라운드 이기면 승리
+const TARGET = { 2: 10, 4: 7 };   // 2인: 10선승, 4인 개인전: 7선승
 const rooms = new Map();
-let quickRoom = null;
+const quickRooms = { 2: null, 4: null };
+const sizeOf = v => (Number(v) === 4 ? 4 : 2);
 
 function newCode() {
   const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -59,39 +60,79 @@ function newCode() {
   do { c = Array.from({ length: 4 }, () => A[(Math.random() * A.length) | 0]).join(''); } while (rooms.has(c));
   return c;
 }
-function makeRoom(quick) {
-  const r = { code: newCode(), players: [], m: null, round: 1, first: 0, turn: 0, phase: 'waiting', quick, rematch: new Set(), timer: null };
+function makeRoom(quick, size = 2) {
+  const r = { code: newCode(), size, players: [], m: null, round: 1, first: 0, turn: 0, phase: 'waiting', quick, rematch: new Set(), timer: null, autoT: null };
   rooms.set(r.code, r);
   return r;
 }
 const pub = m => ({ scores: m.scores, cards: m.cards, stars: m.stars, earned: m.earned });
 function startMatch(r) {
   clearTimeout(r.timer);
-  r.m = Rules.newMatch(TARGET, Math.random);
-  r.rated = false; r.round = 1; r.first = Math.random() < 0.5 ? 0 : 1; r.turn = r.first; r.phase = 'playing'; r.rematch.clear();
+  r.m = Rules.newMatch(TARGET[r.size], Math.random, r.size);
+  r.rated = false; r.round = 1; r.first = Math.floor(Math.random() * r.size); r.turn = r.first; r.phase = 'playing'; r.rematch.clear();
+  r.players.forEach(p => { p.rated = false; });
   r.players.forEach((p, i) => io.to(p.id).emit('start', {
-    seat: i, names: r.players.map(q => q.name), skins: r.players.map(q => q.skin), round: r.round, turn: r.turn, target: TARGET, code: r.code, ...pub(r.m),
+    seat: i, n: r.size, names: r.players.map(q => q.name), skins: r.players.map(q => q.skin), round: r.round, turn: r.turn, target: TARGET[r.size], code: r.code, ...pub(r.m),
   }));
 }
+// 다음에 굴릴 사람 (아직 안 굴린 사람을 순서대로), 없으면 -1
+function nextSeat(r) {
+  for (let k = 1; k <= r.size; k++) { const s = (r.turn + k) % r.size; if (!r.m.round.vals[s]) return s; }
+  return -1;
+}
+function setTurn(r, t) {
+  r.turn = t; io.to(r.code).emit('turn', { turn: t });
+  const p = r.players[t];
+  if (p && p.gone) { clearTimeout(r.autoT); r.autoT = setTimeout(() => autoRoll(r, t), 900); }   // 나간 자리는 서버가 대신 굴림
+}
+function autoRoll(r, seat) {
+  if (!rooms.has(r.code) || r.phase !== 'playing' || r.turn !== seat || r.m.round.vals[seat]) return;
+  const raw = Array.from({ length: 2 + (r.m.round.extra[seat] || 0) }, () => 1 + Math.floor(Math.random() * 6));
+  finishRoll(r, seat, raw, null);
+}
+function finishRoll(r, seat, raw, poses, sock) {
+  const res = Rules.rollEnd(r.m, seat, raw, Math.random);
+  (sock ? sock.to(r.code) : io.to(r.code)).emit('roll:end', { seat, raw, poses });
+  io.to(r.code).emit('roll:result', { seat, steps: res.steps, values: res.values });
+  const nx = nextSeat(r);
+  if (nx >= 0) return setTurn(r, nx);
+  const out = Rules.resolve(r.m, Math.random);
+  r.turn = -1;
+  io.to(r.code).emit('round', out);
+  if (out.over) { r.phase = 'over'; rateMatch(r, out.winner); return; }
+  r.timer = setTimeout(() => {
+    if (!rooms.has(r.code)) return;
+    r.round++; r.first = (r.first + 1) % r.size; r.m.round = Rules.newRound(r.size);
+    r.turn = r.first; io.to(r.code).emit('newRound', { round: r.round, turn: r.turn });
+    if (r.players[r.turn] && r.players[r.turn].gone) setTurn(r, r.turn);
+  }, r.size === 4 ? 3000 : 2600);
+}
+const waitInfo = r => ({ code: r.code, quick: r.quick, size: r.size, names: r.players.map(p => p.name) });
 function join(sock, r, name) {
   r.players.push({ id: sock.id, name, skin: sock.data.skin || 'classic', pid: sock.data.pid || null });
   sock.data.room = r.code;
   sock.join(r.code);
-  if (r.players.length === 2) { if (quickRoom === r) quickRoom = null; startMatch(r); }
-  else sock.emit('waiting', { code: r.code, quick: r.quick });
+  if (r.players.length === r.size) { if (quickRooms[r.size] === r) quickRooms[r.size] = null; startMatch(r); }
+  else io.to(r.code).emit('waiting', waitInfo(r));
 }
 // 경기 결과를 랭킹에 반영하고 두 사람에게 알려줌
 function rateMatch(r, w) {
   if (r.rated) return; r.rated = true;
   const res = r.players.map((p, i) => {
     const delta = i === w ? WIN_PTS : LOSE_PTS;
-    if (!p.pid || !ranks[p.pid]) return { delta: 0 };
+    if (p.rated || !p.pid || !ranks[p.pid]) return { delta: 0 };
+    p.rated = true;
     const q = ranks[p.pid], before = q.score;
     q.score = Math.max(0, q.score + delta); if (i === w) q.wins++; else q.losses++; q.n = (q.n || 0) + 1; q.updated = Date.now();
     return { delta: q.score - before, score: q.score };
   });
   saveRanks();
-  r.players.forEach((p, i) => io.to(p.id).emit('rated', { win: i === w, delta: res[i].delta, profile: p.pid ? profile(p.pid) : null }));
+  r.players.forEach((p, i) => { if (!p.gone) io.to(p.id).emit('rated', { win: i === w, winner: w, delta: res[i].delta, profile: p.pid ? profile(p.pid) : null }); });
+}
+// 한 사람만 패배 처리 (4인전에서 도중에 나간 경우)
+function rateOne(p) {
+  if (p.rated || !p.pid || !ranks[p.pid]) return; p.rated = true;
+  const q = ranks[p.pid]; q.score = Math.max(0, q.score + LOSE_PTS); q.losses++; q.n = (q.n || 0) + 1; q.updated = Date.now(); saveRanks();
 }
 function leave(sock) {
   const c = sock.data.room;
@@ -100,10 +141,30 @@ function leave(sock) {
   sock.leave(c);
   const r = rooms.get(c);
   if (!r) return;
+  const ls = r.players.findIndex(p => p.id === sock.id);
+  // 4인전: 대기 중이면 자리만 빼고, 경기 중이면 그 자리는 서버가 대신 굴리며 계속 진행
+  if (r.size === 4 && ls >= 0) {
+    if (r.phase === 'waiting') {
+      r.players.splice(ls, 1);
+      if (!r.players.length) { rooms.delete(c); if (quickRooms[4] === r) quickRooms[4] = null; }
+      else io.to(r.code).emit('waiting', waitInfo(r));
+      return;
+    }
+    const p = r.players[ls]; p.gone = true;
+    const alive = r.players.filter(q => !q.gone);
+    if (r.phase === 'playing') {
+      rateOne(p);
+      io.to(r.code).emit('playerLeft', { seat: ls, name: p.name });
+      if (alive.length === 1) { const w = r.players.indexOf(alive[0]); r.phase = 'over'; clearTimeout(r.timer); clearTimeout(r.autoT); rateMatch(r, w); }
+      else { if (r.turn === ls) setTurn(r, ls); return; }
+    }
+    if (alive.length) { for (const q of alive) io.to(q.id).emit('playerLeft', { seat: ls, name: p.name, end: true }); return; }
+    clearTimeout(r.timer); clearTimeout(r.autoT); rooms.delete(c); return;
+  }
   clearTimeout(r.timer);
-  if (r.phase === 'playing' && r.players.length === 2) { const ls = r.players.findIndex(p => p.id === sock.id); if (ls >= 0) rateMatch(r, 1 - ls); }  // 도중에 나가면 패배
+  if (r.phase === 'playing' && r.players.length === 2) { if (ls >= 0) rateMatch(r, 1 - ls); }  // 도중에 나가면 패배
   r.players = r.players.filter(p => p.id !== sock.id);
-  if (quickRoom === r) quickRoom = null;
+  if (quickRooms[r.size] === r) quickRooms[r.size] = null;
   for (const p of r.players) {
     io.to(p.id).emit('opponentLeft');
     const o = io.sockets.sockets.get(p.id);
@@ -140,16 +201,17 @@ io.on('connection', sock => {
     const t = String(text || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 80); if (!t) return;
     io.to(c.r.code).emit('chat', { seat: c.seat, name: c.r.players[c.seat].name, text: t });
   });
-  sock.on('quick', ({ name, skin } = {}) => {
-    sk(skin); leave(sock);
-    if (quickRoom && quickRoom.players.length === 1) join(sock, quickRoom, nm(name));
-    else { quickRoom = makeRoom(true); join(sock, quickRoom, nm(name)); }
+  sock.on('quick', ({ name, skin, size } = {}) => {
+    sk(skin); leave(sock); size = sizeOf(size);
+    const q = quickRooms[size];
+    if (q && rooms.has(q.code) && q.phase === 'waiting' && q.players.length < size) join(sock, q, nm(name));
+    else { quickRooms[size] = makeRoom(true, size); join(sock, quickRooms[size], nm(name)); }
   });
-  sock.on('create', ({ name, skin } = {}) => { sk(skin); leave(sock); join(sock, makeRoom(false), nm(name)); });
+  sock.on('create', ({ name, skin, size } = {}) => { sk(skin); leave(sock); join(sock, makeRoom(false, sizeOf(size)), nm(name)); });
   sock.on('join', ({ code, name, skin } = {}) => {
     sk(skin);
     const r = rooms.get(String(code || '').trim().toUpperCase());
-    if (!r || r.players.length >= 2) return sock.emit('err', '방을 찾을 수 없거나 이미 가득 찼어요');
+    if (!r || r.phase !== 'waiting' || r.players.length >= r.size) return sock.emit('err', '방을 찾을 수 없거나 이미 가득 찼어요');
     leave(sock);
     join(sock, r, nm(name));
   });
@@ -159,17 +221,18 @@ io.on('connection', sock => {
   sock.on('roll:stream', d => {
     const c = ctx();
     if (!c || c.r.phase !== 'playing' || c.r.turn !== c.seat) return;
-    sock.to(c.r.code).volatile.emit('roll:stream', d);
+    if (!d || typeof d !== 'object') return;
+    sock.to(c.r.code).volatile.emit('roll:stream', { t: d.t, p: d.p, s: d.s, seat: c.seat });
   });
 
-  sock.on('card:use', ({ id } = {}) => {
+  sock.on('card:use', ({ id, target } = {}) => {
     const c = ctx();
     if (!c) return;
     const { r, seat } = c;
     if (r.phase !== 'playing' || r.turn !== seat) return;
-    const res = Rules.useCard(r.m, seat, String(id || ''), Math.random);
+    const res = Rules.useCard(r.m, seat, String(id || ''), Math.random, Number.isInteger(target) ? target : undefined);
     if (!res.ok) return sock.emit('err', res.msg);
-    io.to(r.code).emit('card', { seat, id, steps: res.steps, picks: res.picks, values: r.m.round.vals, silenced: r.m.round.silenced, d4: r.m.round.d4, extra: r.m.round.extra, ...pub(r.m) });
+    io.to(r.code).emit('card', { seat, id, target: res.target, steps: res.steps, picks: res.picks, values: r.m.round.vals, silenced: r.m.round.silenced, d4: r.m.round.d4, extra: r.m.round.extra, ...pub(r.m) });
   });
 
   sock.on('roll:end', d => {
@@ -180,29 +243,15 @@ io.on('connection', sock => {
     const need = 2 + (r.m.round.extra[seat] || 0);  // 추가 주사위 카드 반영
     const raw = (Array.isArray(d && d.values) ? d.values : []).slice(0, need).map(v => Math.max(1, Math.min(6, v | 0)));
     if (raw.length < 2) return;
-    const res = Rules.rollEnd(r.m, seat, raw, Math.random);
-    sock.to(r.code).emit('roll:end', { seat, raw, poses: Array.isArray(d.poses) ? d.poses.slice(0, 7 * 6) : null });
-    io.to(r.code).emit('roll:result', { seat, steps: res.steps, values: res.values });
-
-    const other = 1 - seat;
-    if (!r.m.round.vals[other]) { r.turn = other; io.to(r.code).emit('turn', { turn: other }); return; }
-
-    const out = Rules.resolve(r.m, Math.random);
-    r.turn = -1;
-    io.to(r.code).emit('round', out);
-    if (out.over) { r.phase = 'over'; rateMatch(r, out.winner); return; }
-    r.timer = setTimeout(() => {
-      if (!rooms.has(r.code)) return;
-      r.round++; r.first = 1 - r.first; r.turn = r.first; r.m.round = Rules.newRound();
-      io.to(r.code).emit('newRound', { round: r.round, turn: r.turn });
-    }, 2600);
+    finishRoll(r, seat, raw, Array.isArray(d.poses) ? d.poses.slice(0, 7 * 6) : null, sock);
   });
 
   sock.on('rematch', () => {
     const c = ctx();
     if (!c || c.r.phase !== 'over') return;
+    if (c.r.players.some(p => p.gone)) return sock.emit('err', '나간 사람이 있어 다시 하기를 할 수 없어요');
     c.r.rematch.add(c.seat);
-    if (c.r.rematch.size === 2) startMatch(c.r);
+    if (c.r.rematch.size === c.r.size) startMatch(c.r);
     else sock.to(c.r.code).emit('rematchAsk');
   });
 
