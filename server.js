@@ -49,7 +49,7 @@ app.get('/health', (_q, r) => r.send('ok'));
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' } });
 
-const TARGET = { 2: 10, 3: 8, 4: 7, 5: 6, 6: 6, 7: 5, 8: 5 };   // 인원이 많을수록 선승 수를 줄여 판 길이를 맞춤
+const TARGET = { 2: 10, 3: 7, 4: 6, 5: 5, 6: 5, 7: 4, 8: 4 };   // 인원이 많을수록 선승 수를 줄여 판 길이를 맞춤
 const rooms = new Map();
 const quickRooms = {};
 const sizeOf = v => { const n = Math.round(Number(v)); return n >= 2 && n <= 8 ? n : 2; };   // 2~8명

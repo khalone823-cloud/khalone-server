@@ -2862,7 +2862,7 @@ const myName = () => { const n = $('nameIn').value.trim() || '플레이어'; try
 $('nameIn').addEventListener('change', () => { if (sock && online) sock.emit('hello', { pid: PID, name: myName(), token: store.get('rank', null) }); });
 try { $('nameIn').value = localStorage.getItem('dd_name') || ''; } catch (e) {}
 const onlineNet = { emit: (t, d) => sock && sock.emit(t, d) };
-const TARGET_OF = { 2: 10, 3: 8, 4: 7, 5: 6, 6: 6, 7: 5, 8: 5 };   // 서버와 같은 표
+const TARGET_OF = { 2: 10, 3: 7, 4: 6, 5: 5, 6: 5, 7: 4, 8: 4 };   // 서버와 같은 표
 let lobbySize = Math.min(8, Math.max(2, +store.get('size', 2) || 2));
 function paintSeg() {
   $('szTxt').innerHTML = `<b>${lobbySize}명</b><span>${lobbySize === 2 ? '1:1 대결' : '개인전'} · ${TARGET_OF[lobbySize]}선승</span>`;
