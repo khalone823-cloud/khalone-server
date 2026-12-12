@@ -6,7 +6,9 @@ const { Server } = require('socket.io');
 const Rules = require('./public/rules.js');
 
 const app = express();
-app.use(express.static(path.join(__dirname, 'public')));
+// 배포 후 예전 파일이 브라우저에 남지 않도록 항상 새로 확인
+app.use(express.static(path.join(__dirname, 'public'), { setHeaders: res => res.setHeader('Cache-Control', 'no-cache') }));
+app.get('/version', (_q, r) => r.json({ rules: Rules.VERSION, cards: Rules.CARDS.length }));
 app.get('/health', (_q, r) => r.send('ok'));
 
 const server = http.createServer(app);
@@ -138,4 +140,4 @@ io.on('connection', sock => {
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log('Dice Duel server on :' + PORT));
+server.listen(PORT, () => console.log(`Dice Duel server on :${PORT} · rules ${Rules.VERSION} · cards ${Rules.CARDS.length}`));
