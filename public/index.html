@@ -213,6 +213,7 @@ body.cine::before,body.cine::after{height:11vh}
     </div>
     <button class="btn ghost" id="botBtn">🤖 AI와 연습하기</button>
     <div id="status"><i></i>서버 연결 중…</div>
+    <div id="ver" style="font-size:11px;color:#bbb;margin-top:6px;font-weight:700"></div>
   </div>
 </div>
 
@@ -236,7 +237,7 @@ body.cine::before,body.cine::after{height:11vh}
 </div>
 <div id="toast"></div>
 
-<script src="rules.js"></script>
+<script src="rules.js?v=2026-12-12b"></script>
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -362,6 +363,8 @@ const makeMats = st => FACE_OF_GROUP.map(n => new THREE.MeshPhysicalMaterial({
 }));
 // 카드 규칙(서버와 공용) + 바뀐 주사위 재질
 const Rules = window.DiceRules;
+const NEED_RULES = '2026-12-12b';
+const RULES_OK = Rules && Rules.VERSION === NEED_RULES;
 const THEMES = {
   t0: { bg: '#f2c230', ink: '#3a2400', fx: ['#ffd84d', '#f4c430', '#ffb800', '#fff3b0'], metal: .5 },
   t1: { bg: '#17a873', ink: '#ffffff', fx: ['#19b37a', '#7dffcb', '#d9fff0', '#0b6e4a'], metal: .45 },
@@ -1860,6 +1863,9 @@ class LocalNet {
 let sock = null, online = false;
 function setStatus(ok, txt) { $('status').className = ok ? 'ok' : ''; $('status').innerHTML = '<i></i>' + txt; ['quickBtn', 'createBtn', 'joinBtn'].forEach(id => $(id).disabled = !ok); }
 setStatus(false, '서버 연결 중…');
+// 버전 표시: rules.js가 예전 파일이면 바로 알 수 있게
+$('ver').textContent = RULES_OK ? `카드 ${Rules.CARDS.length}종 · 버전 ${NEED_RULES}` : `⚠ public/rules.js가 예전 버전이에요 (카드 ${Rules ? Rules.CARDS.length : 0}종) — 새 rules.js로 교체해 주세요`;
+if (!RULES_OK) $('ver').style.color = '#e0103a';
 if (window.io) {
   sock = window.io({ reconnectionAttempts: 6, timeout: 6000, transports: ['websocket', 'polling'] });
   sock.on('connect', () => { online = true; setStatus(true, '서버 연결됨 · 온라인 대전 가능'); });
