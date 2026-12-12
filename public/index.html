@@ -15,6 +15,33 @@ html,body{height:100%;overflow:hidden;background:#fff;color:#111;font-family:-ap
 #top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .pl{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1.5px solid #eee;border-radius:18px;padding:10px 14px;box-shadow:0 8px 26px rgba(0,0,0,.05);transition:border-color .3s,box-shadow .3s,transform .3s;min-width:0}
 .pl.right{flex-direction:row-reverse;text-align:right}
+/* 4인전: 상대 패널을 각자 앉은 자리 쪽에 */
+#opps{display:none}
+body.p4 #plR{visibility:hidden}
+body.p4 #opps{display:block}
+.pl.mini{position:absolute;padding:8px 11px;gap:8px;border-radius:14px;width:min(230px,30vw);pointer-events:auto}
+.pl.mini.r1{left:14px;top:50%;transform:translateY(-50%)}
+.pl.mini.r3{right:14px;top:50%;transform:translateY(-50%);flex-direction:row-reverse;text-align:right}
+.pl.mini.r3 .pips{justify-content:flex-end}
+.pl.mini.r2{right:14px;top:14px;width:min(300px,34vw)}
+.pl.mini.r1.active,.pl.mini.r3.active{transform:translateY(-50%) scale(1.04)}
+.pl.mini .nm{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl.mini .sum{font-size:26px;min-width:28px;margin-left:auto}
+.pl.mini.r3 .sum{margin-left:0;margin-right:auto}
+.pl.mini .chip{width:18px;height:18px;flex:none}
+.pl.mini .pips i{width:7px;height:7px}
+.pl.mini .chips{font-size:11px}
+.pl.mini .dir{font-size:11px;color:#999;font-weight:800;margin-right:4px}
+.pl.mini.gone{opacity:.45;filter:grayscale(1)}
+.pl.mini.gone .nm::after{content:' (자동)';color:#999;font-size:11px}
+body.p4 .used{max-height:calc(50vh - 180px)}
+@media (max-width:560px){.pl.mini.r1,.pl.mini.r3,.pl.mini.r1.active,.pl.mini.r3.active{top:98px;transform:none}.pl.mini.r1,.pl.mini.r3{width:96px;padding:6px 8px;gap:5px;flex-direction:column;align-items:flex-start}.pl.mini.r3{align-items:flex-end}.pl.mini.r1 .chips,.pl.mini.r3 .chips{display:none}.pl.mini .sum{font-size:20px;margin:0}.pl.mini .dir{display:none}.pl.mini.r2{top:10px;right:10px;width:44vw;padding:8px 10px}.pl.mini .nm{font-size:12px}body.p4 .used{top:200px;max-height:calc(100vh - 430px)}}
+/* 대상 고르기 */
+#pickOv .tg{display:flex;align-items:center;gap:10px;width:100%;padding:13px 14px;border-radius:14px;border:1.5px solid #e5e5e5;background:#fff;font:800 15px system-ui;cursor:pointer;margin-top:8px;text-align:left}
+#pickOv .tg:hover{border-color:#111;transform:translateY(-1px)}
+#pickOv .tg i{width:18px;height:18px;border-radius:6px;flex:none}
+#pickOv .tg small{margin-left:auto;color:#888;font-weight:700}
+#pickOv .tg.no{opacity:.4;pointer-events:none}
 .pl.active{border-color:#111;box-shadow:0 10px 30px rgba(0,0,0,.13);transform:translateY(2px)}
 .chip{width:28px;height:28px;border-radius:8px;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.12)}
 .nm{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:26vw}
@@ -44,7 +71,7 @@ html,body{height:100%;overflow:hidden;background:#fff;color:#111;font-family:-ap
 #labels{position:fixed;inset:0;pointer-events:none;z-index:1}
 .dl{position:absolute;width:0;height:0}
 .dl b{position:absolute;left:-23px;top:-23px;width:46px;height:46px;border-radius:50%;background:#111;color:#fff;font-weight:900;font-size:23px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.22);animation:lpop .5s cubic-bezier(.2,1.9,.4,1)}
-.dl.ruby b{background:#c8102e}
+.dl.ruby b{background:#c8102e}.dl.s2 b{background:#2563eb}.dl.s3 b{background:#10a35f}
 .dl.win b{background:#ffb800;color:#111;box-shadow:0 0 0 5px rgba(255,184,0,.3),0 8px 22px rgba(255,160,0,.45)}
 .ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:10;padding:16px}
 #lobby{background:rgba(255,255,255,.15);backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -71,12 +98,18 @@ input:focus{border-color:#111;background:#fff}
 #status.ok i{background:#2fd27a}
 .big{font-size:54px;font-weight:900;letter-spacing:.12em;margin:10px 0}
 .muted{color:#888;font-weight:700;font-size:14px}
+#modeSeg{display:flex;gap:4px;background:#f2f2f2;border-radius:14px;padding:4px;margin-top:12px}
+#modeSeg button{flex:1;border:0;background:transparent;border-radius:11px;padding:10px 6px;font:800 13px system-ui;color:#777;cursor:pointer}
+#modeSeg button.on{background:#fff;color:#111;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+#waitNames{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+#waitNames span{background:#f2f2f2;border-radius:10px;padding:6px 10px;font-weight:800;font-size:13px}
+#waitNames span.empty{color:#bbb;background:#fafafa;border:1.5px dashed #e5e5e5}
 #toast{position:fixed;left:50%;top:84px;transform:translateX(-50%) translateY(-20px);background:#111;color:#fff;font-weight:800;font-size:14px;padding:11px 18px;border-radius:14px;opacity:0;transition:.3s;z-index:20;pointer-events:none;white-space:nowrap}
 #toast.show{opacity:1;transform:translateX(-50%)}
 .cnt{font-size:11px;font-weight:900;color:#b07d00;margin-left:6px}
 #hand{position:absolute;left:50%;transform:translateX(-50%);bottom:30px;display:flex;align-items:flex-end;pointer-events:auto;padding:24px 10px 0}
 #hand:empty{pointer-events:none;padding:0}
-#bank{position:absolute;left:18px;bottom:120px;max-width:150px;line-height:1.35;font-size:12px;font-weight:900;color:#b07d00;background:rgba(255,248,220,.9);border:1px solid #f3dc8a;padding:5px 10px;border-radius:20px;pointer-events:none}
+#bank{position:absolute;left:18px;bottom:64px;max-width:150px;line-height:1.35;font-size:12px;font-weight:900;color:#b07d00;background:rgba(255,248,220,.9);border:1px solid #f3dc8a;padding:5px 10px;border-radius:20px;pointer-events:none}
 #bank i{font-style:normal;color:#ccc}
 /* ───── 실물 카드 ───── 기본 설계 크기 250×350(63:88 비율), --k로 축소 */
 .cd{--k:.44;position:relative;flex:none;width:calc(250px*var(--k));height:calc(350px*var(--k));cursor:pointer;pointer-events:auto;transform:translateY(var(--y,0px)) rotate(var(--r,0deg));transform-origin:50% 130%;transition:transform .22s cubic-bezier(.2,1.2,.3,1),filter .3s,opacity .3s;animation:deal .55s cubic-bezier(.2,1.4,.4,1) backwards}
@@ -144,6 +177,32 @@ body.cinehide #hand,body.cinehide #hint,body.cinehide #bank,body.cinehide #autoB
 .pl .bub{position:absolute;top:100%;margin-top:8px;background:#111;color:#fff;font-size:13px;font-weight:800;padding:7px 11px;border-radius:12px;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis;animation:cmIn .2s}
 .pl{position:relative}.pl.right .bub{right:10px}
 @media (max-width:560px){#chat{bottom:120px;right:10px}}
+.used{position:absolute;top:118px;left:14px;width:min(250px,44vw);display:flex;flex-direction:column;gap:6px;pointer-events:auto;max-height:calc(100vh - 330px);overflow-y:auto;scrollbar-width:none}
+.used::-webkit-scrollbar{display:none}
+.used.right{left:auto;right:14px}
+.used .hd{font-size:11px;font-weight:900;color:#999;letter-spacing:.06em}
+.uc{display:grid;grid-template-columns:38px 1fr;gap:8px;align-items:start;background:rgba(255,255,255,.94);border-radius:12px;padding:7px 9px;border:1.5px solid #eee;border-left:5px solid var(--gem);box-shadow:0 4px 14px rgba(0,0,0,.08);animation:ucIn .35s cubic-bezier(.2,1.4,.4,1)}
+.uc .th{width:38px;height:30px;border-radius:6px;background:var(--artbg);overflow:hidden;display:flex}.uc .th svg{width:100%;height:100%}
+.uc b{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:900;line-height:1.2}.uc b i{font-style:normal;font-size:10px;color:#fff;background:var(--gem);padding:1px 6px;border-radius:7px}
+.uc p{margin:3px 0 0;font-size:11.5px;font-weight:600;color:#555;line-height:1.35;word-break:keep-all}
+.uc.sub{margin-left:18px;padding:5px 8px;opacity:.9}
+.uc.op{border-left-color:var(--gem)}
+@keyframes ucIn{0%{transform:translateX(-16px) scale(.9);opacity:0}}
+.used.right .uc{animation-name:ucInR}@keyframes ucInR{0%{transform:translateX(16px) scale(.9);opacity:0}}
+body.cinehide .used{opacity:0}
+@media (max-width:560px){.used{top:104px;width:44vw}.uc{grid-template-columns:1fr;padding:6px 7px}.uc .th{display:none}.uc p{font-size:10.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}
+#setBtn{position:absolute;left:96px;bottom:18px;pointer-events:auto;border:0;background:#f3f3f3;color:#666;font-size:16px;padding:9px 12px;border-radius:13px;cursor:pointer}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 4px;border-bottom:1px solid #eee;cursor:pointer}
+.srow b{display:block;font-size:15px;font-weight:900}.srow small{display:block;font-size:12px;color:#888;font-weight:600;margin-top:2px}
+.srow input[type=range]{width:46%;accent-color:#111;padding:0;border:0;background:none}
+.sw{appearance:none;-webkit-appearance:none;width:50px;height:28px;border-radius:14px;background:#ddd;position:relative;cursor:pointer;flex:none;padding:0;border:0;transition:background .2s}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
+.sw:checked{background:#111}.sw:checked::after{transform:translateX(22px)}
+body.nolist .used{display:none!important}
+#blackout{position:fixed;inset:0;background:#000;z-index:6;display:flex;align-items:center;justify-content:center;animation:boIn .8s forwards;pointer-events:none}
+#blackout i{width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 18px 6px #fff;animation:dotP 1s infinite}
+#blackout.bang{animation:bang .7s forwards}
+@keyframes boIn{0%{opacity:0}100%{opacity:1}}@keyframes dotP{50%{transform:scale(2.2)}}@keyframes bang{0%{background:#fff}100%{opacity:0;background:#fff}}
 #shatter{position:fixed;inset:0;z-index:4;pointer-events:none;perspective:900px}
 #shatter i{position:absolute;display:block;animation:tileFall 1.6s cubic-bezier(.5,0,.9,.6) forwards;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
 @keyframes tileFall{0%{transform:none;opacity:1}100%{transform:translate(var(--dx),110vh) rotateX(var(--rx)) rotateY(var(--ry));opacity:.6}}
@@ -206,6 +265,30 @@ body.cine::before,body.cine::after{height:11vh}
 @keyframes breathe{50%{opacity:.45}}
 @keyframes flair{0%{opacity:0;transform:scale(.5) rotate(-6deg)}20%{opacity:1;transform:scale(1.15) rotate(-3deg)}70%{opacity:1;transform:scale(1) rotate(-3deg)}100%{opacity:0;transform:scale(1.1) translateY(-30px) rotate(-3deg)}}
 @media (max-width:560px){.sum{font-size:24px;min-width:30px}.nm{font-size:13px}.pl{padding:8px 10px;gap:8px}.chip{width:20px;height:20px}#turnTxt{font-size:11px}#autoBtn{font-size:13px;padding:12px 14px}}
+
+/* ───── 오프닝: 주사위가 굴러와 메뉴를 연다 ───── */
+#intro{position:fixed;inset:0;z-index:30;background:#fff;perspective:900px;overflow:hidden;cursor:pointer}
+#intro.fade{transition:background .6s,opacity .6s;background:rgba(255,255,255,0);pointer-events:none}
+#intro .skip{position:absolute;right:18px;bottom:16px;font:800 12px system-ui;color:#bbb;letter-spacing:.08em}
+#intro .shadow{position:absolute;left:0;top:0;width:96px;height:22px;margin:-11px 0 0 -48px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.28),transparent 70%)}
+#intro .mover{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+#intro .cube{position:absolute;width:84px;height:84px;margin:-84px 0 0 -42px;transform-style:preserve-3d}
+#intro .f{position:absolute;inset:0;background:linear-gradient(145deg,#fff,#eef0f4);border-radius:16px;box-shadow:inset 0 0 0 1.5px #e3e5ea,inset 0 -6px 14px rgba(0,0,0,.06);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:13px;backface-visibility:hidden}
+#intro .f i{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#555,#111);place-self:center}
+#intro .f.one i{background:radial-gradient(circle at 35% 35%,#ff6a7a,#d90429);width:22px;height:22px}
+#intro .f1{transform:translateZ(42px)}#intro .f6{transform:rotateY(180deg) translateZ(42px)}
+#intro .f2{transform:rotateY(90deg) translateZ(42px)}#intro .f5{transform:rotateY(-90deg) translateZ(42px)}
+#intro .f3{transform:rotateX(90deg) translateZ(42px)}#intro .f4{transform:rotateX(-90deg) translateZ(42px)}
+#intro .ring{position:absolute;left:0;top:0;width:20px;height:20px;margin:-10px;border-radius:50%;border:3px solid #d90429;opacity:0}
+#intro .flash{position:absolute;inset:0;background:radial-gradient(circle at var(--x) var(--y),#fff 0,rgba(255,255,255,0) 40%);opacity:0}
+#intro .bit{position:absolute;left:0;top:0;width:12px;height:12px;margin:-6px;border-radius:50%;background:#111}
+body.intro #lobby .card{opacity:0}
+#lobby .card.open{animation:cardOpen .75s cubic-bezier(.2,1.4,.4,1) both}
+#lobby .card.open>*{animation:rise .5s ease-out both}
+@keyframes cardOpen{0%{opacity:0;transform:scale(.12) rotate(-14deg);clip-path:circle(8% at 50% 50%)}55%{opacity:1;clip-path:circle(75% at 50% 50%)}100%{opacity:1;transform:none;clip-path:circle(100% at 50% 50%)}}
+@keyframes rise{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}
+body.low .card,body.low .ov{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.low .card{background:rgba(255,255,255,.97)}
 </style>
 <script type="importmap">
 {"imports":{
@@ -216,7 +299,7 @@ body.cine::before,body.cine::after{height:11vh}
 </script>
 <script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.7.5/dist/socket.io.min.js"></script>
 </head>
-<body>
+<body class="intro">
 <canvas id="c"></canvas>
 <div id="labels"></div>
 <div id="flash"></div>
@@ -229,6 +312,8 @@ body.cine::before,body.cine::after{height:11vh}
     <div id="mid"><div id="round">ROUND 1</div><div id="turnTxt"></div></div>
     <div class="pl right" id="plR"><div class="chip" id="chipR"></div><div style="min-width:0"><div class="nm" id="nmR">상대</div><div class="pips" id="pipsR"></div><div class="chips" id="chipsR"></div></div><div class="sum" id="sumR">–</div></div>
   </div>
+  <div id="opps"></div>
+  <div id="usedL" class="used"></div><div id="usedR" class="used right"></div>
   <div id="banner"><b></b><span></span></div>
   <div id="flair">DOUBLE!</div>
   <div id="power"><small>SHAKE POWER</small><div><i></i></div></div>
@@ -240,15 +325,26 @@ body.cine::before,body.cine::after{height:11vh}
   <div id="splash"></div>
   <div id="inspect" class="hide"></div>
   <button id="exitBtn">나가기</button>
+  <button id="setBtn" title="설정">⚙️</button>
   <div id="chat"><div id="chatLog"></div><div id="chatBar"><button id="chatToggle" title="채팅">💬</button><form id="chatForm" class="hide"><div class="emotes"><b>GG</b><b>ㅋㅋㅋ</b><b>제발…</b><b>운빨이다</b><b>한 판 더!</b><b>😱</b><b>🔥</b></div><input id="chatIn" maxlength="80" placeholder="메시지 입력…" autocomplete="off"><button type="submit">전송</button></form></div></div>
 </div>
 
+<div id="pickOv" class="ov hide"><div class="card" style="max-width:360px"><h2 style="margin:0 0 4px;font-size:20px">누구에게 쓸까요?</h2><div class="muted" id="pickSub" style="font-size:13px"></div><div id="pickList"></div><button class="btn ghost" id="pickCancel" style="margin-top:12px;width:100%">취소</button></div></div>
+<div id="intro"><div class="shadow"></div><div class="mover"><div class="cube">
+<div class="f f1 one"><i style="grid-area:2/2"></i></div>
+<div class="f f2"><i style="grid-area:1/1"></i><i style="grid-area:3/3"></i></div>
+<div class="f f3"><i style="grid-area:1/1"></i><i style="grid-area:2/2"></i><i style="grid-area:3/3"></i></div>
+<div class="f f4"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></div>
+<div class="f f5"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/2"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></div>
+<div class="f f6"><i style="grid-area:1/1"></i><i style="grid-area:2/1"></i><i style="grid-area:3/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/3"></i><i style="grid-area:3/3"></i></div>
+</div></div><div class="ring"></div><div class="flash"></div><div class="skip">TAP TO SKIP</div></div>
 <div id="lobby" class="ov">
   <div class="card">
     <div class="logo"><span></span><span></span></div>
     <h1>주사위 결투</h1>
     <div class="sub">DICE DUEL · 높은 눈이 이긴다 · 10선승</div>
     <input id="nameIn" maxlength="12" placeholder="닉네임">
+    <div id="modeSeg"><button data-n="2" class="on">⚔️ 1:1 대결 · 10선승</button><button data-n="4">👥 4인 개인전 · 7선승</button></div>
     <button class="btn" id="quickBtn">⚡ 빠른 매칭</button>
     <div class="row">
       <button class="btn ghost" id="createBtn" style="flex:1">방 만들기</button>
@@ -258,6 +354,7 @@ body.cine::before,body.cine::after{height:11vh}
     <button class="btn ghost" id="botBtn">🤖 AI와 연습하기</button>
     <button class="btn ghost" id="skinBtn">🎲 주사위 스킨</button>
     <button class="btn ghost" id="rankBtn">🏅 랭킹</button>
+    <button class="btn ghost" id="setBtn2">⚙️ 설정</button>
     <div id="myRank" style="font-size:13px;font-weight:800;color:#b07d00;margin-top:10px"></div>
     <div id="status"><i></i>서버 연결 중…</div>
     <div id="ver" style="font-size:11px;color:#bbb;margin-top:6px;font-weight:700"></div>
@@ -268,7 +365,8 @@ body.cine::before,body.cine::after{height:11vh}
   <div class="card">
     <div class="muted" id="waitTitle">친구에게 코드를 알려주세요</div>
     <div class="big" id="waitCode">----</div>
-    <div class="muted">상대를 기다리는 중…</div>
+    <div class="muted" id="waitMsg">상대를 기다리는 중…</div>
+    <div id="waitNames"></div>
     <button class="btn ghost" id="cancelBtn" style="margin-top:20px">취소</button>
   </div>
 </div>
@@ -280,6 +378,16 @@ body.cine::before,body.cine::after{height:11vh}
     <div class="wallet">사용 가능 <b>🏆 <span id="coinTxt">0</span>승</b> · 누적 승리 <span id="winTxt">0</span></div>
     <div id="skinGrid"></div>
     <button class="btn" id="shopClose" style="margin-top:14px">닫기</button>
+  </div>
+</div>
+
+<div id="setOv" class="ov hide">
+  <div class="card" style="text-align:left">
+    <h1 style="font-size:28px;text-align:center">⚙️ 설정</h1>
+    <div class="srow"><div><b>음량</b><small id="volTxt">80%</small></div><input type="range" id="volIn" min="0" max="100" step="5"></div>
+    <label class="srow"><div><b>음소거</b><small>모든 소리 끄기</small></div><input type="checkbox" id="muteIn" class="sw"></label>
+    <label class="srow"><div><b>쓴 카드 목록 표시</b><small>화면 양옆에 이번 라운드에 쓴 카드를 띄워요</small></div><input type="checkbox" id="listIn" class="sw"></label>
+    <button class="btn" id="setClose" style="margin-top:16px">닫기</button>
   </div>
 </div>
 
@@ -305,7 +413,7 @@ body.cine::before,body.cine::after{height:11vh}
 </div>
 <div id="toast"></div>
 
-<script src="rules.js?v=2026-12-13a"></script>
+<script src="rules.js?v=2026-12-12c"></script>
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -325,6 +433,8 @@ const hxFor = set => Math.max(.5, W - 1.4 - handR(set.dice.length)), hzFor = set
 const STYLES = [
   { bg: '#f7f2e7', pip: '#161616', one: '#d0142c', rough: .34, css: '#efe6d2' },
   { bg: '#9e0b22', pip: '#fdf8ee', one: '#fdf8ee', rough: .28, css: '#c8102e' },
+  { bg: '#1d4fb8', pip: '#fdf8ee', one: '#ffd84d', rough: .3, css: '#2563eb' },   // 4인전 3번째 자리 (사파이어)
+  { bg: '#0d7a4b', pip: '#fdf8ee', one: '#ffd84d', rough: .3, css: '#10a35f' },   // 4인전 4번째 자리 (에메랄드)
 ];
 const FACE_OF_GROUP = [3, 4, 1, 6, 2, 5]; // BoxGeometry 그룹 순서: +x -x +y -y +z -z
 const AXES = [[1,0,0,3],[-1,0,0,4],[0,1,0,1],[0,-1,0,6],[0,0,1,2],[0,0,-1,5]];
@@ -333,6 +443,7 @@ const AXES = [[1,0,0,3],[-1,0,0,4],[0,1,0,1],[0,-1,0,6],[0,0,1,2],[0,0,-1,5]];
 const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 const LOW = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || innerWidth < 700;  // 모바일은 가볍게
+if (LOW) document.body.classList.add('low');
 renderer.setPixelRatio(Math.min(devicePixelRatio, LOW ? 1.5 : 2));
 renderer.setClearColor(0xffffff, 1);
 renderer.shadowMap.enabled = true;
@@ -432,7 +543,7 @@ const makeMats = st => FACE_OF_GROUP.map(n => new THREE.MeshPhysicalMaterial({
 }));
 // 카드 규칙(서버와 공용) + 바뀐 주사위 재질
 const Rules = window.DiceRules;
-const NEED_RULES = '2026-12-13a';
+const NEED_RULES = '2026-12-12c';
 const RULES_OK = Rules && Rules.VERSION === NEED_RULES;
 const THEMES = {
   t0: { bg: '#f2c230', ink: '#3a2400', fx: ['#ffd84d', '#f4c430', '#ffb800', '#fff3b0'], metal: .5 },
@@ -481,7 +592,7 @@ const ringGeo = new THREE.RingGeometry(0.95, 1.12, 48);
 // ───────────── 물리 ─────────────
 const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -40, 0) });
 world.allowSleep = false;
-world.solver.iterations = 14;
+world.solver.iterations = LOW ? 10 : 14;
 const mDie = new CANNON.Material('die'), mFloor = new CANNON.Material('floor'), mWall = new CANNON.Material('wall');
 world.addContactMaterial(new CANNON.ContactMaterial(mDie, mFloor, { friction: 0.32, restitution: 0.42 }));
 world.addContactMaterial(new CANNON.ContactMaterial(mDie, mDie, { friction: 0.16, restitution: 0.55 }));
@@ -511,6 +622,7 @@ function initAudio() {
     master = AC.createGain(); master.gain.value = 1.1;
     const comp = AC.createDynamicsCompressor(); comp.threshold.value = -10; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = .003; comp.release.value = .2;
     master.connect(comp); comp.connect(AC.destination);
+    setTimeout(() => { try { applySettings(); } catch (e) {} }, 0);
     const sb = AC.createBuffer(1, 1, 22050), ss = AC.createBufferSource(); ss.buffer = sb; ss.connect(AC.destination); ss.start(0); // iOS 오디오 잠금 해제
     noiseBuf = AC.createBuffer(1, AC.sampleRate * 0.6, AC.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -574,7 +686,7 @@ function hideBody(d) {
   d.body.position.set(d.idx * 4 - 12, -60, d.body.setRef.seat * 4);
   d.body.aabbNeedsUpdate = true;
 }
-const sets = [0, 1].map(seat => {
+const sets = [0, 1, 2, 3].map(seat => {
   const set = { seat, state: 'hidden', hand: new THREE.Vector3(), handTarget: new THREE.Vector3(), energy: 0, phase: 0,
     auto: null, flyT: 0, calmT: 0, nudges: 0, values: null, frames: [], final: null, base: null, playIdx: 0,
     streamStart: 0, nextSend: 0, impacts: [] };
@@ -600,7 +712,7 @@ function setDiceCount(set, n, fx) {
 const handR = n => Math.max(1.05, .98 / Math.sin(Math.PI / Math.max(2, n)));  // 주사위끼리 안 겹치는 손 반경
 
 // ───────────── 게임 상태 ─────────────
-const G = { phase: 'lobby', mode: null, mySeat: 0, names: ['', ''], scores: [0, 0], target: 10, round: 1, turn: -1, net: null, token: 0, attractK: 0, cards: [[], []], stars: [0, 0], earned: [0, 0], used: [0, 0], silenced: [0, 0], d4: [0, 0], extra: [0, 0] };
+const G = { n: 2, gone: [], phase: 'lobby', mode: null, mySeat: 0, names: ['', ''], scores: [0, 0], target: 10, round: 1, turn: -1, net: null, token: 0, attractK: 0, cards: [[], []], stars: [0, 0], earned: [0, 0], used: [0, 0], silenced: [0, 0], d4: [0, 0], extra: [0, 0] };
 // 진행 중인 연출 잠금들 (숫자를 직접 더하고 빼다 −1로 꼬이던 문제 해결)
 G.locks = new Map();
 Object.defineProperty(G, 'anim', { get() { return G.locks.size; }, set(v) { if (!v) G.locks.clear(); } });
@@ -609,6 +721,17 @@ G.pending = [];  // 눌렀지만 아직 서버 확인 전인 카드
 const side = seat => seat === G.mySeat ? 1 : -1;
 const meSet = () => sets[G.mySeat];
 const oppSet = () => sets[1 - G.mySeat];
+// 자리 배치: 나는 항상 아래, 4인전이면 왼쪽 → 위 → 오른쪽 순서
+const seatList = () => Array.from({ length: G.n }, (_, i) => i);
+const fillN = v => Array.from({ length: G.n }, () => v);
+const relOf = s_ => ((s_ - G.mySeat) % G.n + G.n) % G.n;
+const angOf = s_ => G.n === 2 ? relOf(s_) * Math.PI : [0, -Math.PI / 2, Math.PI, Math.PI / 2][relOf(s_)];
+const dirOf = s_ => { const a = angOf(s_); return new THREE.Vector3(Math.round(Math.sin(a) * 1e6) / 1e6, 0, Math.round(Math.cos(a) * 1e6) / 1e6); };
+const sideways = s_ => Math.abs(dirOf(s_).x) > .5;
+const homeDist = set => sideways(set.seat) ? hxFor(set) : hzFor(set);
+const othersOf = () => seatList().filter(s_ => s_ !== G.mySeat).sort((a, b) => relOf(a) - relOf(b));
+const tgtOf = d => (Number.isInteger(d.target) && d.target !== d.seat && d.target < G.n ? d.target : G.n === 2 ? 1 - d.seat : (d.seat + 1) % G.n);
+const nameOf = s_ => s_ === G.mySeat ? '나' : (G.names[s_] || '상대');
 
 function onCollide(body, e) {
   const other = e.body;
@@ -735,9 +858,27 @@ function posesOf(set) {
   return a;
 }
 // 상대 좌표계 → 내 좌표계 (Y축 180도 회전)
-function mirror(a) {
-  const o = [];
-  for (let k = 0; k < a.length; k += 7) o.push(-a[k], a[k + 1], -a[k + 2], a[k + 5], a[k + 6], -a[k + 3], -a[k + 4]);
+// 4인전: 보낸 사람 자리 방향만큼 Y축으로 돌림 (2인전이면 180도 = 예전과 같음)
+const rq_ = new THREE.Quaternion(), rq2_ = new THREE.Quaternion(), rv_ = new THREE.Vector3(), YAX = new THREE.Vector3(0, 1, 0);
+function mirror(a, seat = 1 - G.mySeat) {
+  const o = [], ang = angOf(seat); rq_.setFromAxisAngle(YAX, ang);
+  for (let k = 0; k < a.length; k += 7) {
+    rv_.set(a[k], a[k + 1], a[k + 2]).applyAxisAngle(YAX, ang);
+    rq2_.set(a[k + 3], a[k + 4], a[k + 5], a[k + 6]).premultiply(rq_);
+    o.push(r3(rv_.x), r3(rv_.y), r3(rv_.z), rq2_.x, rq2_.y, rq2_.z, rq2_.w);
+  }
+  return o;
+}
+// 궤적 없이 결과만 온 경우(나간 자리 자동 굴림): 그 자리 앞 테이블에 결과대로 놓기
+function restPoses(set, values) {
+  const dv = dirOf(set.seat), dist = (sideways(set.seat) ? HX : HZ) * .45, n = values.length, o = [];
+  values.forEach((v, i) => {
+    const lat = (i - (n - 1) / 2) * 1.25, x = dv.x * dist + dv.z * lat + rand(-.2, .2), z = dv.z * dist - dv.x * lat + rand(-.2, .2);
+    let q;
+    if (G.d4[set.seat]) q = tetraUpQuat(v);
+    else { const ax = AXES.find(a => a[3] === v) || AXES[0]; q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(ax[0], ax[1], ax[2]), new THREE.Vector3(0, 1, 0)).premultiply(new THREE.Quaternion().setFromAxisAngle(YAX, rand(0, Math.PI * 2))); }
+    o.push(x, G.d4[set.seat] ? TREST : H, z, q.x, q.y, q.z, q.w);
+  });
   return o;
 }
 function applyPose(d, a, k) {
@@ -824,11 +965,28 @@ function tetraUpQuat(v) { // 값 v인 꼭짓점이 위로 오도록
 }
 
 // ───────────── 세트 상태 전환 ─────────────
-function clearLabels(set) { set.values = null; for (const d of set.all) { if (d.label) d.label.remove(); d.label = null; d.win = false; d.aura = false; if (d.boost && d.boost.resolve) d.boost.resolve(); d.boost = null; d.chain = null; d.mesh.material = d.tetra ? tetraMats : d.mats; d.ring.material.color.set(0xffb800); } }
+// 이번 라운드에 쓴 카드 목록 (라운드가 끝나면 사라짐)
+function pushUsed(seat, id, picks) {
+  const box = seat === G.mySeat ? $('usedL') : $('usedR');
+  if (!box.children.length) { const hd = document.createElement('div'); hd.className = 'hd'; hd.textContent = seat === G.mySeat ? '내가 쓴 카드' : G.n === 4 ? '상대들이 쓴 카드' : '상대가 쓴 카드'; box.appendChild(hd); }
+  const row = (cid, sub) => {
+    const c = CARD[cid]; if (!c) return;
+    const el = document.createElement('div'); el.className = `uc t${c.t}${sub ? ' sub' : ''}${seat === G.mySeat ? '' : ' op'}`;
+    el.innerHTML = `<div class="th">${ART[cid] || ''}</div><div><b><i>${Rules.TIER_STARS[c.t]}★</i><span></span></b><p></p></div>`;
+    el.querySelector('b span').textContent = (sub ? '↳ ' : '') + (G.n === 4 && seat !== G.mySeat && !sub ? G.names[seat] + ' · ' : '') + c.name; el.querySelector('p').textContent = (G.n === 4 && !sub && pushUsed.tgt != null ? `→ ${nameOf(pushUsed.tgt)} · ` : '') + c.desc;
+    box.appendChild(el);
+  };
+  row(id, false); picks.forEach(pid => row(pid, true));
+  while (box.children.length > 9) box.children[1].remove();
+  box.scrollTop = box.scrollHeight;
+}
+function clearUsed() { $('usedL').innerHTML = ''; $('usedR').innerHTML = ''; }
+function clearLabels(set) { set.values = null; for (const d of set.all) { d.hi = 0; if (d.label) d.label.remove(); d.label = null; d.win = false; d.aura = false; if (d.boost && d.boost.resolve) d.boost.resolve(); d.boost = null; d.chain = null; d.mesh.material = d.tetra ? tetraMats : d.mats; d.ring.material.color.set(0xffb800); } }
 function startHover(set) {
   set.state = 'hover'; set.energy = 0; set.auto = null; set.values = null; set.frames = []; set.final = null; set.base = null; set.nudges = 0; set.impacts = []; set.rolled = false; set.hoverAt = performance.now();
   clearLabels(set);
-  set.hand.set(0, HAND_Y, side(set.seat) * Math.min(HZ, D - 1.3 - handR(2 + (G.phase === 'game' ? (G.extra[set.seat] || 0) : 0)))); set.handTarget.copy(set.hand);
+  { const hr = handR(2 + (G.phase === 'game' ? (G.extra[set.seat] || 0) : 0)), dv = dirOf(set.seat), dist = sideways(set.seat) ? Math.min(HX, W - 1.4 - hr) : Math.min(HZ, D - 1.3 - hr);
+    set.hand.set(dv.x * dist, HAND_Y, dv.z * dist); } set.handTarget.copy(set.hand);
   setDiceCount(set, G.phase === 'game' ? 2 + (G.extra[set.seat] || 0) : 2);
   set.dice.forEach((d, i) => {
     setTetra(d, G.phase === 'game' && G.d4[set.seat]);
@@ -844,16 +1002,16 @@ function clearTable() {
     for (const d of set.all) { d.scaleT = 0; hideBody(d); if (d.label) { d.label.remove(); d.label = null; } setTimeout(() => { if (d.scaleT === 0) setTetra(d, false); }, 400); }
     set.count = 2; set.dice = set.all.slice(0, 2);
   }
-  $('sumL').textContent = '–'; $('sumR').textContent = '–';
+  $('sumL').textContent = '–'; $('sumR').textContent = '–'; document.querySelectorAll('#opps .sum').forEach(e => e.textContent = '–');
 }
 function grab(set) {
   set.state = 'held'; set.streamStart = performance.now(); set.nextSend = 0; set.impacts = [];
   pickSound();
 }
 function throwSet(set, vx, vz) {
-  const s = side(set.seat), e = set.energy;
+  const dv = dirOf(set.seat), e = set.energy;
   let h = Math.hypot(vx, vz);
-  if (h < 4) { vx = rand(-3, 3); vz = -s * rand(9, 13); h = Math.hypot(vx, vz); }
+  if (h < 4) { const lat = rand(-3, 3), fw = rand(9, 13); vx = dv.z * lat - dv.x * fw; vz = -dv.x * lat - dv.z * fw; h = Math.hypot(vx, vz); }
   if (h > 30) { vx *= 30 / h; vz *= 30 / h; h = 30; }
   set.state = 'flying'; set.flyT = 0; set.calmT = 0; set.nudges = 0; set.auto = null;
   set.dice.forEach(d => {
@@ -902,13 +1060,13 @@ function showValues(set, values, quick) {
   setTimeout(() => updateSum(set, true), quick ? 0 : 480);
 }
 function setLabel(d, set, v, pop) {
-  if (!d.label) { d.label = document.createElement('div'); d.label.className = 'dl' + (set.seat ? ' ruby' : ''); d.label.innerHTML = '<b></b>'; $('labels').appendChild(d.label); }
+  if (!d.label) { d.label = document.createElement('div'); d.label.className = 'dl' + ['', ' ruby', ' s2', ' s3'][set.seat]; d.label.innerHTML = '<b></b>'; $('labels').appendChild(d.label); }
   const b = d.label.querySelector('b'); b.textContent = v;
   if (pop) { b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; }
 }
 function updateSum(set, fanfare) {
   if (!set.values || G.phase !== 'game') return;
-  const v = set.values, sum = v.reduce((a, b) => a + b, 0), el = set.seat === G.mySeat ? $('sumL') : $('sumR');
+  const v = set.values, sum = v.reduce((a, b) => a + b, 0), el = sumEl(set.seat);
   el.textContent = sum; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
   if (!fanfare) return;
   tone(880, .12, .18, 'triangle'); tone(1320, .07, .22, 'sine', .05);
@@ -917,7 +1075,7 @@ function updateSum(set, fanfare) {
 
 // ───────────── 원격 재생 큐 ─────────────
 const queue = [];
-const busy = () => G.phase === 'game' && (oppSet().state === 'remote' || G.anim > 0);
+const busy = () => G.phase === 'game' && (sets.some(x => x.seat !== G.mySeat && x.seat < G.n && x.state === 'remote') || G.anim > 0);
 function enqueue(fn) { queue.push(fn); flush(); }
 function flush() { while (queue.length && !busy()) queue.shift()(); }
 
@@ -984,10 +1142,10 @@ function handStep(set, dt, t) {
   if (set.state === 'held') {
     if (set.auto) {
       const a = set.auto; a.t += dt;
-      const k = Math.min(1, a.t * 3), s = side(set.seat);
-      set.handTarget.set(Math.sin(a.t * 27) * 1.3 * k, HAND_Y, s * hzFor(set) + Math.cos(a.t * 21) * 0.55 * k);
+      const k = Math.min(1, a.t * 3), dv = dirOf(set.seat), lat = Math.sin(a.t * 27) * 1.3 * k, fw = homeDist(set) + Math.cos(a.t * 21) * 0.55 * k;
+      set.handTarget.set(dv.z * lat + dv.x * fw, HAND_Y, -dv.x * lat + dv.z * fw);
       set.energy = Math.min(1, set.energy + dt * 1.5);
-      if (a.t > a.dur) { throwSet(set, rand(-4, 4), -s * rand(12, 18)); return; }
+      if (a.t > a.dur) { const l2 = rand(-4, 4), f2 = rand(12, 18); throwSet(set, dv.z * l2 - dv.x * f2, -dv.x * l2 - dv.z * f2); return; }
     }
     set.hand.lerp(set.handTarget, 1 - Math.exp(-dt * 24));
     if (Math.random() < dt * (2 + set.energy * 30)) {
@@ -1081,7 +1239,7 @@ function watchdog(now) {
   // 너무 오래된 연출 잠금만 개별로 해제 (정상 연출은 건드리지 않음)
   for (const [id, t0] of G.locks) if (now - t0 > 30000) { console.warn('watchdog: 오래된 연출 잠금 해제'); G.locks.delete(id); }
   // 상대 굴림 재생이 끝났는데 결과 반영이 안 됐으면 마무리
-  if (op.state === 'remote' && op.final && !op.frames.length) finishRemote(op);
+  for (const x of sets) if (x.seat < G.n && x.seat !== G.mySeat && x.state === 'remote' && x.final && !x.frames.length) finishRemote(x);
   if (queue.length && !busy()) flush();
   // 내 차례인데 주사위가 사라져 있으면 다시 쥐어줌
   if (G.turn === G.mySeat && me.state === 'hidden' && !me.rolled && !G.anim && !queue.length) startHover(me);
@@ -1122,6 +1280,17 @@ function confStep(dt) {
 // ───────────── 메인 루프 ─────────────
 let last = performance.now();
 const proj = new THREE.Vector3();
+// 최적화: 프레임이 버거우면 해상도를 자동으로 낮추고, 여유가 생기면 다시 올림
+const PR_MAX = Math.min(devicePixelRatio, LOW ? 1.5 : 2); let prCur = PR_MAX, ftAcc = 0, ftN = 0;
+function adaptRes(rdt) {
+  ftAcc += rdt; if (++ftN < 90) return;
+  const avg = ftAcc / ftN; ftAcc = 0; ftN = 0;
+  let next = prCur;
+  if (avg > 1 / 40 && prCur > 1) next = Math.max(1, prCur - .25);
+  else if (avg < 1 / 57 && prCur < PR_MAX) next = Math.min(PR_MAX, prCur + .25);
+  if (next !== prCur) { prCur = next; renderer.setPixelRatio(prCur); resize(); }
+}
+const powBar = $('power').querySelector('i'); let lastPow = '';
 function frame(now) {
   requestAnimationFrame(frame);
   const rdt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -1139,7 +1308,7 @@ function frame(now) {
   // 스케일 애니메이션, 그림자 블롭, 링, 라벨
   let fx = 0, fz = 0, fn = 0;
   for (const set of sets) for (const d of set.all) {
-    if (!d.mesh.visible && d.scaleT === 0 && !d.label) { if (d.blob.visible) d.blob.visible = false; if (d.ring.visible) d.ring.visible = false; continue; }  // 숨은 주사위는 건너뜀
+    if (!d.mesh.visible && d.scaleT === 0 && !d.label) { if (d.blob.visible) d.blob.visible = false; if (d.ring.visible) d.ring.visible = false; if (d.glow) d.glow.visible = false; continue; }  // 숨은 주사위는 건너뜀
     d.scale += (d.scaleT - d.scale) * (1 - Math.exp(-dt * (d.scaleT ? 12 : 16)));
     if (d.scaleT === 0 && d.scale < 0.02) { d.scale = 0; d.mesh.visible = false; }
     if (!d.boost) d.mesh.scale.setScalar(Math.max(0.001, d.scale));
@@ -1151,6 +1320,12 @@ function frame(now) {
       d.blob.scale.setScalar(S * (1.7 + h * .18) * d.scale);
       d.blob.material.opacity = clamp(1 - h / 7, .15, 1) * .75 * d.scale;
     }
+    // 고티어로 변한 주사위: 은은한 후광 + 주위를 도는 반짝이
+    if (d.hi && d.mesh.visible) {
+      if (!d.glow) { d.glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, transparent: true, depthWrite: false })); scene.add(d.glow); }
+      d.glow.visible = true; if (d.glowCol !== d.hiCol) { d.glow.material.color.set(d.hiCol); d.glowCol = d.hiCol; } d.glow.position.copy(p); d.glow.scale.setScalar((2.2 + d.hi * .5) * (1 + Math.sin(t * 4 + d.idx) * .12) * d.scale); d.glow.material.opacity = .55 + d.hi * .08;
+      if (Math.random() < dt * (3 + d.hi * 3)) { const a = rand(0, 6.28); emit({ pos: new THREE.Vector3(p.x + Math.cos(a) * 1.1, p.y + rand(-.3, .6), p.z + Math.sin(a) * 1.1), n: 1, colors: [d.hiCol, '#ffffff'], speed: .3, up: 1.2, grav: 0, drag: 1.5, life: .8, size: .22, spark: 1 }); }
+    } else if (d.glow) d.glow.visible = false;
     d.ring.visible = (d.win || d.aura) && d.mesh.visible;
     if (d.ring.visible) { d.ring.position.set(p.x, 0.01, p.z); const k = 1 + Math.sin(t * 5) * .06; d.ring.scale.setScalar(k); d.ring.material.opacity = .55 + Math.sin(t * 5) * .25; }
     if (d.label) {
@@ -1173,13 +1348,14 @@ function frame(now) {
   if (camShake > .002) camera.position.add(tv2.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(camShake));
   camera.lookAt(camFocus); }
 
-  if (G.phase === 'game') $('power').querySelector('i').style.width = (meSet().energy * 100).toFixed(0) + '%';
+  if (G.phase === 'game') { const pw = (meSet().energy * 100).toFixed(0) + '%'; if (pw !== lastPow) { powBar.style.width = pw; lastPow = pw; } }
   // 최적화: 움직이는 게 없으면 그림자 갱신·렌더링을 줄임
   const moving = sets.some(s => s.state === 'hover' || s.state === 'held' || s.state === 'flying' || s.state === 'remote') || sets.some(s => s.dice.some(d => d.boost || Math.abs(d.scale - d.scaleT) > .005));
   const active = moving || pAlive > 0 || fxList.length || VOID.group.visible || camShake > .003 || DIR.fov > .05 || conf.visible || Math.abs(DIR.slow - 1) > .01 || Math.abs(camFocus.x - ft.x) + Math.abs(camFocus.z - ft.z) > .01;
   if (moving) renderer.shadowMap.needsUpdate = true;
   idleN = active ? 0 : idleN + 1;
   if (active || idleN % 8 === 0) renderer.render(scene, camera);
+  if (active && !document.hidden) adaptRes(rdt);
 }
 requestAnimationFrame(frame);
 
@@ -1203,7 +1379,9 @@ const pMat = new THREE.ShaderMaterial({
 const pts = new THREE.Points(pGeo, pMat); pts.frustumCulled = false; scene.add(pts);
 let pNext = 0;
 const tcol = new THREE.Color();
+let pDirty = false;
 function emit(o) {
+  pDirty = true;
   const n = Math.max(1, Math.round((o.n || 40) * (LOW ? .55 : .8))), cols = (o.colors || ['#ffffff']);  pAlive = 2.5;
   for (let k = 0; k < n; k++) {
     const i = pNext; pNext = (pNext + 1) % PN;
@@ -1224,8 +1402,10 @@ function emit(o) {
 }
 function partStep(dt) {
   if (pAlive <= 0) return; pAlive -= dt;
+  let live = 0;
   for (let i = 0; i < PN; i++) {
     let life = pInfo[i * 5]; if (life <= 0) { pAl[i] = 0; continue; }
+    live++;
     life -= dt; pInfo[i * 5] = life;
     const j = i * 3, home = pInfo[i * 5 + 4];
     if (home) { for (let a = 0; a < 3; a++) pV[j + a] += (pT[j + a] - pPos[j + a]) * home * dt; }
@@ -1237,7 +1417,9 @@ function partStep(dt) {
     pAl[i] = Math.max(0, Math.min(1, k * 2.5)) * (home && Math.hypot(pT[j] - pPos[j], pT[j + 1] - pPos[j + 1], pT[j + 2] - pPos[j + 2]) < .4 ? 0 : 1);
   }
   pMat.uniforms.scale.value = innerHeight * renderer.getPixelRatio() * .5; pMat.uniforms.time.value = performance.now() / 1000;
-  pGeo.attributes.position.needsUpdate = pGeo.attributes.pcolor.needsUpdate = pGeo.attributes.palpha.needsUpdate = pGeo.attributes.psize.needsUpdate = pGeo.attributes.pshape.needsUpdate = true;
+  pGeo.attributes.position.needsUpdate = pGeo.attributes.palpha.needsUpdate = true;
+  if (pDirty) { pGeo.attributes.pcolor.needsUpdate = pGeo.attributes.psize.needsUpdate = pGeo.attributes.pshape.needsUpdate = true; pDirty = false; }  // 색·크기·모양은 새로 뿌릴 때만 업로드
+  if (!live) pAlive = 0;
 }
 
 // 메시 이펙트 (충격파, 빛기둥, 번개, 돔, 회전 고리, 혜성 …)
@@ -1435,19 +1617,19 @@ const VOID = { k: 0, target: 0, group: new THREE.Group(), demon: null };
 scene.add(VOID.group); VOID.group.visible = false;
 const sigilTex = (() => {
   const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'), C = 512;
-  const gr = g.createRadialGradient(C, C, 60, C, C, 520); gr.addColorStop(0, 'rgba(120,0,30,.55)'); gr.addColorStop(.7, 'rgba(40,0,15,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  const gr = g.createRadialGradient(C, C, 60, C, C, 520); gr.addColorStop(0, 'rgba(255,255,255,.35)'); gr.addColorStop(.7, 'rgba(255,255,255,.18)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = gr; g.fillRect(0, 0, 1024, 1024);
-  g.strokeStyle = '#ff1f3d'; g.shadowColor = '#ff1f3d'; g.shadowBlur = 24;
+  g.strokeStyle = '#ffffff'; g.shadowColor = '#ffffff'; g.shadowBlur = 24;
   for (const [r, w] of [[470, 10], [430, 4], [300, 6], [150, 4]]) { g.lineWidth = w; g.beginPath(); g.arc(C, C, r, 0, Math.PI * 2); g.stroke(); }
   g.lineWidth = 5; // 육각 별 + 방사선
   for (let k = 0; k < 2; k++) { g.beginPath(); for (let j = 0; j <= 3; j++) { const a = (j / 3) * Math.PI * 2 + k * Math.PI / 3 - Math.PI / 2; g[j ? 'lineTo' : 'moveTo'](C + Math.cos(a) * 430, C + Math.sin(a) * 430); } g.stroke(); }
   for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2; g.beginPath(); g.moveTo(C + Math.cos(a) * 300, C + Math.sin(a) * 300); g.lineTo(C + Math.cos(a) * (k % 2 ? 380 : 430), C + Math.sin(a) * (k % 2 ? 380 : 430)); g.stroke(); }
-  g.font = '900 38px Arial'; g.fillStyle = '#ff5a6e'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '900 38px Arial'; g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
   const runes = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ';
   for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2; g.save(); g.translate(C + Math.cos(a) * 450, C + Math.sin(a) * 450); g.rotate(a + Math.PI / 2); g.fillText(runes[k], 0, 0); g.restore(); }
   return new THREE.CanvasTexture(c);
 })();
-const sigil = new THREE.Mesh(new THREE.PlaneGeometry(26, 26), new THREE.MeshBasicMaterial({ map: sigilTex, transparent: true, depthWrite: false, opacity: 0 }));
+const sigil = new THREE.Mesh(new THREE.PlaneGeometry(26, 26), new THREE.MeshBasicMaterial({ map: sigilTex, color: 0xff1f3d, transparent: true, depthWrite: false, opacity: 0 }));
 sigil.rotation.x = -Math.PI / 2; sigil.position.y = .012; VOID.group.add(sigil);
 const voidFloor = new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.MeshBasicMaterial({ color: 0x0a0206, transparent: true, opacity: 0, depthWrite: false }));
 voidFloor.rotation.x = -Math.PI / 2; voidFloor.position.y = .004; VOID.group.add(voidFloor);
@@ -1471,7 +1653,7 @@ function voidStep(dt, t) {
   shardData.forEach((d, i) => { d.a += d.sp * dt; d.rot.x += dt * d.sp * 4; d.rot.y += dt * d.sp * 3; tq.setFromEuler(d.rot); cs.setScalar(d.s); cm.compose(tv.set(Math.cos(d.a) * d.r, d.y + Math.sin(t + i) * .5, Math.sin(d.a) * d.r), tq, cs); shards.setMatrixAt(i, cm); });
   shards.instanceMatrix.needsUpdate = true;
   sun.color.setRGB(1, 1 - k * .45, 1 - k * .4); scene.environmentIntensity = .85 - k * .35;
-  if (k > .3 && Math.random() < dt * 25 * k) emit({ pos: new THREE.Vector3(rand(-12, 12), 0, rand(-10, 10)), n: 1, colors: ['#ff1f3d', '#ff8a3d', '#4de8ff'], speed: .5, up: 2.5, grav: .6, drag: .2, life: 3, size: .2 });
+  if (k > .3 && Math.random() < dt * 25 * k) emit({ pos: new THREE.Vector3(rand(-12, 12), 0, rand(-10, 10)), n: 1, colors: (VOID.theme || MAPS.pact).ember, speed: .5, up: 2.5, grav: .6, drag: .2, life: 3, size: .2 });
   if (VOID.demon) demonStep(dt, t);
 }
 // 계약의 악마: 붉은 팔면체 결정 몸체, 금빛 고리, 떠다니는 뿔 파편, 푸른 영혼의 손
@@ -1517,7 +1699,7 @@ function typeBubble(text, ms = 2600) {
 async function pactSequence(d) {
   const caster = d.seat, target = 1 - caster, tSet = sets[target];
   flash('#000000', .8); drone(6); camShake = .6; SCR.bars(9000); SCR.gray(900); SFX.evil(7); SCR.stutter(3, 120);
-  setVoid(true);
+  setMap('pact');
   await wait(700);
   // 악마 강림
   if (VOID.demon) { scene.remove(VOID.demon); }
@@ -1561,127 +1743,184 @@ async function pactSequence(d) {
 function endVoid() { setVoid(false); if (VOID.demon) { const dm = VOID.demon; VOID.demon = null; shockwave(new THREE.Vector3(dm.position.x, .05, dm.position.z), '#ff1f3d', 6, .8); emit({ pos: dm.position, n: 120, colors: ['#ff1f3d', '#4de8ff', '#2a0010'], speed: 9, life: 1.2, size: .3 }); scene.remove(dm); } $('bubble').classList.add('hide'); }
 
 // ───────────── 카드 그림 (SVG, 직접 그린 오리지널) ─────────────
-const sv = (body, bg = '') => `<svg viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg">${bg}${body}</svg>`;
-const die = (x, y, s, fill, pip, n = 5, rot = 0) => {
-  const P = { 1: [[.5, .5]], 2: [[.28, .28], [.72, .72]], 3: [[.28, .28], [.5, .5], [.72, .72]], 4: [[.28, .28], [.72, .28], [.28, .72], [.72, .72]], 5: [[.28, .28], [.72, .28], [.5, .5], [.28, .72], [.72, .72]], 6: [[.28, .25], [.72, .25], [.28, .5], [.72, .5], [.28, .75], [.72, .75]] }[n] || [];
-  return `<g transform="rotate(${rot} ${x + s / 2} ${y + s / 2})"><rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s * .2}" fill="${fill}" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/>${P.map(([a, b]) => `<circle cx="${x + a * s}" cy="${y + b * s}" r="${s * .08}" fill="${pip}"/>`).join('')}</g>`;
+const ART = (() => {
+// 그림 규칙: 하얀 주사위 = 내 주사위, 남색 주사위 = 상대 주사위
+// 배지 색: 초록 = 더하기, 빨강 = 빼기, 주황 = 곱하기, 파랑 = 그 값으로 바꾸기, 노랑 = 별·승점
+const SVG = b => `<svg viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,Arial,sans-serif">${b}</svg>`;
+const sv = SVG;
+const COL = { up: '#16a34a', dn: '#e11d48', mul: '#ea7a00', set: '#2563eb', sp: '#7c3aed', star: '#d4a000', ink: '#1f2430' };
+const PIP = { 1: [[.5, .5]], 2: [[.3, .3], [.7, .7]], 3: [[.27, .27], [.5, .5], [.73, .73]], 4: [[.3, .3], [.7, .3], [.3, .7], [.7, .7]], 5: [[.27, .27], [.73, .27], [.5, .5], [.27, .73], [.73, .73]], 6: [[.3, .24], [.7, .24], [.3, .5], [.7, .5], [.3, .76], [.7, .76]] };
+// 주사위: n = 눈(1~6) 또는 글자('10'), o = { opp, fill, pip, rot, ring, op, x }
+function D(cx, cy, s, n, o = {}) {
+  const opp = o.opp, fill = o.fill || (opp ? '#3b4558' : '#ffffff'), pip = o.pip || (opp ? '#ffffff' : '#1f2430'), st = o.stroke || (opp ? '#11151d' : '#8f97a5');
+  const x = cx - s / 2, y = cy - s / 2, r = s * .22;
+  let b = o.ring ? `<circle cx="${cx}" cy="${cy}" r="${s * .82}" fill="${o.ring}" opacity=".32"/>` : '';
+  b += `<g transform="rotate(${o.rot || 0} ${cx} ${cy})" opacity="${o.op ?? 1}"><rect x="${x}" y="${y + s * .07}" width="${s}" height="${s}" rx="${r}" fill="rgba(0,0,0,.2)"/><rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${r}" fill="${fill}" stroke="${st}" stroke-width="${Math.max(1.3, s * .055)}"/>`;
+  if (typeof n === 'string') b += `<text x="${cx}" y="${cy + s * (n.length > 2 ? .13 : .17)}" font-size="${s * (n.length > 2 ? .38 : n.length > 1 ? .5 : .56)}" font-weight="900" text-anchor="middle" fill="${pip}">${n}</text>`;
+  else (PIP[n] || []).forEach(([a, c]) => { b += `<circle cx="${(x + a * s).toFixed(1)}" cy="${(y + c * s).toFixed(1)}" r="${(s * (n === 1 ? .14 : .095)).toFixed(1)}" fill="${n === 1 && !opp && !o.pip ? '#e11d48' : pip}"/>`; });
+  b += '</g>';
+  if (o.x) b += `<path d="M${x + 3} ${y + 3}L${x + s - 3} ${y + s - 3}M${x + s - 3} ${y + 3}L${x + 3} ${y + s - 3}" stroke="#e11d48" stroke-width="${s * .12}" stroke-linecap="round"/>`;
+  return b;
+}
+const opp = (cx, cy, s, n, o = {}) => D(cx, cy, s, n, { ...o, opp: true });
+// 배지
+function B(cx, cy, t, c = COL.up, fs = 13) {
+  const w = [...t].reduce((a, ch) => a + (/[가-힣]/.test(ch) ? fs * .95 : /[×~]/.test(ch) ? fs * .62 : fs * .6), 0) + fs * .9, h = fs * 1.42;
+  return `<rect x="${(cx - w / 2).toFixed(1)}" y="${(cy - h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${h / 2}" fill="${c}" stroke="#fff" stroke-width="2"/><text x="${cx}" y="${(cy + fs * .36).toFixed(1)}" font-size="${fs}" font-weight="900" text-anchor="middle" fill="#fff">${t}</text>`;
+}
+// 화살표
+function A(x1, y1, x2, y2, c = COL.ink, w = 3.6) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = w * 2.3, bx = x2 - Math.cos(a) * h, by = y2 - Math.sin(a) * h, px = Math.cos(a + Math.PI / 2) * h * .75, py = Math.sin(a + Math.PI / 2) * h * .75;
+  return `<line x1="${x1}" y1="${y1}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><polygon points="${x2},${y2} ${(bx + px).toFixed(1)},${(by + py).toFixed(1)} ${(bx - px).toFixed(1)},${(by - py).toFixed(1)}" fill="${c}"/>`;
+}
+function CA(x1, y1, qx, qy, x2, y2, c = COL.ink, w = 3.6, dash = '') {
+  const a = Math.atan2(y2 - qy, x2 - qx), h = w * 2.3, bx = x2 - Math.cos(a) * h, by = y2 - Math.sin(a) * h, px = Math.cos(a + Math.PI / 2) * h * .75, py = Math.sin(a + Math.PI / 2) * h * .75;
+  return `<path d="M${x1} ${y1}Q${qx} ${qy} ${bx.toFixed(1)} ${by.toFixed(1)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${dash ? `stroke-dasharray="${dash}"` : ''}/><polygon points="${x2},${y2} ${(bx + px).toFixed(1)},${(by + py).toFixed(1)} ${(bx - px).toFixed(1)},${(by - py).toFixed(1)}" fill="${c}"/>`;
+}
+const SWAP = (x1, x2, y, c = COL.sp, bend = 14) => CA(x1, y, (x1 + x2) / 2, y - bend, x2, y, c) + CA(x2, y + 6, (x1 + x2) / 2, y + 6 + bend, x1, y + 6, c);
+// 별, 반짝이
+const S = (x, y, r, f = '#ffcc00', st = '#b07d00') => { let p = ''; for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * .45 : r; p += `${(x + Math.cos(a) * rr).toFixed(1)},${(y + Math.sin(a) * rr).toFixed(1)} `; } return `<polygon points="${p}" fill="${f}" stroke="${st}" stroke-width="1.5" stroke-linejoin="round"/>`; };
+const SP = (x, y, r, c = '#ffcc00') => `<path d="M${x} ${y - r}Q${x + r * .18} ${y - r * .18} ${x + r} ${y}Q${x + r * .18} ${y + r * .18} ${x} ${y + r}Q${x - r * .18} ${y + r * .18} ${x - r} ${y}Q${x - r * .18} ${y - r * .18} ${x} ${y - r}Z" fill="${c}"/>`;
+// 정규화된 도형을 원하는 위치·크기로
+const G = (cx, cy, s, inner, rot = 0) => `<g transform="translate(${cx} ${cy}) rotate(${rot}) scale(${s})">${inner}</g>`;
+const BOLT = (cx, cy, s, c = '#ffd400', rot = 0) => G(cx, cy, s, `<polygon points="0.12,-0.5 -0.28,0.08 -0.02,0.08 -0.14,0.5 0.3,-0.1 0.04,-0.1" fill="${c}" stroke="#8a5a00" stroke-width="0.04" stroke-linejoin="round"/>`, rot);
+const FLAME = (cx, cy, s, c1 = '#ff5a1f', c2 = '#ffd23f') => G(cx, cy, s, `<path d="M0 .5C-.38 .5-.46 .12-.26-.12C-.2.04-.1.1-.04.06C-.14-.2.02-.38.1-.5C.14-.26.44-.1.4.18C.38.4.2.5 0 .5Z" fill="${c1}"/><path d="M0 .44C-.18 .44-.22 .26-.12 .12C-.08.2 0 .2.02.16C-.02.04.06-.06.1-.12C.14.02.26.12.22.28C.2.4.1.44 0 .44Z" fill="${c2}"/>`);
+const FLAKE = (cx, cy, r, c = '#5bc8ff') => { let p = ''; for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3; const dx = Math.cos(a) * r, dy = Math.sin(a) * r; p += `M${(cx - dx).toFixed(1)} ${(cy - dy).toFixed(1)}L${(cx + dx).toFixed(1)} ${(cy + dy).toFixed(1)}`; for (const sg of [-1, 1]) { const bx = cx + dx * .6 * sg, by = cy + dy * .6 * sg; for (const t of [-.5, .5]) { const aa = a + (sg > 0 ? 0 : Math.PI) + t * 1.6; p += `M${bx.toFixed(1)} ${by.toFixed(1)}l${(Math.cos(aa) * r * .32).toFixed(1)} ${(Math.sin(aa) * r * .32).toFixed(1)}`; } } } return `<path d="${p}" stroke="${c}" stroke-width="${Math.max(2, r * .16)}" stroke-linecap="round" fill="none"/>`; };
+const CLOUD = (cx, cy, s, c = '#ffffff', st = '#9aa3b5') => G(cx, cy, s, `<path d="M-.42 .2C-.62 .2-.62-.08-.42-.1C-.44-.34-.12-.42-.02-.24C.06-.44.42-.4.4-.12C.62-.12.62.2.42.2Z" fill="${c}" stroke="${st}" stroke-width=".05"/>`);
+const DROP = (cx, cy, s, c = '#7c3aed') => G(cx, cy, s, `<path d="M0-.5C.2-.2.34-.02.34.16A.34 .34 0 0 1-.34.16C-.34-.02-.2-.2 0-.5Z" fill="${c}"/><ellipse cx="-.1" cy=".1" rx=".07" ry=".12" fill="#fff" opacity=".55"/>`);
+const CARD = (cx, cy, w, h, f = '#7c3aed', rot = 0, mark = '') => `<g transform="rotate(${rot} ${cx} ${cy})"><rect x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}" rx="${w * .12}" fill="${f}" stroke="#fff" stroke-width="2"/><rect x="${cx - w / 2 + 3}" y="${cy - h / 2 + 3}" width="${w - 6}" height="${h - 6}" rx="${w * .08}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/>${mark ? `<text x="${cx}" y="${cy + w * .17}" font-size="${w * .48}" font-weight="900" text-anchor="middle" fill="#fff">${mark}</text>` : ''}</g>`;
+const SHIELD = (cx, cy, s, f = '#3b82f6', st = '#1e3a8a') => G(cx, cy, s, `<path d="M0-.5L.4-.36V-.02C.4.24.2.42 0 .5C-.2.42-.4.24-.4-.02V-.36Z" fill="${f}" stroke="${st}" stroke-width=".05" stroke-linejoin="round"/>`);
+const TROPHY = (cx, cy, s, f = '#ffcc00') => G(cx, cy, s, `<path d="M-.3-.45H.3V-.15C.3.08.14.18 0 .18C-.14.18-.3.08-.3-.15Z" fill="${f}" stroke="#a06a00" stroke-width=".05"/><path d="M-.3-.36H-.44C-.46-.12-.38-.04-.26-.02M.3-.36H.44C.46-.12.38-.04.26-.02" fill="none" stroke="#a06a00" stroke-width=".06"/><rect x="-.07" y=".16" width=".14" height=".16" fill="#a06a00"/><rect x="-.24" y=".3" width=".48" height=".12" rx=".03" fill="#a06a00"/>`);
+const CLOCK = (cx, cy, r, f = '#fff', st = '#1f2430', h1 = -60, h2 = 60) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${f}" stroke="${st}" stroke-width="${r * .14}"/>${[0, 90, 180, 270].map(a => `<circle cx="${(cx + Math.cos(a * Math.PI / 180) * r * .72).toFixed(1)}" cy="${(cy + Math.sin(a * Math.PI / 180) * r * .72).toFixed(1)}" r="${r * .07}" fill="${st}"/>`).join('')}<line x1="${cx}" y1="${cy}" x2="${(cx + Math.cos((h1 - 90) * Math.PI / 180) * r * .5).toFixed(1)}" y2="${(cy + Math.sin((h1 - 90) * Math.PI / 180) * r * .5).toFixed(1)}" stroke="${st}" stroke-width="${r * .13}" stroke-linecap="round"/><line x1="${cx}" y1="${cy}" x2="${(cx + Math.cos((h2 - 90) * Math.PI / 180) * r * .72).toFixed(1)}" y2="${(cy + Math.sin((h2 - 90) * Math.PI / 180) * r * .72).toFixed(1)}" stroke="${st}" stroke-width="${r * .09}" stroke-linecap="round"/>`;
+const HGLASS = (cx, cy, s, sand = '#e8b04a') => G(cx, cy, s, `<rect x="-.34" y="-.5" width=".68" height=".08" rx=".03" fill="#7a4e1d"/><rect x="-.34" y=".42" width=".68" height=".08" rx=".03" fill="#7a4e1d"/><path d="M-.26-.42H.26C.26-.16.06-.06.04 0C.06.06.26.16.26.42H-.26C-.26.16-.06.06-.04 0C-.06-.06-.26-.16-.26-.42Z" fill="#e9f4ff" stroke="#7a4e1d" stroke-width=".04"/><path d="M-.18-.3H.18C.14-.16.04-.08 0-.04C-.04-.08-.14-.16-.18-.3Z" fill="${sand}"/><path d="M-.2.4H.2C.18.26.06.18 0 .16C-.06.18-.18.26-.2.4Z" fill="${sand}"/>`);
+const TRI = (cx, cy, s, f = '#4de8ff', label = '4') => `<polygon points="${cx},${cy - s * .55} ${cx + s * .55},${cy + s * .42} ${cx - s * .55},${cy + s * .42}" fill="${f}" stroke="#0a4a5a" stroke-width="2" stroke-linejoin="round"/><text x="${cx}" y="${cy + s * .3}" font-size="${s * .42}" font-weight="900" text-anchor="middle" fill="#063440">${label}</text>`;
+const CROWN = (cx, cy, s, f = '#ffcc00') => G(cx, cy, s, `<path d="M-.5.3L-.44-.3L-.18 0L0-.42L.18 0L.44-.3L.5.3Z" fill="${f}" stroke="#a06a00" stroke-width=".05" stroke-linejoin="round"/><rect x="-.5" y=".26" width="1" height=".14" rx=".04" fill="#a06a00"/><circle cx="0" cy=".08" r=".08" fill="#e11d48"/>`);
+const BG = (c1, c2 = 'transparent') => `<defs><radialGradient id="bg${c1.slice(1)}"><stop offset="0" stop-color="${c1}" stop-opacity=".85"/><stop offset="1" stop-color="${c1}" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="40" r="44" fill="url(#bg${c1.slice(1)})"/>`;
+const RAYS = (cx, cy, r1, r2, c = '#ffcc00', n = 12, w = 3) => { let p = ''; for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2; p += `M${(cx + Math.cos(a) * r1).toFixed(1)} ${(cy + Math.sin(a) * r1).toFixed(1)}L${(cx + Math.cos(a) * r2).toFixed(1)} ${(cy + Math.sin(a) * r2).toFixed(1)}`; } return `<path d="${p}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`; };
+const PLUSDIE = (cx, cy, s) => `${D(cx, cy, s, '+', { fill: '#eaffef', pip: COL.up, stroke: COL.up })}`;
+const STARS2 = (x, y) => S(x, y, 10);
+
+return {
+  // ── 3★ ──
+  gold10: SVG(`${BG('#fff2a8')}${D(22, 44, 24, 2)}${A(38, 44, 54, 44)}${D(74, 42, 36, '10', { fill: '#ffd84d', pip: '#5a3800', stroke: '#a06a00', ring: '#ffcc00' })}${SP(90, 18, 6)}${SP(58, 20, 4)}`),
+  plus3: SVG(`${D(30, 48, 30, 3, { rot: -8 })}${D(70, 48, 30, 4, { rot: 8 })}${B(30, 18, '+3')}${B(70, 18, '+3')}`),
+  mirror: SVG(`<rect x="45" y="10" width="10" height="62" rx="4" fill="#cfe6ff" stroke="#6b8bb5" stroke-width="2.5"/><path d="M47 16L53 24M47 30L53 38" stroke="#fff" stroke-width="2.5"/>${D(24, 42, 28, 5)}${D(76, 42, 28, 5)}${CA(24, 20, 50, 2, 76, 20, COL.sp, 3)}`),
+  flip: SVG(`${D(24, 44, 28, 2)}${CA(26, 22, 50, 0, 74, 22, COL.set, 3.5)}${CA(74, 66, 50, 86, 26, 66, COL.set, 3.5)}${D(76, 44, 28, 5)}${B(50, 44, '7−눈', COL.set, 11)}`),
+  spark: SVG(`${D(32, 48, 28, 2, { rot: -8 })}${D(70, 48, 28, 3, { rot: 8 })}${SP(16, 22, 8, '#ff7a00')}${SP(50, 16, 6, '#ffcc00')}${SP(88, 24, 7, '#ff3b5c')}${B(50, 74, '+1~5', COL.up, 11)}`),
+  sand: SVG(`${HGLASS(24, 40, 52)}${opp(66, 48, 30, 6)}${A(66, 12, 66, 26, COL.dn, 3)}${B(88, 20, '−3', COL.dn)}`),
+  insure: SVG(`${SHIELD(36, 40, 60, '#fff6cf', '#c98a00')}${S(36, 36, 13)}${D(78, 56, 22, 2)}${B(78, 34, '+2', COL.up, 11)}${B(36, 70, '패배 시 ★×2', COL.star, 9)}`),
+  crown: SVG(`${CROWN(50, 18, 30)}${D(26, 52, 26, 4)}<text x="50" y="60" font-size="22" font-weight="900" text-anchor="middle" fill="${COL.ink}">=</text>${opp(74, 52, 26, 4)}${B(26, 76, '+1', COL.up, 9)}`),
+  lucky7: SVG(`${BG('#ffe08a')}${D(18, 34, 22, 3)}<text x="37" y="40" font-size="16" font-weight="900" text-anchor="middle" fill="${COL.ink}">+</text>${D(56, 34, 22, 4)}<text x="80" y="42" font-size="24" font-weight="900" text-anchor="middle" fill="#e11d48">=7</text>${B(50, 66, '둘 다 ×3', COL.mul, 12)}`),
+  snail: SVG(`${opp(18, 24, 18, 4)}${opp(40, 24, 18, 3)}${B(18, 8, '−1', COL.dn, 9)}${B(40, 8, '−1', COL.dn, 9)}${CA(52, 30, 70, 30, 74, 44, COL.up, 3)}${D(80, 56, 22, 2)}${B(80, 76, '+1', COL.up, 9)}<path d="M8 72H50Q58 72 58 64" stroke="#7a5a3a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="32" cy="60" r="11" fill="#d8b37a" stroke="#7a5a3a" stroke-width="3"/><path d="M32 60m0-6a6 6 0 1 1-5 3" fill="none" stroke="#7a5a3a" stroke-width="2"/>`),
+  six: SVG(`${D(18, 26, 20, 1)}${D(18, 58, 20, 2)}${A(32, 26, 54, 32, COL.set)}${A(32, 58, 54, 52, COL.set)}${D(74, 42, 34, 6, { ring: '#ffcc00' })}`),
+  gamble: SVG(`<circle cx="50" cy="34" r="22" fill="#ffd84d" stroke="#a06a00" stroke-width="4"/><circle cx="50" cy="34" r="15" fill="none" stroke="#a06a00" stroke-width="2"/><text x="50" y="41" font-size="18" font-weight="900" text-anchor="middle" fill="#7a4e00">?</text>${B(22, 70, '앞 ×4', COL.up, 11)}${B(78, 70, '뒤 → 1', COL.dn, 11)}`),
+  rocket: SVG(`${G(54, 42, 60, `<path d="M0-.5C.18-.34.22-.1.2.2H-.2C-.22-.1-.18-.34 0-.5Z" fill="#f2f4f8" stroke="#5a6475" stroke-width=".04"/><circle cx="0" cy="-.16" r=".09" fill="#5bc8ff" stroke="#5a6475" stroke-width=".03"/><path d="M-.2 .02L-.34.28H-.18ZM.2.02L.34.28H.18Z" fill="#e11d48"/>`, 20)}${FLAME(40, 72, 18)}${D(28, 30, 22, 6, { rot: -10 })}${B(80, 18, '+8')}`),
+  bigpip: SVG(`${D(18, 52, 16, 2)}${A(30, 50, 42, 44)}${D(66, 40, 44, 2, { ring: '#ffcc00' })}${B(86, 14, '×4', COL.mul)}`),
+  jackpot: SVG(`<rect x="10" y="12" width="80" height="52" rx="9" fill="#e11d48" stroke="#7a0a20" stroke-width="3"/><rect x="18" y="20" width="64" height="32" rx="5" fill="#fff"/>${D(36, 36, 22, 5)}${D(64, 36, 22, 5)}${B(50, 70, '더블 → ×5', COL.mul, 11)}`),
+  starburst: SVG(`<path d="M10 10L58 44" stroke="#ffcc00" stroke-width="6" stroke-linecap="round" opacity=".5"/>${S(62, 46, 18)}${B(62, 72, '★×2', COL.star, 12)}${D(20, 58, 20, 2)}${B(20, 38, '+2', COL.up, 9)}`),
+  piggy: SVG(`<ellipse cx="46" cy="46" rx="30" ry="22" fill="#ffb4c6" stroke="#c0567a" stroke-width="3"/><circle cx="74" cy="46" r="9" fill="#ff9ab4" stroke="#c0567a" stroke-width="2.5"/><circle cx="72" cy="45" r="1.6" fill="#7a2040"/><circle cx="77" cy="45" r="1.6" fill="#7a2040"/><circle cx="62" cy="36" r="2.4" fill="#3a1020"/><path d="M28 26L34 34H24Z" fill="#ff9ab4" stroke="#c0567a" stroke-width="2"/><rect x="28" y="64" width="7" height="8" fill="#c0567a"/><rect x="54" y="64" width="7" height="8" fill="#c0567a"/><rect x="38" y="24" width="14" height="4" rx="2" fill="#7a2040"/>${S(45, 14, 10)}${B(30, 46, '패배 시 ★×3', COL.star, 9)}`),
+  thief: SVG(`${opp(20, 44, 26, 6)}${B(20, 72, '−4', COL.dn, 10)}<path d="M38 18Q50 8 62 18Q56 26 50 22Q44 26 38 18Z" fill="#1f2430"/><circle cx="45" cy="17" r="2" fill="#fff"/><circle cx="55" cy="17" r="2" fill="#fff"/>${CA(36, 40, 50, 30, 64, 40, COL.up, 3)}${D(80, 44, 26, 2)}${B(80, 72, '+2', COL.up, 10)}`),
+  balloon: SVG(`<ellipse cx="40" cy="26" rx="18" ry="22" fill="#ff5a7a" stroke="#b0204a" stroke-width="2.5"/><ellipse cx="33" cy="18" rx="4" ry="7" fill="#fff" opacity=".5"/><path d="M40 48Q36 56 46 62" stroke="#666" stroke-width="1.5" fill="none"/>${D(56, 62, 22, 3)}${B(80, 24, '+1~8', COL.up, 12)}`),
+  hammer: SVG(`${G(40, 30, 50, `<rect x="-.12" y="-.06" width=".1" height=".62" rx=".04" fill="#f2c94c" stroke="#8a6a20" stroke-width=".03"/><rect x="-.4" y="-.32" width=".66" height=".3" rx=".12" fill="#ff4d6d" stroke="#a0153e" stroke-width=".04"/>`, -35)}<rect x="56" y="54" width="34" height="14" rx="5" fill="#3b4558" stroke="#11151d" stroke-width="2"/><text x="73" y="66" font-size="12" font-weight="900" text-anchor="middle" fill="#fff">0</text><path d="M52 50L46 46M56 46L54 40M92 50L98 46" stroke="#ffcc00" stroke-width="3" stroke-linecap="round"/>${B(73, 40, '→0', COL.dn, 10)}`),
+  copycat: SVG(`${opp(16, 30, 18, 5)}${opp(38, 30, 18, 6)}<path d="M43 52l6-6l6 6" fill="none" stroke="none"/>${CA(28, 44, 50, 66, 62, 52, COL.sp, 3, '4 3')}${D(64, 30, 18, 5)}${D(86, 30, 18, 6)}${B(50, 10, '지고 있으면 복사', COL.sp, 9)}<path d="M70 50h14v18H70z" fill="#fff" stroke="${COL.sp}" stroke-width="2"/><path d="M74 46h14v18" fill="none" stroke="${COL.sp}" stroke-width="2"/>`),
+  dicerain: SVG(`${CLOUD(50, 18, 46, '#ffffff', '#8a93a6')}${D(32, 40, 12, 3, { rot: 20 })}${D(52, 44, 12, 5, { rot: -15 })}${D(70, 38, 12, 2, { rot: 30 })}${D(50, 66, 22, 2)}${B(84, 66, '+3~18', COL.up, 9)}`),
+  fever: SVG(`${FLAME(50, 34, 46)}${D(28, 58, 22, 3)}${D(72, 58, 22, 4)}${B(28, 76, '+5', COL.up, 9)}${B(72, 76, '+5', COL.up, 9)}${opp(88, 18, 14, 2)}${B(88, 34, '상대+2', COL.dn, 8)}`),
+  strike: SVG(`${BOLT(30, 24, 40)}${D(30, 58, 22, 1)}${A(46, 56, 58, 56)}${D(78, 50, 32, '20', { ring: '#ffcc00' })}`),
+  mimic: SVG(`${CARD(26, 40, 30, 42, '#3b4558', -8, '?')}${A(44, 40, 58, 40, COL.sp)}${CARD(76, 40, 30, 42, '#7c3aed', 8, '?')}${B(50, 72, '같은 효과', COL.sp, 10)}`),
+  tax: SVG(`${S(22, 26, 10, '#ffcc00')}${S(36, 44, 9)}${S(18, 54, 8)}${CA(42, 24, 56, 16, 66, 30, COL.star, 3)}<path d="M62 44Q62 34 76 34Q90 34 90 44L92 66Q92 72 76 72Q60 72 60 66Z" fill="#c9965a" stroke="#7a5420" stroke-width="2.5"/><text x="76" y="62" font-size="13" font-weight="900" text-anchor="middle" fill="#fff">★</text>${B(30, 72, '−3★', COL.dn, 10)}`),
+  pebble: SVG(`${D(30, 40, 28, 2)}${D(70, 40, 28, 4)}${B(30, 70, '+2', COL.up, 11)}${B(70, 70, '+1', COL.up, 11)}<ellipse cx="50" cy="14" rx="7" ry="5" fill="#a8a29e"/><ellipse cx="60" cy="10" rx="4" ry="3" fill="#78716c"/>`),
+  even: SVG(`${D(18, 46, 22, 2)}${D(50, 46, 22, 3, { op: .45 })}${D(82, 46, 22, 4)}${B(18, 20, '+3')}${B(82, 20, '+3')}${B(50, 74, '짝수만', COL.set, 10)}`),
+  odd: SVG(`${D(18, 46, 22, 1)}${D(50, 46, 22, 2, { op: .45 })}${D(82, 46, 22, 5)}${B(18, 20, '+4')}${B(82, 20, '+4')}${B(50, 74, '홀수만', COL.set, 10)}`),
+  reroll: SVG(`${CA(30, 14, 82, 10, 78, 50, COL.set, 4)}${CA(70, 70, 18, 72, 22, 30, COL.set, 4)}${D(40, 40, 22, 4, { rot: -15 })}${D(62, 44, 22, 2, { rot: 12 })}`),
+  magnifier: SVG(`${D(40, 38, 30, 5)}<circle cx="44" cy="38" r="26" fill="rgba(180,220,255,.25)" stroke="#5a6475" stroke-width="5"/><line x1="62" y1="56" x2="80" y2="74" stroke="#7a4e1d" stroke-width="8" stroke-linecap="round"/>${B(84, 18, '×2', COL.mul)}`),
+  sticky: SVG(`<path d="M18 58Q16 70 28 70H72Q84 70 82 58Q80 48 72 52Q66 44 58 52Q50 44 42 52Q34 44 28 52Q20 48 18 58Z" fill="#a3e635" stroke="#4d7c0f" stroke-width="2.5"/>${opp(50, 40, 30, 6)}<path d="M38 52Q38 60 36 64M62 52Q64 58 64 62" stroke="#84cc16" stroke-width="4" stroke-linecap="round"/>${B(84, 18, '−2', COL.dn)}`),
+  sneeze: SVG(`${CLOUD(26, 32, 40, '#e8f6ff', '#7fb6d9')}<path d="M44 28Q54 26 60 32M44 38Q56 38 62 44" stroke="#7fb6d9" stroke-width="3" fill="none" stroke-linecap="round"/>${opp(70, 46, 22, 5, { rot: 20, op: .5 })}${A(70, 58, 70, 64, COL.dn, 2.5)}${opp(80, 66, 18, 1)}${B(30, 66, '→1', COL.dn, 11)}`),
+  clover: SVG(`${G(30, 40, 40, `${[0, 90, 180, 270].map(a => `<g transform="rotate(${a})"><path d="M0 0C-.3-.2-.32-.5-.12-.5C-.04-.5 0-.42 0-.36C0-.42.04-.5.12-.5C.32-.5.3-.2 0 0Z" fill="#22c55e" stroke="#166534" stroke-width=".03"/></g>`).join('')}<path d="M0 0Q.1.3.3.46" stroke="#166534" stroke-width=".06" fill="none"/>`)}${D(70, 26, 18, 1)}${A(70, 37, 70, 44, COL.up, 2.5)}${D(70, 58, 22, '5')}${B(70, 76, '4로+1', COL.up, 8)}`),
+  boomerang: SVG(`${G(50, 34, 48, `<path d="M-.5-.1Q0-.6.5-.1L.4 0Q0-.38-.4 0Z" fill="#d97706" stroke="#7a3e00" stroke-width=".04"/>`)}${CA(80, 38, 92, 64, 64, 66, COL.up, 2.5, '4 3')}${D(40, 56, 24, 2)}${B(16, 30, '+3', COL.up, 11)}${B(84, 18, '+3?', COL.up, 10)}`),
+  snowflake: SVG(`<rect x="30" y="20" width="40" height="40" rx="8" fill="rgba(160,220,255,.6)" stroke="#5bc8ff" stroke-width="3"/>${opp(50, 40, 28, 6, { op: .55 })}${FLAKE(80, 18, 12)}${B(50, 72, '최대 3', COL.set, 10)}`),
+  drum: SVG(`<ellipse cx="50" cy="62" rx="32" ry="10" fill="#c2410c"/><rect x="18" y="48" width="64" height="14" fill="#ea580c"/><ellipse cx="50" cy="48" rx="32" ry="10" fill="#fff4e0" stroke="#9a3412" stroke-width="2.5"/>${D(38, 32, 20, 3)}${D(62, 32, 20, 3)}${B(50, 10, '더블 +6', COL.up, 10)}`),
+  compass: SVG(`<circle cx="50" cy="40" r="22" fill="#fff" stroke="#5a6475" stroke-width="4"/><polygon points="50,22 55,40 50,58 45,40" fill="#e11d48"/><polygon points="50,58 55,40 45,40" fill="#5a6475"/>${D(14, 26, 16, 2)}${A(22, 34, 30, 40, COL.set, 2.5)}${D(86, 26, 16, 4)}${D(86, 60, 18, '5', { ring: '#2563eb' })}${B(14, 62, '높은+1', COL.set, 8)}`),
+  extra1: SVG(`${D(26, 48, 24, 3)}${D(52, 48, 24, 5)}${PLUSDIE(80, 46, 26)}${B(80, 16, '+1개', COL.up, 11)}`),
+  luckyextra: SVG(`${D(28, 48, 24, 4)}${PLUSDIE(66, 46, 26)}${B(66, 16, '+1개', COL.up, 11)}${G(90, 66, 16, `${[0, 90, 180, 270].map(a => `<g transform="rotate(${a})"><circle cx="0" cy="-.25" r=".25" fill="#22c55e"/></g>`).join('')}`)}${B(28, 76, '5↑ +5', COL.up, 9)}`),
+  // ── 9★ ──
+  em20: SVG(`${BG('#a7f3d0')}${D(22, 44, 22, 2)}${A(36, 44, 52, 44)}${D(74, 42, 36, '20', { fill: '#34d399', pip: '#063d2a', stroke: '#047857', ring: '#10b981' })}`),
+  triple: SVG(`${D(34, 44, 28, 4, { op: .35, rot: -12 })}${D(66, 44, 28, 4, { op: .35, rot: 12 })}${D(50, 42, 32, 4)}${B(84, 14, '×3', COL.mul)}<text x="50" y="76" font-size="9" font-weight="800" text-anchor="middle" fill="${COL.ink}">두 주사위 모두</text>`),
+  roulette: SVG(`<circle cx="44" cy="40" r="30" fill="#1f2430"/>${Array.from({ length: 12 }, (_, k) => { const a1 = k / 12 * Math.PI * 2, a2 = (k + 1) / 12 * Math.PI * 2; return `<path d="M44 40L${(44 + Math.cos(a1) * 27).toFixed(1)} ${(40 + Math.sin(a1) * 27).toFixed(1)}A27 27 0 0 1 ${(44 + Math.cos(a2) * 27).toFixed(1)} ${(40 + Math.sin(a2) * 27).toFixed(1)}Z" fill="${k % 2 ? '#e11d48' : '#111'}"/>`; }).join('')}<circle cx="44" cy="40" r="8" fill="#ffcc00"/><polygon points="44,6 40,0 48,0" fill="#ffcc00"/>${D(84, 52, 24, '?', { ring: '#ffcc00' })}${B(84, 20, '1~30', COL.set, 10)}`),
+  vampire: SVG(`<path d="M30 14Q50 4 70 14Q66 30 50 30Q34 30 30 14Z" fill="#7f1d1d"/><path d="M40 22L43 32L46 22ZM54 22L57 32L60 22Z" fill="#fff"/>${opp(18, 56, 24, '0', { pip: '#ff8a8a' })}${CA(32, 56, 50, 44, 68, 56, '#dc2626', 3.5)}${D(82, 50, 24, 2, { ring: '#dc2626' })}${B(66, 72, '빼앗은 만큼 +', COL.up, 9)}`),
+  thunder: SVG(`${BOLT(20, 22, 26)}${BOLT(40, 14, 22)}${BOLT(60, 14, 22)}${BOLT(80, 22, 26)}${D(50, 56, 28, 3)}${B(84, 66, '+4×4', COL.up, 10)}`),
+  frost: SVG(`<rect x="8" y="22" width="40" height="40" rx="8" fill="rgba(160,220,255,.7)" stroke="#38bdf8" stroke-width="3"/><rect x="52" y="22" width="40" height="40" rx="8" fill="rgba(160,220,255,.7)" stroke="#38bdf8" stroke-width="3"/>${opp(28, 42, 26, 1)}${opp(72, 42, 26, 1)}${FLAKE(50, 12, 9)}${B(50, 72, '둘 다 1', COL.set, 10)}`),
+  magnet: SVG(`${G(50, 22, 40, `<path d="M-.4-.4V.05A.4 .4 0 0 0 .4.05V-.4H.18V.05A.18 .18 0 0 1-.18.05V-.4Z" fill="#e11d48" stroke="#7a0a20" stroke-width=".04"/><rect x="-.4" y="-.4" width=".22" height=".16" fill="#cbd5e1"/><rect x=".18" y="-.4" width=".22" height=".16" fill="#cbd5e1"/>`, 180)}${opp(20, 56, 22, 6)}${D(80, 56, 22, 2)}${SWAP(34, 66, 52, COL.sp, 10)}`),
+  poison: SVG(`<path d="M42 6H58V18L68 30V62Q68 70 60 70H40Q32 70 32 62V30L42 18Z" fill="#a855f7" stroke="#581c87" stroke-width="2.5"/><rect x="40" y="4" width="20" height="6" rx="2" fill="#581c87"/><text x="50" y="52" font-size="16" text-anchor="middle" fill="#fff">☠</text>${DROP(16, 56, 14)}${opp(16, 34, 16, 6)}${opp(84, 34, 16, 4)}${B(84, 60, '½', COL.dn, 13)}`),
+  echo: SVG(`${D(36, 40, 28, 3)}${[1, 2, 3].map(k => `<path d="M${52 + k * 8} ${26 - k * 2}Q${60 + k * 10} 40 ${52 + k * 8} ${54 + k * 2}" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" opacity="${1 - k * .22}"/>`).join('')}${B(36, 72, '×2 +2', COL.mul, 11)}`),
+  meteorite: SVG(`<path d="M86 6L58 34" stroke="#ff8a3d" stroke-width="10" stroke-linecap="round" opacity=".4"/><circle cx="58" cy="34" r="11" fill="#78350f" stroke="#ff8a3d" stroke-width="3"/>${D(36, 56, 26, 6, { ring: '#ff8a3d' })}${B(16, 18, '+12', COL.up, 12)}`),
+  twin: SVG(`${D(30, 46, 26, 3, { op: .4 })}${A(30, 30, 30, 22, COL.set, 2.5)}${D(30, 46, 26, 5)}${D(70, 46, 26, 5)}${S(50, 16, 9)}${B(30, 74, '+3', COL.up, 10)}${B(70, 74, '+3', COL.up, 10)}`),
+  seal: SVG(`${CARD(32, 40, 32, 46, '#3b4558', -6)}<path d="M10 22Q32 40 54 58M10 58Q32 40 54 22" stroke="#9ca3af" stroke-width="5" stroke-dasharray="6 3" fill="none"/><rect x="24" y="34" width="16" height="14" rx="3" fill="#ffcc00" stroke="#8a5a00" stroke-width="2"/><path d="M27 34V30A5 5 0 0 1 37 30V34" fill="none" stroke="#8a5a00" stroke-width="2.5"/>${opp(78, 40, 24, 6)}${B(78, 66, '−2', COL.dn, 10)}`),
+  cannonball: SVG(`<rect x="8" y="40" width="34" height="14" rx="6" fill="#374151" transform="rotate(-18 25 47)"/><circle cx="18" cy="60" r="8" fill="#7a4e1d"/>${A(44, 36, 62, 30, COL.ink, 2.5)}${opp(78, 28, 24, '0', { x: true })}${D(78, 64, 18, 2)}${B(52, 66, '+4', COL.up, 10)}`),
+  eagle: SVG(`<path d="M10 40Q50 6 90 40Q50 74 10 40Z" fill="#fff7d6" stroke="#a16207" stroke-width="3"/><circle cx="50" cy="40" r="16" fill="#eab308"/><circle cx="50" cy="40" r="9" fill="#1f2430"/><circle cx="46" cy="36" r="3" fill="#fff"/>${B(84, 14, '×3', COL.mul)}${B(50, 72, '높은 주사위', COL.set, 9)}`),
+  storm: SVG(`${CLOUD(50, 16, 50, '#6b7280', '#374151')}<path d="M30 28L26 38M44 28L40 38M58 28L54 38M72 28L68 38" stroke="#60a5fa" stroke-width="3" stroke-linecap="round"/>${opp(18, 52, 18, 5)}${opp(40, 52, 18, 4)}${D(66, 54, 18, 2)}${D(86, 54, 18, 3)}${B(29, 72, '−3', COL.dn, 10)}${B(76, 72, '+2', COL.up, 10)}`),
+  potion: SVG(`<path d="M36 6H52V20Q66 26 66 44Q66 62 44 62Q22 62 22 44Q22 26 36 20Z" fill="#fb7185" stroke="#9f1239" stroke-width="2.5"/><rect x="34" y="2" width="20" height="7" rx="2" fill="#9f1239"/><circle cx="36" cy="40" r="4" fill="#fff" opacity=".6"/>${D(82, 20, 14, 2)}${A(82, 30, 82, 40, COL.up, 2.5)}${D(82, 58, 28, '8')}${B(44, 74, '8 미만 → 8', COL.set, 9)}`),
+  reaction: SVG(`<circle cx="50" cy="38" r="6" fill="#f43f5e"/>${[0, 60, 120].map(a => `<ellipse cx="50" cy="38" rx="30" ry="11" fill="none" stroke="#6366f1" stroke-width="2.5" transform="rotate(${a} 50 38)"/>`).join('')}${D(20, 64, 16, 3)}${D(80, 64, 16, 4)}${B(50, 70, '+1~12', COL.up, 11)}`),
+  hourglass: SVG(`${HGLASS(30, 40, 60)}<path d="M54 28L66 40L78 26" fill="none" stroke="${COL.dn}" stroke-width="3" stroke-linecap="round"/>${B(72, 14, '지면', COL.dn, 9)}${D(72, 50, 22, 3)}${B(72, 70, '+7씩', COL.up, 9)}`),
+  twister: SVG(`<path d="M30 10H70M34 22H66M40 34H60M44 46H56M47 58H53" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>${opp(14, 64, 18, 2)}${D(86, 64, 18, 1)}${SWAP(26, 74, 60, COL.sp, 8)}${B(86, 18, '+2', COL.up, 10)}`),
+  forge: SVG(`<path d="M20 52H80L72 60H28Z" fill="#4b5563"/><rect x="34" y="60" width="32" height="12" fill="#374151"/>${D(50, 40, 22, 3, { fill: '#ffb36b', stroke: '#c2410c' })}${G(76, 18, 36, `<rect x="-.06" y="-.1" width=".12" height=".6" fill="#7a4e1d"/><rect x="-.3" y="-.3" width=".6" height=".24" rx=".04" fill="#6b7280"/>`, -30)}${SP(34, 28, 5, '#ff8a3d')}${SP(64, 32, 4, '#ffcc00')}${B(18, 20, '×3 +2', COL.mul, 10)}`),
+  spike: SVG(`<path d="M10 70L18 50L26 70L34 50L42 70L50 50L58 70L66 50L74 70L82 50L90 70Z" fill="#9ca3af" stroke="#4b5563" stroke-width="2"/>${opp(50, 30, 28, 6, { rot: 10 })}${B(84, 18, '−8', COL.dn)}`),
+  bet: SVG(`${[0, 1, 2].map(k => `<ellipse cx="30" cy="${60 - k * 7}" rx="16" ry="6" fill="${k % 2 ? '#fff' : '#e11d48'}" stroke="#7a0a20" stroke-width="2"/>`).join('')}${S(70, 34, 16)}${B(70, 62, '승리 시 ★×3', COL.star, 9)}${B(30, 22, '+2', COL.up, 11)}`),
+  extra2: SVG(`<path d="M18 40L50 30L82 40L82 70L50 78L18 70Z" fill="#c9965a" stroke="#7a5420" stroke-width="2.5"/><path d="M18 40L50 50L82 40M50 50V78" stroke="#7a5420" stroke-width="2.5" fill="none"/>${PLUSDIE(36, 24, 22)}${PLUSDIE(64, 22, 22)}${B(50, 64, '+2개', COL.up, 11)}`),
+  loaded: SVG(`${D(30, 46, 26, 4)}${D(70, 44, 32, 6, { ring: '#16a34a' })}${B(70, 14, '+1개 · 무조건 6', COL.up, 9)}`),
+  // ── 18★ ──
+  sap20: SVG(`${BG('#bfdbfe')}${D(30, 42, 34, '20', { fill: '#3b82f6', pip: '#fff', stroke: '#1e3a8a', rot: -6 })}${D(70, 42, 34, '20', { fill: '#3b82f6', pip: '#fff', stroke: '#1e3a8a', rot: 6 })}${SP(50, 14, 6, '#fff')}`),
+  giant: SVG(`${G(50, 54, 70, `<path d="M-.42.4V-.02Q-.42-.1-.34-.1Q-.28-.1-.28-.02V-.3Q-.28-.38-.2-.38Q-.12-.38-.12-.3V-.36Q-.12-.44-.04-.44Q.04-.44.04-.36V-.32Q.04-.4.12-.4Q.2-.4.2-.32V.4Z" fill="#fcd9b6" stroke="#9a6a40" stroke-width=".03"/>`)}${D(52, 24, 24, 5)}${B(86, 18, '×5', COL.mul)}`),
+  quake: SVG(`<path d="M6 60L30 56L40 64L56 52L70 62L94 56" fill="none" stroke="#78350f" stroke-width="4"/><path d="M40 64L36 76M56 52L60 40" stroke="#78350f" stroke-width="3"/>${opp(18, 34, 20, 1, { rot: -15 })}${opp(40, 34, 20, 1, { rot: 12 })}${B(29, 12, '둘 다 1', COL.dn, 9)}${D(80, 34, 22, 3)}${B(80, 12, '+10', COL.up, 10)}`),
+  harvest: SVG(`${D(24, 40, 30, '15', { ring: '#2563eb' })}<path d="M50 20Q74 12 86 30" fill="none" stroke="#6b7280" stroke-width="5" stroke-linecap="round"/><path d="M60 22L76 70" stroke="#7a4e1d" stroke-width="4"/>${CARD(80, 58, 18, 24, '#3b4558', 10)}${CA(72, 58, 56, 76, 44, 66, COL.up, 2.5)}${B(24, 70, '승리 시 카드', COL.star, 8)}`),
+  reflect: SVG(`${SHIELD(36, 40, 62, '#e0f2fe', '#0369a1')}<circle cx="36" cy="38" r="10" fill="#fff" stroke="#38bdf8" stroke-width="2"/>${CARD(80, 26, 16, 22, '#3b4558', 15)}${CA(74, 40, 60, 52, 64, 64, COL.dn, 2.5)}${B(80, 56, '무효', COL.dn, 9)}${B(36, 72, '+5', COL.up, 10)}`),
+  blackhole: SVG(`<ellipse cx="50" cy="38" rx="34" ry="12" fill="none" stroke="#a855f7" stroke-width="4"/><circle cx="50" cy="38" r="15" fill="#000" stroke="#7c3aed" stroke-width="2"/>${opp(16, 66, 18, '0')}${opp(38, 66, 18, '½')}${D(76, 66, 18, 3)}${B(90, 46, '+6', COL.up, 9)}`),
+  mirrorworld: SVG(`<ellipse cx="50" cy="40" rx="12" ry="30" fill="#ddd6fe" stroke="#7c3aed" stroke-width="3"/>${opp(18, 40, 22, 6)}${D(82, 40, 22, 5)}${SWAP(32, 68, 16, COL.sp, 8)}${B(82, 70, '+3', COL.up, 10)}`),
+  tsunami: SVG(`<path d="M4 70Q10 30 44 26Q66 24 70 44Q56 36 48 46Q64 50 60 70Z" fill="#3b82f6" stroke="#1e3a8a" stroke-width="2.5"/><path d="M44 26Q60 28 64 38" stroke="#fff" stroke-width="3" fill="none"/>${opp(28, 58, 16, 4, { rot: -30, op: .7 })}${D(84, 58, 20, 3)}${B(84, 34, '+6', COL.up, 10)}${B(22, 14, '−6', COL.dn, 10)}`),
+  phoenix: SVG(`${G(42, 40, 64, `<path d="M0 .5Q-.1 0 .2-.5Q.1-.1.32-.2Q.12.1.3.06Q.14.3 0 .5Z" fill="#f97316" stroke="#9a3412" stroke-width=".03"/><path d="M0 .5Q.04.1.2-.38" stroke="#fde047" stroke-width=".04" fill="none"/>`)}${FLAME(26, 60, 20)}${B(78, 22, '+4', COL.up, 11)}${B(74, 56, '패배 시 ★×5', COL.star, 9)}`),
+  cardstorm: SVG(`<path d="M50 40m-30 0a30 30 0 1 1 30 30" fill="none" stroke="#a78bfa" stroke-width="3" stroke-dasharray="5 4"/>${CARD(30, 40, 20, 28, '#c98a00', -20, '3')}${CARD(50, 36, 20, 28, '#c98a00', 0, '3')}${CARD(70, 40, 20, 28, '#c98a00', 20, '3')}${B(50, 72, '3★ 카드 3장', COL.sp, 9)}`),
+  titan: SVG(`${G(40, 28, 56, `<rect x="-.07" y="-.1" width=".14" height=".66" fill="#7a4e1d"/><rect x="-.42" y="-.4" width=".84" height=".36" rx=".06" fill="#94a3b8" stroke="#334155" stroke-width=".04"/>`, -25)}${D(72, 58, 26, 4)}<path d="M58 44L52 38M86 44L92 38M72 40V32" stroke="#ffcc00" stroke-width="3" stroke-linecap="round"/>${B(84, 14, '×3 +3', COL.mul, 10)}`),
+  avalanche: SVG(`<path d="M2 70L30 20L46 40L62 14L98 70Z" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2.5"/><path d="M10 74Q50 60 92 74" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>${opp(34, 60, 18, '0', { rot: -12 })}${opp(64, 60, 18, '0', { rot: 14 })}${B(50, 12, '둘 다 0', COL.dn, 10)}`),
+  mirage: SVG(`<circle cx="80" cy="16" r="9" fill="#fbbf24"/><path d="M4 66Q30 56 50 64Q72 72 96 62V80H4Z" fill="#fcd34d"/>${opp(30, 30, 20, 6)}<g opacity=".5">${D(30, 54, 20, 6)}</g>${A(44, 42, 62, 42, COL.sp, 2.5)}${D(74, 42, 22, '8')}${B(74, 66, '상대+2', COL.sp, 8)}`),
+  thunderlord: SVG(`${G(34, 38, 70, `<line x1="-.4" y1=".4" x2=".34" y2="-.34" stroke="#facc15" stroke-width=".07"/><polygon points=".42,-.42 .24,-.36 .36,-.24" fill="#facc15"/>`)}${BOLT(72, 18, 22)}${opp(74, 48, 22, '0', { x: true })}${D(20, 66, 16, 3)}${D(40, 66, 16, 2)}${B(70, 74, '+8씩', COL.up, 9)}`),
+  gemrain: SVG(`${[[24, 14, '#ef4444'], [50, 8, '#22c55e'], [76, 16, '#3b82f6'], [38, 28, '#a855f7'], [64, 30, '#f59e0b']].map(([x, y, c]) => `<polygon points="${x},${y - 7} ${x + 6},${y} ${x},${y + 7} ${x - 6},${y}" fill="${c}" stroke="#fff" stroke-width="1.5"/>`).join('')}${D(32, 58, 22, 3)}${D(68, 58, 22, 4)}${B(50, 76, '+5~15', COL.up, 9)}`),
+  megajackpot: SVG(`<rect x="8" y="8" width="84" height="58" rx="10" fill="#7c3aed" stroke="#3b0764" stroke-width="3"/>${RAYS(50, 36, 30, 36, '#ffcc00', 16, 2)}<rect x="18" y="18" width="64" height="32" rx="5" fill="#fff"/>${D(36, 34, 22, 6)}${D(64, 34, 22, 6)}${B(50, 70, '더블 → ×10', COL.mul, 11)}`),
+  bastion: SVG(`<path d="M20 70V30H28V22H36V30H44V22H56V30H64V22H72V30H80V70Z" fill="#94a3b8" stroke="#334155" stroke-width="2.5"/><path d="M42 70V54A8 8 0 0 1 58 54V70Z" fill="#334155"/>${A(8, 10, 22, 20, COL.dn, 2.5)}<path d="M18 16l6 6M24 16l-6 6" stroke="${COL.dn}" stroke-width="2"/>${FLAKE(88, 14, 7)}<path d="M84 10l8 8" stroke="${COL.dn}" stroke-width="2.5"/>${B(50, 42, '+3', COL.up, 11)}`),
+  hydra: SVG(`${[-24, 0, 24].map((dx, i) => `<path d="M50 72Q${50 + dx * .4} 50 ${50 + dx} ${26 - (i === 1 ? 8 : 0)}" stroke="#16a34a" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="${50 + dx}" cy="${24 - (i === 1 ? 8 : 0)}" r="7" fill="#22c55e" stroke="#14532d" stroke-width="2"/><circle cx="${52 + dx}" cy="${22 - (i === 1 ? 8 : 0)}" r="1.6" fill="#facc15"/>`).join('')}${B(16, 50, '+4', COL.up, 11)}${B(84, 50, '+4?', COL.up, 10)}`),
+  extra3: SVG(`<path d="M30 4H70V20Q60 40 66 74H34Q40 40 30 20Z" fill="#bfdbfe" opacity=".8"/>${PLUSDIE(50, 18, 18)}${PLUSDIE(42, 40, 18)}${PLUSDIE(58, 58, 18)}${B(82, 40, '+3개', COL.up, 11)}`),
+  diceparty: SVG(`<polygon points="50,2 60,24 40,24" fill="#ec4899" stroke="#9d174d" stroke-width="2"/><circle cx="50" cy="2" r="3" fill="#facc15"/>${[[14, 14, '#f43f5e'], [86, 12, '#3b82f6'], [20, 70, '#22c55e'], [84, 70, '#f59e0b']].map(([x, y, c]) => `<rect x="${x}" y="${y}" width="6" height="3" fill="${c}" transform="rotate(30 ${x} ${y})"/>`).join('')}${D(30, 44, 20, 3)}${PLUSDIE(52, 44, 20)}${PLUSDIE(74, 44, 20)}${B(50, 70, '+2개 · 전부+1', COL.up, 9)}`),
+  // ── 27★ ──
+  am50: SVG(`${BG('#e9d5ff')}${D(22, 44, 22, 2)}${A(36, 44, 50, 44)}${D(74, 42, 38, '50', { fill: '#a855f7', pip: '#fff', stroke: '#581c87', ring: '#c084fc' })}`),
+  clock: SVG(`${CLOCK(34, 40, 26, '#fff', '#1f2430', -120, -30)}<path d="M20 22A20 20 0 0 1 48 20" fill="none" stroke="${COL.sp}" stroke-width="3"/><polygon points="50,14 52,24 44,22" fill="${COL.sp}"/>${D(80, 24, 18, 2)}${opp(80, 56, 18, 6)}${SWAP(88, 88, 40, COL.sp, 0).slice(0, 0)}${CA(92, 32, 98, 40, 92, 48, COL.sp, 2.5)}${CA(68, 48, 62, 40, 68, 32, COL.sp, 2.5)}${B(34, 74, '비겨도 승리', COL.star, 9)}`),
+  comet: SVG(`<path d="M90 4L56 30" stroke="#a5f3fc" stroke-width="12" stroke-linecap="round" opacity=".5"/><circle cx="56" cy="30" r="9" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="3"/>${opp(30, 52, 18, '0', { x: true })}${opp(52, 60, 18, '0', { x: true })}${D(16, 22, 16, 4)}${D(36, 18, 16, 3)}${B(26, 34, '×2', COL.mul, 9)}`),
+  decree: SVG(`<rect x="22" y="14" width="56" height="50" fill="#fef3c7" stroke="#a16207" stroke-width="2.5"/><rect x="16" y="8" width="68" height="10" rx="5" fill="#d97706"/><rect x="16" y="60" width="68" height="10" rx="5" fill="#d97706"/><path d="M30 28H70M30 36H64M30 44H58" stroke="#a16207" stroke-width="2.5"/><circle cx="66" cy="50" r="7" fill="#dc2626"/>${B(16, 40, '+8', COL.up, 10)}${TROPHY(88, 58, 22)}${B(88, 76, '2점', COL.star, 8)}`),
+  chain: SVG(`${CARD(20, 40, 22, 30, '#c98a00', -10)}${CARD(50, 40, 22, 30, '#10b981', 0)}${CARD(80, 40, 22, 30, '#c98a00', 10)}<path d="M31 40H39M61 40H69" stroke="#6b7280" stroke-width="5" stroke-linecap="round"/>${BOLT(50, 40, 20)}${B(50, 72, '효과 3개 연속', COL.sp, 9)}`),
+  swap: SVG(`${CARD(18, 30, 16, 22, '#7c3aed', -10)}${CARD(28, 32, 16, 22, '#7c3aed', 4)}${CARD(72, 32, 16, 22, '#3b4558', -4)}${CARD(82, 30, 16, 22, '#3b4558', 10)}${SWAP(36, 64, 26, COL.sp, 12)}${B(50, 70, '손패 통째로', COL.sp, 10)}`),
+  dragon: SVG(`<path d="M6 30Q14 14 34 18L44 24Q40 30 32 30Q38 34 30 40Q18 42 6 30Z" fill="#b91c1c" stroke="#450a0a" stroke-width="2"/><circle cx="24" cy="24" r="2.4" fill="#facc15"/>${FLAME(56, 32, 30, '#f97316', '#fde047')}${opp(78, 26, 18, '0')}${opp(88, 46, 14, '0')}${D(28, 62, 26, '30', { ring: '#2563eb' })}`),
+  judgment: SVG(`<line x1="50" y1="10" x2="50" y2="64" stroke="#a16207" stroke-width="4"/><line x1="18" y1="20" x2="82" y2="20" stroke="#a16207" stroke-width="4"/><path d="M8 40L18 20L28 40Z" fill="#fde68a" stroke="#a16207" stroke-width="2"/><path d="M72 40L82 20L92 40Z" fill="#fde68a" stroke="#a16207" stroke-width="2"/><rect x="36" y="64" width="28" height="6" rx="2" fill="#a16207"/>${B(18, 54, '승 +1점', COL.star, 8)}${B(82, 54, '패 → 무', COL.set, 8)}${B(50, 4 + 4, '+5', COL.up, 8)}`),
+  supernova: SVG(`${RAYS(50, 40, 18, 38, '#f59e0b', 16, 3)}<circle cx="50" cy="40" r="17" fill="#fde047" stroke="#f59e0b" stroke-width="3"/>${D(50, 40, 18, 4)}${B(84, 70, '×4', COL.mul, 12)}`),
+  eclipse: SVG(`${RAYS(36, 34, 22, 30, '#fbbf24', 16, 2.5)}<circle cx="36" cy="34" r="20" fill="#fbbf24"/><circle cx="42" cy="32" r="19" fill="#1f2430"/>${opp(76, 20, 16, 1)}${opp(76, 44, 16, 1)}${D(20, 66, 16, 3)}${D(42, 66, 16, 4)}${B(76, 68, '+10씩', COL.up, 9)}`),
+  timewarp: SVG(`<path d="M50 40m0-4a4 4 0 1 1-4 4a8 8 0 1 1 8 8a12 12 0 1 1-12-12a16 16 0 1 1 16 16a20 20 0 1 1-20-20" fill="none" stroke="#8b5cf6" stroke-width="3"/>${B(16, 14, '+3', COL.up, 10)}${TROPHY(82, 54, 26)}${B(82, 74, '3점', COL.star, 9)}`),
+  kraken: SVG(`<path d="M0 62Q50 52 100 62V80H0Z" fill="#1e40af"/>${[18, 44, 70].map((x, i) => `<path d="M${x} 74Q${x - 10} ${44 - i * 4} ${x + 6} 26Q${x + 14} 18 ${x + 10} 30" fill="none" stroke="#be185d" stroke-width="7" stroke-linecap="round"/>`).join('')}${opp(30, 58, 14, '0')}${opp(60, 58, 14, '0')}${CARD(88, 18, 14, 20, '#3b4558', 15)}<path d="M82 12l12 12M94 12l-12 12" stroke="${COL.dn}" stroke-width="3"/>${B(86, 42, '카드×2', COL.dn, 8)}`),
+  starfall: SVG(`${S(22, 14, 8)}${S(52, 8, 7)}${S(80, 16, 9)}<path d="M14 6L20 12M44 2L50 6M88 6L82 12" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/>${D(30, 50, 26, 5)}${D(70, 50, 26, 6)}${B(30, 74, '+25', COL.up, 9)}${B(70, 74, '+25', COL.up, 9)}`),
+  idol: SVG(`${RAYS(50, 30, 22, 30, '#fbbf24', 12, 2.5)}<circle cx="50" cy="22" r="10" fill="#fbbf24" stroke="#a16207" stroke-width="2"/><path d="M38 34H62L66 58H34Z" fill="#fbbf24" stroke="#a16207" stroke-width="2"/><rect x="28" y="58" width="44" height="8" rx="2" fill="#a16207"/>${D(14, 44, 20, '30', { fill: '#fde047', stroke: '#a16207' })}${D(86, 44, 20, '30', { fill: '#fde047', stroke: '#a16207' })}`),
+  nullvoid: SVG(`<circle cx="30" cy="40" r="22" fill="#0f0f1a" stroke="#6366f1" stroke-width="3"/><circle cx="30" cy="40" r="14" fill="none" stroke="#312e81" stroke-width="2" stroke-dasharray="3 3"/>${opp(30, 40, 16, '0', { op: .7 })}${D(70, 28, 20, 4)}${D(84, 52, 20, 5)}${B(72, 72, '×2', COL.mul, 11)}`),
+  emperor: SVG(`${CROWN(34, 34, 46)}${B(34, 66, '+6', COL.up, 10)}${TROPHY(80, 40, 30)}${B(80, 66, '4점', COL.star, 10)}`),
+  timestop: SVG(`${CLOCK(30, 38, 24, '#e0f2fe', '#0369a1', 0, 0)}<rect x="22" y="30" width="5" height="16" fill="#0369a1"/><rect x="33" y="30" width="5" height="16" fill="#0369a1"/>${opp(74, 20, 16, 1)}${opp(74, 42, 16, 1)}<rect x="86" y="24" width="10" height="9" rx="2" fill="#ffcc00" stroke="#8a5a00" stroke-width="1.5"/>${D(30, 68, 14, 3)}${B(68, 68, '+5씩', COL.up, 9)}`),
+  dicearmy: SVG(`${[[16, 26], [38, 22], [60, 22], [82, 26], [26, 54], [50, 52], [74, 54]].map(([x, y], i) => i < 2 ? D(x, y, 18, i + 3) : PLUSDIE(x, y, 18)).join('')}${B(50, 74, '+4개', COL.up, 11)}`),
+  golddice: SVG(`${D(22, 46, 22, 4)}${D(52, 44, 26, '+', { fill: '#ffd84d', pip: '#7a4e00', stroke: '#a06a00', ring: '#ffcc00' })}${D(80, 44, 26, '+', { fill: '#ffd84d', pip: '#7a4e00', stroke: '#a06a00', ring: '#ffcc00' })}${B(66, 14, '+2개 · ×5', COL.mul, 10)}`),
+  // ── 54★ ──
+  pact: SVG(`${BG('#ff1f3d')}<path d="M8 50Q26 40 40 46L50 44L60 46Q74 40 92 50L84 58Q70 52 60 56L50 58L40 56Q30 52 16 58Z" fill="#fcd9b6" stroke="#5a1a10" stroke-width="2"/><path d="M60 46Q74 40 92 50L84 58Q70 52 60 56Z" fill="#7f1d1d"/>${TRI(30, 20, 22)}${TRI(70, 20, 22)}${B(50, 72, '상대 최대 4', COL.dn, 10)}`),
+  apocalypse: SVG(`${BG('#ff6a3d')}${[[20, 10], [50, 4], [80, 12]].map(([x, y]) => `<path d="M${x + 12} ${y - 10}L${x} ${y}" stroke="#ff8a3d" stroke-width="6" stroke-linecap="round" opacity=".6"/><circle cx="${x}" cy="${y + 2}" r="6" fill="#7c2d12" stroke="#ff8a3d" stroke-width="2"/>`).join('')}${opp(30, 52, 18, '0', { x: true })}${opp(54, 52, 18, '0', { x: true })}${CARD(82, 50, 16, 22, '#3b4558', 10)}<path d="M74 40l16 20M90 40l-16 20" stroke="${COL.dn}" stroke-width="3"/>${B(50, 74, '손패 전부 파괴', COL.dn, 9)}`),
+  abyss: SVG(`${BG('#a855f7')}<ellipse cx="50" cy="40" rx="24" ry="26" fill="#000" stroke="#a855f7" stroke-width="4"/>${CA(12, 14, 24, 26, 34, 30, '#c084fc', 2.5)}${CA(88, 14, 76, 26, 66, 30, '#c084fc', 2.5)}${S(12, 10, 6)}${CARD(88, 12, 10, 14, '#3b4558', 15)}${opp(50, 40, 16, '½', { op: .9 })}${B(50, 74, '카드·별 강탈', COL.sp, 9)}`),
+  worldtree: SVG(`${BG('#2fd27a')}<path d="M44 76L46 46H54L56 76Z" fill="#7a4e1d"/><circle cx="50" cy="30" r="22" fill="#22c55e" stroke="#14532d" stroke-width="2"/><circle cx="32" cy="38" r="12" fill="#16a34a"/><circle cx="68" cy="38" r="12" fill="#16a34a"/>${D(40, 26, 12, 5)}${D(60, 30, 12, 6)}${B(50, 64, '+50씩', COL.up, 11)}`),
+  ragnarok: SVG(`${BG('#ff6a00')}${FLAME(26, 30, 30)}${FLAME(50, 22, 38)}${FLAME(74, 30, 30)}${opp(20, 64, 14, '0')}${opp(38, 64, 14, '0')}${D(62, 64, 14, 4)}${D(80, 64, 14, 5)}${B(71, 46, '×3', COL.mul, 9)}${B(29, 46, '전부 소멸', COL.dn, 8)}`),
+  sunforge: SVG(`${BG('#ffb800')}${RAYS(50, 30, 20, 30, '#fde047', 14, 3)}<circle cx="50" cy="30" r="18" fill="#fde047" stroke="#f59e0b" stroke-width="3"/><path d="M24 64H76L70 72H30Z" fill="#4b5563"/>${D(50, 54, 18, 6, { fill: '#ffb36b', stroke: '#c2410c' })}${B(84, 68, '×6', COL.mul, 12)}`),
+  // ── 81★ ──
+  orbital: SVG(`${S(14, 12, 3, '#fff', '#fff')}${S(86, 20, 2.5, '#fff', '#fff')}<rect x="30" y="6" width="16" height="10" fill="#3b82f6" stroke="#cbd5e1" stroke-width="1"/><rect x="66" y="6" width="16" height="10" fill="#3b82f6" stroke="#cbd5e1" stroke-width="1"/><rect x="46" y="4" width="20" height="16" rx="3" fill="#e5e7eb" stroke="#64748b" stroke-width="2"/><polygon points="52,20 60,20 58,28 54,28" fill="#94a3b8"/><path d="M56 28L52 64" stroke="#7df9ff" stroke-width="8" opacity=".5"/><path d="M56 28L52 64" stroke="#fff" stroke-width="3"/>${opp(52, 66, 16, '0', { x: true })}${D(16, 62, 14, 5)}${D(32, 66, 14, 6)}${B(84, 64, '+40씩', COL.up, 9)}`),
+  blackstar: SVG(`<ellipse cx="50" cy="38" rx="40" ry="11" fill="none" stroke="#ffb066" stroke-width="5" opacity=".9"/><circle cx="50" cy="38" r="17" fill="#000" stroke="#7df9ff" stroke-width="2.5"/><ellipse cx="50" cy="38" rx="40" ry="11" fill="none" stroke="#ffb066" stroke-width="5" stroke-dasharray="0 63 63" opacity=".9"/>${CARD(14, 16, 10, 14, '#3b4558', -20)}${CA(20, 22, 30, 30, 36, 34, '#7df9ff', 2)}${opp(86, 18, 12, '0')}${B(50, 70, '+60씩 · 카드 흡수', COL.up, 9)}`),
+  genesis: SVG(`${RAYS(50, 36, 24, 38, '#ffd84d', 20, 2)}<circle cx="50" cy="36" r="26" fill="#ffd84d" opacity=".25"/>${D(38, 36, 26, '99', { fill: '#ffe680', pip: '#5a3800', stroke: '#a06a00' })}${D(64, 38, 26, '99', { fill: '#ffe680', pip: '#5a3800', stroke: '#a06a00' })}${B(50, 70, '승리 시 +2점', COL.star, 9)}`),
 };
-const star = (x, y, r, f) => { let p = ''; for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * .45 : r; p += `${(x + Math.cos(a) * rr).toFixed(1)},${(y + Math.sin(a) * rr).toFixed(1)} `; } return `<polygon points="${p}" fill="${f}"/>`; };
-const glow = (c) => `<defs><radialGradient id="g${c.slice(1)}"><stop offset="0" stop-color="${c}" stop-opacity=".9"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="40" r="38" fill="url(#g${c.slice(1)})"/>`;
-const ART = {
-  gold10: sv(`${die(30, 18, 40, '#ffd84d', '#3a2400', 0)}${[[.22, .2], [.5, .2], [.78, .2], [.18, .5], [.39, .5], [.61, .5], [.82, .5], [.22, .8], [.5, .8], [.78, .8]].map(([a, b]) => `<circle cx="${30 + a * 40}" cy="${18 + b * 40}" r="2.6" fill="#3a2400"/>`).join('')}`, glow('#fff3b0')),
-  plus3: sv(`${die(14, 26, 30, '#fff', '#222', 3, -12)}${die(56, 26, 30, '#fff', '#222', 3, 10)}<text x="50" y="22" font-size="20" font-weight="900" text-anchor="middle" fill="#3a2400">+3</text>`),
-  mirror: sv(`<ellipse cx="50" cy="40" rx="22" ry="30" fill="#dfe8f5" stroke="#9aa6ba" stroke-width="4"/><path d="M38 22 L46 30 M40 34 L50 44" stroke="#fff" stroke-width="4" stroke-linecap="round"/>${die(16, 50, 18, '#fff', '#222', 4)}${die(66, 50, 18, '#fff', '#222', 4)}`),
-  flip: sv(`${die(35, 22, 30, '#fff', '#222', 1)}<path d="M20 40 A30 30 0 0 1 80 40" fill="none" stroke="#c98a00" stroke-width="5"/><polygon points="80,30 88,44 72,44" fill="#c98a00"/><path d="M80 52 A30 30 0 0 1 20 52" fill="none" stroke="#c98a00" stroke-width="5"/><polygon points="20,62 12,48 28,48" fill="#c98a00"/>`),
-  spark: sv(`${die(32, 26, 36, '#fff', '#222', 5)}${star(20, 20, 9, '#ff7a00')}${star(82, 18, 7, '#ffd84d')}${star(78, 66, 8, '#ff3b5c')}${star(18, 64, 6, '#ffb800')}`),
-  sand: sv(`<path d="M30 10 H70 L54 38 L70 70 H30 L46 38 Z" fill="#f6e3b4" stroke="#8a6239" stroke-width="4"/><path d="M38 64 Q50 50 62 64 Z" fill="#c8a165"/><path d="M42 18 H58 L50 32 Z" fill="#c8a165"/><circle cx="50" cy="44" r="2" fill="#c8a165"/>`),
-  insure: sv(`<path d="M50 10 L78 20 V40 C78 58 64 68 50 74 C36 68 22 58 22 40 V20 Z" fill="#fff6cf" stroke="#c98a00" stroke-width="4"/><path d="M38 40 L47 50 L64 30" fill="none" stroke="#2fd27a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`),
-  crown: sv(`<path d="M18 60 L22 24 L38 42 L50 16 L62 42 L78 24 L82 60 Z" fill="#ffd84d" stroke="#c98a00" stroke-width="3"/><rect x="18" y="58" width="64" height="10" rx="3" fill="#c98a00"/><circle cx="50" cy="44" r="5" fill="#ff3b5c"/><circle cx="32" cy="50" r="3.5" fill="#3b82f6"/><circle cx="68" cy="50" r="3.5" fill="#2fd27a"/>`),
-  lucky7: sv(`<rect x="12" y="16" width="76" height="48" rx="8" fill="#2a1036"/>${[24, 50, 76].map(x => `<rect x="${x - 11}" y="22" width="22" height="36" rx="4" fill="#fff"/><text x="${x}" y="50" font-size="26" font-weight="900" text-anchor="middle" fill="#e0103a">7</text>`).join('')}`),
-  snail: sv(`<path d="M14 62 H70 Q84 62 84 50" stroke="#7a5a3a" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="46" cy="42" r="20" fill="#c8a165" stroke="#7a5a3a" stroke-width="4"/><path d="M46 42 m0 -12 a12 12 0 1 1 -10 6 a7 7 0 1 1 7 6" fill="none" stroke="#7a5a3a" stroke-width="3"/><path d="M78 50 L80 34 M84 50 L90 36" stroke="#7a5a3a" stroke-width="3"/><circle cx="80" cy="33" r="3" fill="#2a1036"/><circle cx="90" cy="35" r="3" fill="#2a1036"/>`),
-  six: sv(`${die(28, 20, 44, '#fff', '#222', 6)}<path d="M50 4 V14 M50 66 V76 M10 40 H22 M78 40 H90 M22 12 L30 20 M78 12 L70 20" stroke="#ffb800" stroke-width="4" stroke-linecap="round"/>`),
-  gamble: sv(`<circle cx="50" cy="40" r="28" fill="#ffd84d" stroke="#c98a00" stroke-width="4"/><circle cx="50" cy="40" r="20" fill="none" stroke="#c98a00" stroke-width="2"/><text x="50" y="49" font-size="24" font-weight="900" text-anchor="middle" fill="#8a5a00">×4</text><path d="M14 12 Q20 4 26 12 M74 68 Q80 76 86 68" stroke="#ff3b5c" stroke-width="3" fill="none"/>`),
-  rocket: sv(`<path d="M50 6 Q66 20 64 48 H36 Q34 20 50 6 Z" fill="#fff" stroke="#3b82f6" stroke-width="3"/><circle cx="50" cy="28" r="6" fill="#3b82f6"/><path d="M36 40 L24 56 L36 52 Z M64 40 L76 56 L64 52 Z" fill="#ff3b5c"/><path d="M40 50 Q50 78 60 50" fill="#ffb800"/><path d="M44 50 Q50 68 56 50" fill="#fff3b0"/><text x="84" y="22" font-size="14" font-weight="900" fill="#3a2400">+8</text>`),
-  bigpip: sv(`${die(26, 16, 48, '#fff', '#222', 0)}<circle cx="50" cy="40" r="16" fill="#e0103a"/><circle cx="45" cy="35" r="5" fill="#fff" opacity=".8"/><text x="86" y="16" font-size="13" font-weight="900" text-anchor="middle" fill="#3a2400">×4</text>`),
-  jackpot: sv(`<rect x="10" y="20" width="80" height="44" rx="8" fill="#ffb800" stroke="#c98a00" stroke-width="3"/>${[30, 70].map(x => die(x - 13, 29, 26, '#fff', '#222', 6)).join('')}<text x="50" y="16" font-size="13" font-weight="900" text-anchor="middle" fill="#e0103a">JACKPOT</text>${star(50, 72, 6, '#e0103a')}`),
-  starburst: sv(`<path d="M10 70 L60 26" stroke="#ffd84d" stroke-width="7" stroke-linecap="round" opacity=".6"/>${star(64, 24, 16, '#ffd84d')}${star(24, 22, 5, '#fff3b0')}${star(84, 60, 6, '#ffb800')}<text x="30" y="70" font-size="14" font-weight="900" fill="#3a2400">★×2</text>`),
-  piggy: sv(`<ellipse cx="48" cy="44" rx="30" ry="22" fill="#ffb3c6" stroke="#d6336c" stroke-width="3"/><circle cx="76" cy="42" r="8" fill="#ffb3c6" stroke="#d6336c" stroke-width="3"/><circle cx="74" cy="41" r="1.6" fill="#d6336c"/><circle cx="79" cy="41" r="1.6" fill="#d6336c"/><path d="M28 64 V72 M60 64 V72" stroke="#d6336c" stroke-width="5"/><rect x="40" y="22" width="16" height="4" rx="2" fill="#d6336c"/>${star(48, 12, 7, '#ffd84d')}<circle cx="60" cy="36" r="3" fill="#2a1036"/>`),
-  thief: sv(`<path d="M20 30 Q50 14 80 30 L74 36 Q50 26 26 36 Z" fill="#2a1036"/><rect x="24" y="36" width="52" height="10" rx="5" fill="#2a1036"/><circle cx="38" cy="41" r="3" fill="#fff"/><circle cx="62" cy="41" r="3" fill="#fff"/><path d="M60 58 L84 70" stroke="#c8a165" stroke-width="5" stroke-linecap="round"/>${die(66, 52, 18, '#fff', '#222', 4, 20)}`),
-  balloon: sv(`<ellipse cx="36" cy="30" rx="16" ry="20" fill="#ff3b5c"/><ellipse cx="64" cy="28" rx="14" ry="18" fill="#3b82f6"/><path d="M36 50 Q40 62 50 72 M64 46 Q60 60 50 72" stroke="#555" stroke-width="2" fill="none"/>${die(42, 62, 16, '#fff', '#222', 3)}<ellipse cx="31" cy="22" rx="4" ry="6" fill="#fff" opacity=".6"/>`),
-  hammer: sv(`<rect x="22" y="10" width="44" height="22" rx="8" fill="#ff3b5c" stroke="#8b0000" stroke-width="3" transform="rotate(-20 44 21)"/><rect x="46" y="26" width="8" height="40" rx="3" fill="#ffd84d" transform="rotate(-20 50 46)"/><path d="M14 66 H50" stroke="#555" stroke-width="3"/><ellipse cx="32" cy="64" rx="14" ry="4" fill="#fff" stroke="#222" stroke-width="2"/><text x="78" y="60" font-size="18" font-weight="900" fill="#e0103a">0</text>`),
-  copycat: sv(`<path d="M22 30 L28 12 L38 26 H62 L72 12 L78 30 Q84 56 50 66 Q16 56 22 30 Z" fill="#ffb800" stroke="#8a5a00" stroke-width="3"/><circle cx="40" cy="38" r="4" fill="#2a1036"/><circle cx="60" cy="38" r="4" fill="#2a1036"/><path d="M44 50 Q50 54 56 50" stroke="#2a1036" stroke-width="3" fill="none"/>${die(4, 58, 16, '#dfe3ea', '#222', 5)}${die(80, 58, 16, '#dfe3ea', '#222', 5)}`),
-  dicerain: sv(`<path d="M18 22 Q26 6 46 12 Q62 2 76 16 Q90 18 86 30 H14 Q6 26 18 22 Z" fill="#9aa6ba"/>${[[18, 40, 3, -15], [42, 48, 5, 10], [66, 38, 2, -25], [30, 62, 6, 20], [58, 64, 1, 5]].map(([x, y, n, r]) => die(x, y, 14, '#fff', '#222', n, r)).join('')}`),
-  fever: sv(`<circle cx="50" cy="40" r="30" fill="#ff3b5c"/><circle cx="50" cy="40" r="22" fill="#ffb800"/><circle cx="50" cy="40" r="13" fill="#fff3b0"/><text x="50" y="47" font-size="20" font-weight="900" text-anchor="middle" fill="#e0103a">+5</text>${star(14, 14, 6, '#ffb800')}${star(86, 66, 6, '#ff3b5c')}`),
-  strike: sv(`${die(18, 34, 32, '#fff', '#222', 1)}<polygon points="70,4 54,34 66,34 56,60 84,26 70,26 80,4" fill="#ffd84d" stroke="#c98a00" stroke-width="2"/><text x="76" y="74" font-size="16" font-weight="900" text-anchor="middle" fill="#3a2400">20</text>`),
-  em20: sv(`<polygon points="50,8 82,30 72,70 28,70 18,30" fill="#19b37a" stroke="#0b6e4a" stroke-width="3"/><polygon points="50,8 62,30 50,70 38,30" fill="#7dffcb" opacity=".6"/><text x="50" y="48" font-size="20" font-weight="900" text-anchor="middle" fill="#fff">20</text>`),
-  triple: sv(`${die(8, 26, 28, '#d9fff0', '#0b6e4a', 3)}${die(36, 18, 28, '#7dffcb', '#0b6e4a', 3)}${die(64, 26, 28, '#19b37a', '#fff', 3)}<text x="50" y="74" font-size="14" font-weight="900" text-anchor="middle" fill="#0b6e4a">×3</text>`),
-  roulette: sv(`<circle cx="50" cy="40" r="32" fill="#111"/>${Array.from({ length: 12 }, (_, k) => { const a0 = k / 12 * 6.283, a1 = (k + 1) / 12 * 6.283; return `<path d="M50 40 L${50 + Math.cos(a0) * 30} ${40 + Math.sin(a0) * 30} A30 30 0 0 1 ${50 + Math.cos(a1) * 30} ${40 + Math.sin(a1) * 30} Z" fill="${['#e0103a', '#111', '#19b37a'][k % 3]}"/>`; }).join('')}<circle cx="50" cy="40" r="10" fill="#ffd84d"/><circle cx="66" cy="22" r="4" fill="#fff"/>`),
-  vampire: sv(`<path d="M50 14 C30 14 18 30 18 44 C30 40 38 48 50 60 C62 48 70 40 82 44 C82 30 70 14 50 14 Z" fill="#2a1036"/><path d="M38 44 L42 58 L46 44 Z M54 44 L58 58 L62 44 Z" fill="#fff"/><circle cx="58" cy="64" r="3" fill="#e0103a"/><circle cx="40" cy="30" r="3" fill="#ff2d55"/><circle cx="60" cy="30" r="3" fill="#ff2d55"/>`),
-  thunder: sv(`<path d="M20 26 Q30 8 50 14 Q66 4 78 20 Q92 22 88 36 H16 Q8 30 20 26 Z" fill="#dfe3ea"/><polygon points="52,34 38,58 50,58 42,78 66,48 54,48 62,34" fill="#ffd84d" stroke="#c98a00" stroke-width="2"/>`),
-  frost: sv(`${[0, 60, 120].map(r => `<g transform="rotate(${r} 50 40)"><path d="M50 8 V72 M42 16 L50 24 L58 16 M42 64 L50 56 L58 64" stroke="#3aa6e8" stroke-width="5" fill="none" stroke-linecap="round"/></g>`).join('')}<circle cx="50" cy="40" r="6" fill="#bfe9ff"/>`),
-  magnet: sv(`<path d="M22 14 V44 A28 28 0 0 0 78 44 V14 H62 V44 A12 12 0 0 1 38 44 V14 Z" fill="#e0103a"/><rect x="22" y="10" width="16" height="12" fill="#dfe3ea"/><rect x="62" y="10" width="16" height="12" fill="#dfe3ea"/><path d="M8 66 Q16 58 24 66 M76 66 Q84 58 92 66" stroke="#19b37a" stroke-width="3" fill="none"/>`),
-  poison: sv(`<path d="M40 10 H60 V24 L74 54 Q78 70 62 72 H38 Q22 70 26 54 L40 24 Z" fill="#e8ffe0" stroke="#2a5a20" stroke-width="3"/><path d="M30 50 H70 L74 58 Q76 68 62 70 H38 Q24 68 26 58 Z" fill="#5be34a"/><circle cx="44" cy="58" r="3" fill="#e8ffe0"/><circle cx="56" cy="62" r="2" fill="#e8ffe0"/><circle cx="52" cy="40" r="3" fill="#5be34a"/>`),
-  echo: sv(`${die(38, 26, 26, '#19b37a', '#fff', 2)}${[16, 24, 32].map((r, k) => `<path d="M${30 - k * 7} ${24 - k * 4} Q${22 - k * 7} 39 ${30 - k * 7} ${54 + k * 4} M${72 + k * 7} ${24 - k * 4} Q${80 + k * 7} 39 ${72 + k * 7} ${54 + k * 4}" stroke="#0b6e4a" stroke-width="3" fill="none" opacity="${1 - k * .28}"/>`).join('')}`),
-  sap20: sv(`${die(14, 22, 34, '#2f6fe0', '#fff', 0, -10)}${die(52, 22, 34, '#2f6fe0', '#fff', 0, 10)}<text x="31" y="45" font-size="15" font-weight="900" text-anchor="middle" fill="#fff">20</text><text x="69" y="45" font-size="15" font-weight="900" text-anchor="middle" fill="#fff">20</text>`),
-  giant: sv(`<path d="M30 74 V40 Q30 32 36 32 Q42 32 42 40 V22 Q42 14 48 14 Q54 14 54 22 V20 Q54 12 60 12 Q66 12 66 20 V26 Q66 18 72 18 Q78 18 78 26 V54 Q78 70 62 74 Z" fill="#9cc2ff" stroke="#163b8c" stroke-width="3"/>${die(8, 46, 20, '#fff', '#222', 5, -15)}`),
-  quake: sv(`<rect x="6" y="50" width="88" height="22" fill="#8a6239"/><path d="M50 50 L44 58 L54 62 L46 72" stroke="#2a1a10" stroke-width="3" fill="none"/>${die(20, 30, 20, '#fff', '#222', 1, -25)}${die(62, 26, 20, '#fff', '#222', 1, 30)}<path d="M8 40 L14 44 M86 38 L92 44 M30 14 L34 20 M66 12 L70 18" stroke="#8a6239" stroke-width="3"/>`),
-  harvest: sv(`<path d="M50 74 V30" stroke="#0b6e4a" stroke-width="4"/>${[[50, 20], [36, 34], [64, 34], [40, 50], [60, 50]].map(([x, y]) => star(x, y, 9, '#ffd84d')).join('')}<path d="M26 74 Q50 60 74 74" stroke="#2fd27a" stroke-width="5" fill="none"/>`),
-  reflect: sv(`<path d="M50 8 L80 20 V40 C80 58 66 68 50 74 C34 68 20 58 20 40 V20 Z" fill="#dce9ff" stroke="#2f6fe0" stroke-width="4"/><path d="M10 30 L44 40 L10 52" stroke="#ff2d55" stroke-width="4" fill="none"/><path d="M44 40 L10 40" stroke="#9cc2ff" stroke-width="3" stroke-dasharray="4 3"/>`),
-  blackhole: sv(`<circle cx="50" cy="40" r="34" fill="#16073a"/>${[30, 24, 18].map((r, k) => `<ellipse cx="50" cy="40" rx="${r}" ry="${r * .45}" fill="none" stroke="${['#a855f7', '#3b82f6', '#ff8a3d'][k]}" stroke-width="3" transform="rotate(${-20 + k * 10} 50 40)"/>`).join('')}<circle cx="50" cy="40" r="10" fill="#000"/>`),
-  mirrorworld: sv(`<rect x="48" y="8" width="4" height="64" fill="#9aa6ba"/>${die(14, 26, 28, '#fff', '#222', 6)}${die(58, 26, 28, '#dfe3ea', '#555', 6)}<path d="M30 16 Q50 2 70 16" stroke="#2f6fe0" stroke-width="3" fill="none"/><polygon points="70,10 76,18 66,20" fill="#2f6fe0"/>`),
-  am50: sv(`<polygon points="50,6 78,26 70,72 30,72 22,26" fill="#8b3fd9" stroke="#3d1470" stroke-width="3"/><polygon points="50,6 60,26 50,72 40,26" fill="#d7b0ff" opacity=".5"/><text x="50" y="50" font-size="20" font-weight="900" text-anchor="middle" fill="#ffd84d">50</text>`),
-  clock: sv(`<circle cx="50" cy="40" r="30" fill="#f6ecff" stroke="#8b3fd9" stroke-width="5"/>${Array.from({ length: 12 }, (_, k) => { const a = k / 12 * 6.283; return `<circle cx="${50 + Math.cos(a) * 24}" cy="${40 + Math.sin(a) * 24}" r="2" fill="#3d1470"/>`; }).join('')}<path d="M50 40 V22 M50 40 L36 48" stroke="#3d1470" stroke-width="4" stroke-linecap="round"/><path d="M84 22 A36 36 0 0 0 64 8" stroke="#ffd84d" stroke-width="4" fill="none"/><polygon points="62,2 70,10 60,14" fill="#ffd84d"/>`),
-  comet: sv(`<path d="M8 6 L58 46" stroke="#ff8a3d" stroke-width="16" stroke-linecap="round" opacity=".5"/><path d="M14 10 L58 46" stroke="#ffd84d" stroke-width="8" stroke-linecap="round"/><circle cx="62" cy="50" r="14" fill="#ff3b5c" stroke="#ffd84d" stroke-width="3"/><path d="M40 74 H92" stroke="#3d1470" stroke-width="4"/>`),
-  decree: sv(`<rect x="22" y="12" width="56" height="58" rx="4" fill="#f6ecff" stroke="#8b3fd9" stroke-width="3"/><path d="M30 26 H70 M30 36 H70 M30 46 H58" stroke="#8b3fd9" stroke-width="3"/><circle cx="66" cy="60" r="10" fill="#e0103a"/>${star(66, 60, 6, '#ffd84d')}`),
-  chain: sv(`${[0, 1, 2, 3].map(k => `<ellipse cx="${20 + k * 20}" cy="40" rx="13" ry="8" fill="none" stroke="${['#ff3b5c', '#ffb800', '#2fd27a', '#3b82f6'][k]}" stroke-width="5" transform="rotate(${k % 2 ? 90 : 0} ${20 + k * 20} 40)"/>`).join('')}`),
-  swap: sv(`<rect x="14" y="18" width="28" height="40" rx="4" fill="#ffd84d" stroke="#c98a00" stroke-width="3" transform="rotate(-12 28 38)"/><rect x="58" y="18" width="28" height="40" rx="4" fill="#d7b0ff" stroke="#8b3fd9" stroke-width="3" transform="rotate(12 72 38)"/><path d="M34 70 Q50 80 66 70" stroke="#3d1470" stroke-width="3" fill="none"/><polygon points="66,64 72,72 62,74" fill="#3d1470"/><path d="M66 8 Q50 -2 34 8" stroke="#3d1470" stroke-width="3" fill="none"/><polygon points="34,2 28,10 38,12" fill="#3d1470"/>`),
-  dragon: sv(`<path d="M10 56 Q20 30 44 30 Q52 18 64 22 L70 14 L72 26 Q84 30 86 42 L74 44 Q66 52 50 50 Q34 56 26 66 Z" fill="#8b3fd9" stroke="#3d1470" stroke-width="2"/><circle cx="70" cy="32" r="3" fill="#ffd84d"/><path d="M86 42 Q92 50 98 46 M86 42 Q94 56 98 58" stroke="#ff8a3d" stroke-width="5" fill="none" stroke-linecap="round"/>`),
-  judgment: sv(`<path d="M50 10 V70 M30 70 H70" stroke="#3d1470" stroke-width="5"/><path d="M18 26 H82" stroke="#3d1470" stroke-width="4"/><path d="M18 26 L10 46 H26 Z M82 26 L74 46 H90 Z" fill="#ffd84d" stroke="#c98a00" stroke-width="2"/><circle cx="50" cy="10" r="5" fill="#ffd84d"/>`),
-  mimic: sv(`<ellipse cx="34" cy="40" rx="20" ry="24" fill="#ffd84d" stroke="#8a5a00" stroke-width="3"/><ellipse cx="66" cy="40" rx="20" ry="24" fill="#dfe3ea" stroke="#5a6478" stroke-width="3" stroke-dasharray="5 3"/><circle cx="28" cy="36" r="3" fill="#2a1036"/><circle cx="40" cy="36" r="3" fill="#2a1036"/><circle cx="60" cy="36" r="3" fill="#5a6478"/><circle cx="72" cy="36" r="3" fill="#5a6478"/><path d="M28 50 Q34 55 40 50 M60 50 Q66 55 72 50" stroke="#2a1036" stroke-width="2.5" fill="none"/>`),
-  tax: sv(`<rect x="22" y="16" width="56" height="50" rx="6" fill="#fff6cf" stroke="#c98a00" stroke-width="3"/><path d="M30 28 H70 M30 38 H60" stroke="#c98a00" stroke-width="3"/>${star(40, 54, 7, '#ffd84d')}${star(56, 54, 7, '#ffd84d')}<circle cx="74" cy="62" r="11" fill="#e0103a"/><text x="74" y="67" font-size="13" font-weight="900" text-anchor="middle" fill="#fff">-3</text>`),
-  meteorite: sv(`<path d="M6 6 L52 46" stroke="#ff8a3d" stroke-width="12" stroke-linecap="round" opacity=".55"/><polygon points="50,34 66,30 76,42 70,58 54,60 44,48" fill="#6a5a50" stroke="#2a1a10" stroke-width="2"/><circle cx="58" cy="44" r="3" fill="#3a2a20"/><circle cx="66" cy="50" r="2" fill="#3a2a20"/><text x="84" y="76" font-size="14" font-weight="900" text-anchor="middle" fill="#0b6e4a">+12</text>`),
-  twin: sv(`${star(32, 38, 20, '#19b37a')}${star(68, 38, 20, '#7dffcb')}<circle cx="50" cy="38" r="4" fill="#fff"/><path d="M32 66 Q50 76 68 66" stroke="#0b6e4a" stroke-width="3" fill="none"/>`),
-  seal: sv(`${[0, 1, 2, 3, 4].map(k => `<ellipse cx="${14 + k * 18}" cy="${30 + (k % 2) * 6}" rx="10" ry="7" fill="none" stroke="#5a6478" stroke-width="4"/>`).join('')}<rect x="34" y="40" width="32" height="30" rx="5" fill="#e0103a"/><path d="M42 40 V32 A8 8 0 0 1 58 32 V40" stroke="#e0103a" stroke-width="5" fill="none"/><circle cx="50" cy="54" r="4" fill="#fff"/>`),
-  tsunami: sv(`<path d="M0 60 Q20 30 40 40 Q50 10 70 18 Q90 26 84 44 Q74 34 66 44 Q76 60 100 56 V80 H0 Z" fill="#2f6fe0"/><path d="M40 40 Q50 10 70 18 Q90 26 84 44" fill="none" stroke="#dce9ff" stroke-width="4"/><path d="M0 70 Q25 62 50 70 T100 70" stroke="#9cc2ff" stroke-width="3" fill="none"/>`),
-  phoenix: sv(`<path d="M50 70 Q46 50 30 44 Q14 36 8 18 Q26 26 36 34 Q30 18 36 6 Q44 22 48 34 Q50 20 58 10 Q60 26 56 36 Q68 24 88 22 Q78 38 64 44 Q54 50 50 70 Z" fill="#ff6a00" stroke="#c83200" stroke-width="2"/><path d="M50 66 Q48 52 40 46 Q50 44 56 48 Q52 56 50 66 Z" fill="#ffd84d"/>`),
-  cardstorm: sv(`${[[-25, 20, 18, '#ffd84d'], [10, 50, 22, '#19b37a'], [35, 26, 40, '#2f6fe0'], [-10, 64, 44, '#ff3b5c']].map(([r, x, y, c]) => `<rect x="${x - 10}" y="${y - 14}" width="20" height="28" rx="3" fill="${c}" stroke="#fff" stroke-width="2" transform="rotate(${r} ${x} ${y})"/>`).join('')}<path d="M10 70 Q40 50 30 30 Q60 40 90 10" stroke="#9aa6ba" stroke-width="3" fill="none" stroke-dasharray="4 4"/>`),
-  supernova: sv(`<circle cx="50" cy="40" r="34" fill="#f6ecff"/>${Array.from({ length: 16 }, (_, k) => { const a = k / 16 * 6.283; return `<path d="M${50 + Math.cos(a) * 12} ${40 + Math.sin(a) * 12} L${50 + Math.cos(a) * (k % 2 ? 30 : 38)} ${40 + Math.sin(a) * (k % 2 ? 30 : 38)}" stroke="${k % 2 ? '#ffd84d' : '#8b3fd9'}" stroke-width="4" stroke-linecap="round"/>`; }).join('')}<circle cx="50" cy="40" r="11" fill="#fff"/>`),
-  eclipse: sv(`<rect width="100" height="80" fill="#1a1030"/><circle cx="50" cy="40" r="26" fill="#ffd84d" opacity=".9"/><circle cx="50" cy="40" r="30" fill="none" stroke="#fff3b0" stroke-width="2" opacity=".6"/><circle cx="56" cy="38" r="25" fill="#0a0612"/>${star(16, 14, 3, '#fff')}${star(84, 66, 3, '#fff')}`),
-  timewarp: sv(`<path d="M30 10 H70 L54 40 L70 70 H30 L46 40 Z" fill="#f6ecff" stroke="#8b3fd9" stroke-width="4"/><path d="M36 64 Q50 52 64 64 Z" fill="#d7b0ff"/>${[18, 26, 34].map((r, k) => `<path d="M${50 - r} 40 A${r} ${r} 0 0 1 ${50 + r} 40" fill="none" stroke="#ffd84d" stroke-width="2" opacity="${.9 - k * .25}" transform="rotate(${k * 40} 50 40)"/>`).join('')}`),
-  abyss: sv(`<rect width="100" height="80" fill="#0a0005"/><path d="M30 76 V30 Q50 6 70 30 V76 Z" fill="#14000a" stroke="#ff1f3d" stroke-width="3"/><ellipse cx="50" cy="52" rx="12" ry="18" fill="#000"/>${[0, 1, 2, 3, 4].map(k => `<circle cx="${40 + k * 5}" cy="${48 + (k % 2) * 6}" r="1.6" fill="#ff1f3d"/>`).join('')}<path d="M20 76 Q50 66 80 76" stroke="#4de8ff" stroke-width="2" fill="none"/>`),
-  orbital: sv(`<rect width="100" height="80" fill="#02030a"/>${[[10, 12], [88, 8], [70, 70], [20, 64], [46, 6], [94, 46]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1" fill="#fff"/>`).join('')}<circle cx="80" cy="18" r="9" fill="#fff1c0"/><circle cx="80" cy="18" r="14" fill="#ffb84d" opacity=".25"/><g transform="rotate(-28 40 34)"><ellipse cx="40" cy="34" rx="16" ry="5" fill="none" stroke="#7df9ff" stroke-width="2.5"/><rect x="34" y="28" width="12" height="12" rx="2" fill="#c9d1df"/><rect x="44" y="31" width="22" height="6" rx="2" fill="#2a3142"/><rect x="18" y="31" width="12" height="2" fill="#1d3f8a"/><rect x="50" y="31" width="0" height="0"/></g><path d="M60 26 L30 78" stroke="#bff8ff" stroke-width="5" stroke-linecap="round"/><path d="M60 26 L30 78" stroke="#7df9ff" stroke-width="11" stroke-linecap="round" opacity=".35"/><circle cx="30" cy="76" r="7" fill="#fff" opacity=".9"/>`, glow('#7df9ff')),
-  pebble: sv(`<ellipse cx="38" cy="50" rx="22" ry="14" fill="#9aa6ba"/><ellipse cx="64" cy="40" rx="16" ry="11" fill="#c9d1df"/><ellipse cx="34" cy="45" rx="8" ry="3" fill="#fff" opacity=".5"/><ellipse cx="60" cy="36" rx="5" ry="2" fill="#fff" opacity=".6"/><text x="80" y="22" font-size="13" font-weight="900" fill="#3a2400">+2</text>`),
-  even: sv(`${die(14, 22, 30, '#fff', '#222', 2, -8)}${die(56, 22, 30, '#fff', '#222', 4, 8)}<text x="50" y="72" font-size="13" font-weight="900" text-anchor="middle" fill="#3a2400">짝수 +3</text>`),
-  odd: sv(`${die(14, 22, 30, '#fff', '#222', 3, -8)}${die(56, 22, 30, '#fff', '#222', 5, 8)}<text x="50" y="72" font-size="13" font-weight="900" text-anchor="middle" fill="#3a2400">홀수 +4</text>`),
-  reroll: sv(`${die(30, 20, 34, '#fff', '#222', 4, 20)}<path d="M18 40 A32 32 0 0 1 82 30" fill="none" stroke="#c98a00" stroke-width="4"/><polygon points="82,20 90,34 74,34" fill="#c98a00"/><path d="M82 52 A32 32 0 0 1 18 60" fill="none" stroke="#c98a00" stroke-width="4" stroke-dasharray="5 4"/>`),
-  magnifier: sv(`<circle cx="42" cy="36" r="22" fill="#e8f4ff" stroke="#5a6478" stroke-width="5"/><path d="M58 52 L82 74" stroke="#7a5a3a" stroke-width="9" stroke-linecap="round"/>${die(30, 24, 24, '#fff', '#222', 6)}`),
-  sticky: sv(`<path d="M20 30 Q30 10 50 18 Q70 8 80 28 Q90 50 70 56 Q72 70 58 66 Q50 76 40 66 Q24 70 26 56 Q10 48 20 30 Z" fill="#b6ff9a" stroke="#4a9a2a" stroke-width="3"/>${die(38, 28, 22, '#fff', '#222', 5, 15)}<path d="M30 60 Q32 72 36 66 M64 60 Q62 74 58 68" stroke="#4a9a2a" stroke-width="3" fill="none"/>`),
-  sneeze: sv(`<circle cx="34" cy="40" r="20" fill="#ffd8b0" stroke="#c98a5a" stroke-width="3"/><path d="M26 34 L32 36 M42 34 L36 36" stroke="#2a1036" stroke-width="3"/><ellipse cx="34" cy="48" rx="5" ry="4" fill="#2a1036"/>${[[60, 36], [70, 44], [80, 32], [76, 54], [88, 44]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#9cc2ff"/>`).join('')}`),
-  clover: sv(`${[[0, -1], [1, 0], [0, 1], [-1, 0]].map(([dx, dy]) => `<circle cx="${50 + dx * 13}" cy="${36 + dy * 13}" r="13" fill="#2fd27a" stroke="#0b6e4a" stroke-width="2"/>`).join('')}<path d="M50 40 Q54 60 46 76" stroke="#0b6e4a" stroke-width="4" fill="none"/><circle cx="50" cy="36" r="4" fill="#ffd84d"/>`),
-  boomerang: sv(`<path d="M20 60 Q30 18 70 14 Q60 26 58 34 Q40 36 34 64 Z" fill="#ff8a3d" stroke="#8a3a00" stroke-width="3"/><path d="M74 40 A20 20 0 0 1 60 70" fill="none" stroke="#9aa6ba" stroke-width="3" stroke-dasharray="4 4"/><polygon points="56,66 64,74 66,62" fill="#9aa6ba"/>`),
-  snowflake: sv(`${[0, 60, 120].map(r => `<g transform="rotate(${r} 50 40)"><path d="M50 12 V68 M44 20 L50 26 L56 20 M44 60 L50 54 L56 60" stroke="#6cc6ff" stroke-width="4" fill="none" stroke-linecap="round"/></g>`).join('')}<text x="84" y="74" font-size="16" font-weight="900" fill="#0d3a66">3</text>`),
-  drum: sv(`<ellipse cx="50" cy="30" rx="28" ry="9" fill="#fff6cf" stroke="#8a3a00" stroke-width="3"/><path d="M22 30 V58 Q50 72 78 58 V30" fill="#e0103a" stroke="#8a3a00" stroke-width="3"/><path d="M22 38 L38 64 L54 38 L70 64 L78 46" stroke="#ffd84d" stroke-width="2" fill="none"/><path d="M66 6 L48 26 M84 10 L60 28" stroke="#7a5a3a" stroke-width="4" stroke-linecap="round"/>`),
-  compass: sv(`<circle cx="50" cy="40" r="30" fill="#fff6cf" stroke="#c98a00" stroke-width="4"/><polygon points="50,14 56,40 50,66 44,40" fill="#e0103a"/><polygon points="50,40 56,40 50,66 44,40" fill="#3a2400"/><circle cx="50" cy="40" r="4" fill="#ffd84d"/><text x="50" y="12" font-size="9" font-weight="900" text-anchor="middle" fill="#3a2400">N</text>`),
-  cannonball: sv(`<rect x="10" y="40" width="44" height="18" rx="6" fill="#2a3142" transform="rotate(-20 32 49)"/><circle cx="20" cy="60" r="10" fill="#7a5a3a"/><circle cx="72" cy="28" r="12" fill="#1a1a1a"/><path d="M50 38 L60 32" stroke="#ff8a3d" stroke-width="4"/><circle cx="68" cy="24" r="3" fill="#fff" opacity=".5"/>`),
-  eagle: sv(`<path d="M10 40 Q30 20 50 34 Q70 20 90 40 Q70 34 58 44 L50 60 L42 44 Q30 34 10 40 Z" fill="#7a5a3a" stroke="#3a2a1a" stroke-width="2"/><circle cx="50" cy="36" r="8" fill="#fff"/><circle cx="50" cy="36" r="4" fill="#ffb800"/><circle cx="50" cy="36" r="1.8" fill="#000"/>`),
-  storm: sv(`<path d="M16 30 Q24 12 46 18 Q62 6 76 22 Q92 24 86 38 H14 Q6 34 16 30 Z" fill="#3a4258"/><polygon points="40,38 30,58 40,58 34,76 54,50 44,50 50,38" fill="#ffd84d"/>${[60, 70, 80].map(x => `<path d="M${x} 44 L${x - 4} 56" stroke="#6cc6ff" stroke-width="3" stroke-linecap="round"/>`).join('')}`),
-  potion: sv(`<path d="M42 10 H58 V24 Q76 32 76 50 Q76 72 50 72 Q24 72 24 50 Q24 32 42 24 Z" fill="#f6ecff" stroke="#3d1470" stroke-width="3"/><path d="M26 50 Q50 40 74 50 Q74 70 50 70 Q26 70 26 50 Z" fill="#19b37a"/><text x="50" y="64" font-size="14" font-weight="900" text-anchor="middle" fill="#fff">8</text><rect x="40" y="6" width="20" height="6" rx="2" fill="#7a5a3a"/>`),
-  reaction: sv(`${[[20, 40], [50, 22], [80, 40], [50, 58]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#19b37a" stroke="#0b6e4a" stroke-width="2"/>`).join('')}<path d="M28 36 L42 26 M58 26 L72 36 M72 44 L58 54 M42 54 L28 44" stroke="#ffd84d" stroke-width="3"/>`),
-  hourglass: sv(`<path d="M30 8 H70 L54 40 L70 72 H30 L46 40 Z" fill="#d9fff0" stroke="#0b6e4a" stroke-width="4"/><path d="M36 66 Q50 54 64 66 Z" fill="#c8a165"/><path d="M40 14 H60 L50 30 Z" fill="#c8a165"/><text x="84" y="44" font-size="14" font-weight="900" fill="#0b6e4a">+7</text>`),
-  twister: sv(`${[34, 28, 22, 16, 10].map((w, k) => `<ellipse cx="${50 + (k % 2 ? 4 : -4)}" cy="${16 + k * 13}" rx="${w}" ry="6" fill="none" stroke="#9aa6ba" stroke-width="4"/>`).join('')}`),
-  forge: sv(`<path d="M20 60 H80 L74 50 H26 Z" fill="#3a3a3a"/><rect x="34" y="40" width="32" height="10" rx="2" fill="#5a5a5a"/>${die(40, 22, 20, '#ff8a3d', '#fff', 3)}<path d="M70 10 L56 26" stroke="#7a5a3a" stroke-width="5" stroke-linecap="round"/><rect x="62" y="4" width="18" height="10" rx="2" fill="#5a6478" transform="rotate(-40 71 9)"/>`),
-  spike: sv(`<rect x="10" y="58" width="80" height="12" fill="#5a4030"/>${[0, 1, 2, 3, 4, 5].map(k => `<polygon points="${16 + k * 13},58 ${22 + k * 13},28 ${28 + k * 13},58" fill="#c9d1df" stroke="#5a6478" stroke-width="2"/>`).join('')}<text x="50" y="22" font-size="13" font-weight="900" text-anchor="middle" fill="#e0103a">−8</text>`),
-  bet: sv(`${[0, 1, 2].map(k => `<ellipse cx="50" cy="${60 - k * 9}" rx="22" ry="7" fill="${['#e0103a', '#2f6fe0', '#19b37a'][k]}" stroke="#fff" stroke-width="2"/>`).join('')}<text x="50" y="26" font-size="16" font-weight="900" text-anchor="middle" fill="#0b6e4a">★×3</text>`),
-  titan: sv(`<rect x="20" y="10" width="60" height="26" rx="5" fill="#5a6478" stroke="#2a3142" stroke-width="3"/><rect x="45" y="36" width="10" height="38" rx="3" fill="#7a5a3a"/>${die(6, 52, 22, '#2f6fe0', '#fff', 6, -12)}<path d="M24 14 H76" stroke="#9cc2ff" stroke-width="3"/>`),
-  avalanche: sv(`<polygon points="10,70 46,14 90,70" fill="#dce9ff" stroke="#9cc2ff" stroke-width="3"/><polygon points="38,26 46,14 56,28 48,24" fill="#fff"/>${[[30, 60], [52, 56], [70, 64], [42, 66]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#fff" stroke="#9cc2ff" stroke-width="2"/>`).join('')}`),
-  mirage: sv(`<rect width="100" height="80" fill="#fff3c4"/><path d="M0 56 Q25 48 50 56 T100 56 V80 H0 Z" fill="#f2c96a"/>${die(40, 22, 22, '#2f6fe0', '#fff', 5)}<g opacity=".35" transform="translate(0 50) scale(1 -.6)">${die(40, -22, 22, '#2f6fe0', '#fff', 5)}</g>`),
-  thunderlord: sv(`<path d="M50 4 L58 30 L50 74 L42 30 Z" fill="#ffd84d" stroke="#c98a00" stroke-width="2"/><polygon points="62,20 50,44 60,44 52,64 74,36 64,36 70,20" fill="#9cc2ff"/><polygon points="38,20 26,44 36,44 28,64 50,36 40,36 46,20" fill="#9cc2ff" opacity=".6"/>`),
-  gemrain: sv(`${[[22, 18, '#e0103a'], [50, 10, '#2f6fe0'], [76, 22, '#19b37a'], [34, 46, '#8b3fd9'], [64, 48, '#ffb800'], [50, 70, '#ff3b5c']].map(([x, y, c]) => `<polygon points="${x},${y - 9} ${x + 8},${y} ${x},${y + 9} ${x - 8},${y}" fill="${c}" stroke="#fff" stroke-width="2"/>`).join('')}`),
-  megajackpot: sv(`<rect x="8" y="16" width="84" height="50" rx="8" fill="#2f6fe0" stroke="#ffd84d" stroke-width="4"/>${[30, 70].map(x => die(x - 13, 28, 26, '#fff', '#222', 6)).join('')}<text x="50" y="12" font-size="12" font-weight="900" text-anchor="middle" fill="#163b8c">×10</text>`),
-  bastion: sv(`<rect x="18" y="26" width="64" height="46" fill="#9aa6ba" stroke="#3a4258" stroke-width="3"/>${[0, 1, 2, 3].map(k => `<rect x="${18 + k * 17}" y="14" width="11" height="14" fill="#9aa6ba" stroke="#3a4258" stroke-width="3"/>`).join('')}<path d="M42 72 V54 Q50 46 58 54 V72" fill="#3a4258"/>${[[28, 40], [66, 40]].map(([x, y]) => `<rect x="${x}" y="${y}" width="6" height="10" fill="#3a4258"/>`).join('')}`),
-  hydra: sv(`${[-1, 0, 1].map(k => `<path d="M50 74 Q${50 + k * 10} 50 ${50 + k * 26} ${20 + Math.abs(k) * 8}" stroke="#19b37a" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="${50 + k * 26}" cy="${20 + Math.abs(k) * 8}" r="8" fill="#19b37a"/><circle cx="${52 + k * 26}" cy="${18 + Math.abs(k) * 8}" r="2" fill="#ffd84d"/>`).join('')}`),
-  kraken: sv(`<rect width="100" height="80" fill="#0d3a66"/>${[0, 1, 2, 3].map(k => `<path d="M${15 + k * 22} 80 Q${5 + k * 22} 50 ${22 + k * 22} 34 Q${32 + k * 22} 22 ${22 + k * 22} 12" stroke="#8b3fd9" stroke-width="7" fill="none" stroke-linecap="round"/>`).join('')}${die(40, 8, 18, '#fff', '#222', 3, 25)}`),
-  starfall: sv(`<rect width="100" height="80" fill="#1a1030"/>${[[20, 10], [44, 4], [70, 14]].map(([x, y]) => `<path d="M${x - 12} ${y - 8} L${x + 8} ${y + 26}" stroke="#ffd84d" stroke-width="4" stroke-linecap="round" opacity=".7"/>${star(x + 10, y + 30, 7, '#fff3b0')}`).join('')}<text x="76" y="74" font-size="14" font-weight="900" fill="#ffd84d">+25</text>`),
-  idol: sv(`<rect x="34" y="60" width="32" height="12" fill="#c98a00"/><path d="M38 60 V36 Q38 22 50 22 Q62 22 62 36 V60 Z" fill="#ffd84d" stroke="#8a5a00" stroke-width="3"/><circle cx="50" cy="16" r="8" fill="#ffd84d" stroke="#8a5a00" stroke-width="3"/><text x="50" y="50" font-size="13" font-weight="900" text-anchor="middle" fill="#8a5a00">30</text>`),
-  nullvoid: sv(`<rect width="100" height="80" fill="#05030c"/><circle cx="50" cy="40" r="26" fill="#000" stroke="#8b3fd9" stroke-width="3"/><circle cx="50" cy="40" r="32" fill="none" stroke="#8b3fd9" stroke-width="1.5" opacity=".5"/>${[0, 1, 2, 3, 4, 5].map(k => { const a = k / 6 * 6.283; return `<circle cx="${50 + Math.cos(a) * 38}" cy="${40 + Math.sin(a) * 30}" r="2" fill="#d7b0ff"/>`; }).join('')}`),
-  emperor: sv(`<path d="M14 62 L18 22 L34 40 L50 12 L66 40 L82 22 L86 62 Z" fill="#ffd84d" stroke="#8b3fd9" stroke-width="3"/><rect x="14" y="60" width="72" height="10" fill="#8b3fd9"/>${[30, 50, 70].map(x => `<circle cx="${x}" cy="48" r="5" fill="#e0103a"/>`).join('')}<text x="50" y="78" font-size="9" font-weight="900" text-anchor="middle" fill="#fff">승점 4</text>`),
-  timestop: sv(`<circle cx="50" cy="40" r="30" fill="#f6ecff" stroke="#8b3fd9" stroke-width="4"/><path d="M50 40 V20 M50 40 L64 46" stroke="#3d1470" stroke-width="4" stroke-linecap="round"/><rect x="18" y="8" width="64" height="64" fill="none" stroke="#9cc2ff" stroke-width="3" stroke-dasharray="6 5"/><rect x="40" y="62" width="8" height="12" fill="#3d1470"/><rect x="52" y="62" width="8" height="12" fill="#3d1470"/>`),
-  worldtree: sv(`<rect width="100" height="80" fill="#1a0a10"/><path d="M46 78 V44 Q46 34 40 28 M54 78 V44 Q54 34 60 28" stroke="#8a5a3a" stroke-width="6" fill="none"/><circle cx="50" cy="24" r="20" fill="#2fd27a"/><circle cx="32" cy="32" r="12" fill="#19b37a"/><circle cx="68" cy="32" r="12" fill="#19b37a"/>${[[44, 18], [58, 26], [50, 32]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.4" fill="#ffd84d"/>`).join('')}`),
-  ragnarok: sv(`<rect width="100" height="80" fill="#14000a"/><circle cx="50" cy="44" r="22" fill="#ff3b00"/><circle cx="50" cy="44" r="14" fill="#ffd84d"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(k => { const a = k / 8 * 6.283; return `<path d="M${50 + Math.cos(a) * 26} ${44 + Math.sin(a) * 26} L${50 + Math.cos(a) * 40} ${44 + Math.sin(a) * 40}" stroke="#ff1f3d" stroke-width="3"/>`; }).join('')}<path d="M0 70 L20 62 L34 72 L56 60 L76 70 L100 64 V80 H0 Z" fill="#000"/>`),
-  sunforge: sv(`<rect width="100" height="80" fill="#2a0010"/><circle cx="50" cy="34" r="22" fill="#ffb800"/><circle cx="50" cy="34" r="14" fill="#fff3b0"/><path d="M22 72 H78 L70 56 H30 Z" fill="#5a5a5a" stroke="#ff8a3d" stroke-width="2"/><text x="50" y="68" font-size="11" font-weight="900" text-anchor="middle" fill="#ffd84d">×6</text>`),
-  blackstar: sv(`<rect width="100" height="80" fill="#02030a"/>${[[12, 10], [88, 14], [80, 70], [16, 66]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1" fill="#fff"/>`).join('')}<ellipse cx="50" cy="40" rx="40" ry="10" fill="none" stroke="#ff8a3d" stroke-width="3"/><circle cx="50" cy="40" r="16" fill="#000" stroke="#7df9ff" stroke-width="2"/><ellipse cx="50" cy="40" rx="40" ry="10" fill="none" stroke="#ffd84d" stroke-width="1" stroke-dasharray="2 6"/>`, glow('#7df9ff')),
-  genesis: sv(`<rect width="100" height="80" fill="#0a0f2c"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(k => { const a = k / 12 * 6.283; return `<path d="M50 40 L${50 + Math.cos(a) * 44} ${40 + Math.sin(a) * 44}" stroke="${k % 2 ? '#7df9ff' : '#ffd84d'}" stroke-width="2" opacity=".7"/>`; }).join('')}${die(32, 22, 36, '#fff', '#0a0f2c', 0)}<text x="50" y="46" font-size="17" font-weight="900" text-anchor="middle" fill="#0a0f2c">99</text>`, glow('#ffd84d')),
-  extra1: sv(`${die(14, 26, 30, '#fff', '#222', 4, -10)}${die(56, 26, 30, '#fff', '#222', 2, 8)}<circle cx="80" cy="18" r="13" fill="#2fd27a"/><path d="M80 11 V25 M73 18 H87" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`),
-  luckyextra: sv(`${die(10, 30, 26, '#fff', '#222', 3, -8)}${die(40, 30, 26, '#fff', '#222', 5, 4)}${die(70, 22, 24, '#ffd84d', '#3a2400', 6, 14)}${star(82, 14, 6, '#ff3b5c')}`),
-  extra2: sv(`<rect x="16" y="38" width="68" height="34" rx="4" fill="#c58a4d" stroke="#7a4a1a" stroke-width="3"/><path d="M16 38 L28 24 H72 L84 38" fill="#e0a868" stroke="#7a4a1a" stroke-width="3"/>${die(28, 10, 20, '#d9fff0', '#0b6e4a', 5, -15)}${die(52, 8, 20, '#d9fff0', '#0b6e4a', 3, 12)}`),
-  loaded: sv(`${die(30, 18, 40, '#2a3142', '#fff', 6)}<rect x="22" y="62" width="56" height="10" rx="3" fill="#5a6478"/><text x="50" y="76" font-size="9" font-weight="900" text-anchor="middle" fill="#fff">10 kg</text><path d="M12 30 L22 34 M88 30 L78 34" stroke="#0b6e4a" stroke-width="3"/>`),
-  extra3: sv(`<path d="M30 4 Q20 40 34 78 M70 4 Q80 40 66 78" stroke="#9cc2ff" stroke-width="3" fill="none" opacity=".7"/>${[[38, 6, 2], [46, 24, 5], [36, 42, 3], [48, 58, 6]].map(([x, y, n]) => die(x, y, 16, '#fff', '#163b8c', n, x * 3)).join('')}`),
-  diceparty: sv(`${[[14, 40, 1, '#ff3b5c'], [34, 26, 3, '#ffd84d'], [56, 38, 5, '#2fd27a'], [74, 24, 6, '#3b82f6']].map(([x, y, n, c]) => die(x, y, 18, c, '#fff', n, x)).join('')}<path d="M10 20 L16 10 M50 14 L50 4 M88 46 L96 40" stroke="#ff3b5c" stroke-width="3" stroke-linecap="round"/>${star(26, 66, 5, '#ffd84d')}${star(70, 68, 5, '#a855f7')}`),
-  dicearmy: sv(`${[0, 1, 2].map(r => [0, 1, 2].map(c2 => die(14 + c2 * 26 + r * 2, 10 + r * 22, 18, ['#8b3fd9', '#d7b0ff', '#fff'][r], r === 2 ? '#3d1470' : '#fff', 1 + ((r + c2) % 6), 0)).join('')).join('')}`),
-  golddice: sv(`${die(12, 34, 24, '#fff', '#222', 4, -8)}${die(40, 34, 24, '#fff', '#222', 2, 6)}${die(64, 14, 26, '#ffd84d', '#3a2400', 5, 12)}${die(70, 46, 22, '#ffd84d', '#3a2400', 3, -10)}<text x="84" y="12" font-size="11" font-weight="900" fill="#8b3fd9">×5</text>`),
-  pact: sv(`<polygon points="50,6 70,34 50,62 30,34" fill="#8a0018" stroke="#ff1f3d" stroke-width="2"/><ellipse cx="50" cy="34" rx="30" ry="9" fill="none" stroke="#ffd84d" stroke-width="2"/><path d="M42 28 L48 30 M58 28 L52 30" stroke="#4de8ff" stroke-width="3"/><path d="M18 70 Q30 58 44 66 L56 66 Q70 58 82 70" stroke="#4de8ff" stroke-width="5" fill="none" stroke-linecap="round"/>`, glow('#ff1f3d')),
-  apocalypse: sv(`<rect width="100" height="80" fill="#1a0008"/>${[[20, 8], [52, 2], [78, 12], [36, 24]].map(([x, y]) => `<path d="M${x - 14} ${y - 10} L${x} ${y}" stroke="#ff8a3d" stroke-width="5" stroke-linecap="round" opacity=".7"/><circle cx="${x}" cy="${y}" r="5" fill="#ffd84d"/>`).join('')}<path d="M0 64 L20 56 L36 66 L58 54 L78 64 L100 58 V80 H0 Z" fill="#3a0a10"/><circle cx="50" cy="60" r="10" fill="#ff3b5c" opacity=".7"/>`),
-};
+})();
 
 // ───────────── 81★ 오비탈 캐논: 우주 + 궤도 포대 (오리지널 디자인) ─────────────
 const CINE = { on: false, cam: new THREE.Vector3(), look: new THREE.Vector3(), fov: 38 };
@@ -1792,7 +2031,7 @@ function shatterScreen(color = '#ffffff') {
   setTimeout(() => ov.remove(), 2600);
 }
 async function orbitalSequence(d) {
-  const tSet = sets[1 - d.seat], tp = setCenter(tSet);
+  const tSet = sets[tgtOf(d)], tp = setCenter(tSet);
   SCR.bars(14000); SFX.evil(3); SFX.riser(1.4); SCR.shake(.4);
   // 1) 하늘이 무너지고 우주가 드러남
   document.body.classList.add('cinehide'); shatterScreen('#ffffff'); SFX.shatter(); setTimeout(SFX.shatter, 400);
@@ -1862,10 +2101,130 @@ async function orbitalSequence(d) {
   await wait(500);
 }
 
+// ───────────── 54★ 맵 테마 + 81★ 컷신 (오리지널 연출) ─────────────
+const MAPS = {
+  pact:      { bg: 0x12030a, floor: 0x0a0206, sigil: 0xff1f3d, shard: 0xff1f3d, ember: ['#ff1f3d', '#ff8a3d', '#4de8ff'] },
+  apocalypse:{ bg: 0x1a1212, floor: 0x140c0c, sigil: 0xff6a3d, shard: 0x6a5a50, ember: ['#ff6a3d', '#9a8a80', '#ffd84d'] },
+  ragnarok:  { bg: 0x1a0600, floor: 0x120400, sigil: 0xff6a00, shard: 0xff3b00, ember: ['#ff6a00', '#ffd84d', '#ff1f3d'] },
+  abyss:     { bg: 0x07030f, floor: 0x050210, sigil: 0xa855f7, shard: 0x6a2bd9, ember: ['#a855f7', '#4de8ff', '#ff1f3d'] },
+  worldtree: { bg: 0x06140c, floor: 0x04100a, sigil: 0x2fd27a, shard: 0xffd84d, ember: ['#ffd84d', '#2fd27a', '#b6ff9a'] },
+  sunforge:  { bg: 0x2a1400, floor: 0x1f0e00, sigil: 0xffb800, shard: 0xffd84d, ember: ['#ffd84d', '#ff8a3d', '#ffffff'] },
+  blackstar: { bg: 0x05030c, floor: 0x030208, sigil: 0x7df9ff, shard: 0xb48cff, ember: ['#7df9ff', '#b48cff', '#ffffff'] },
+  genesis:   { bg: 0x0a0f2c, floor: 0x070a1c, sigil: 0xffd84d, shard: 0x7df9ff, ember: ['#ffd84d', '#7df9ff', '#ffffff'] },
+};
+function setMap(key) { const M = MAPS[key] || MAPS.pact; VOID.theme = M; BG_VOID.set(M.bg); voidFloor.material.color.set(M.floor); sigil.material.color.set(M.sigil); shards.material.color.set(M.shard); setVoid(true); }
+const say = (text, ms = 2000) => typeBubble2(text, ms);
+
+// 54★ 공통: 맵이 바뀌고 카드마다 짧은 연출
+async function map54Sequence(d) {
+  const id = d.id, me = setCenter(sets[d.seat]), op = setCenter(sets[tgtOf(d)]);
+  SCR.bars(5200); SCR.vignette(4000); SFX.evil(3); setMap(id);
+  await wait(500);
+  if (id === 'abyss') {
+    say('심연이 문을 연다…', 2200); SFX.vortex(2.6);
+    const portal = new THREE.Group(); portal.position.set(0, 3, 0);
+    const hole = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), basic(0x000000, 1)); portal.add(hole);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(1.25, .12, 10, 64), basic(0xa855f7, .9)); rim.rotation.x = Math.PI / 2; portal.add(rim);
+    addFx(portal, t => { const k = t / 3.4; if (k >= 1) return false; const s_ = k < .2 ? k / .2 : k > .85 ? (1 - k) / .15 : 1; portal.scale.setScalar(.01 + s_ * 1.8); rim.rotation.z += .1; });
+    for (let k = 0; k < 10; k++) setTimeout(() => emit({ pos: new THREE.Vector3(op.x + rand(-2, 2), .5, op.z + rand(-1.5, 1.5)), n: 14, colors: MAPS.abyss.ember, speed: 1, to: new THREE.Vector3(0, 3, 0), home: 5, life: 1.4, size: .3, spark: .6 }), k * 160);
+    await wait(1700); SCR.shake(.8); SCR.glitch(300); SFX.boom(.9); shockwave(new THREE.Vector3(0, .05, 0), '#a855f7', 9, 1);
+    toast(d.seat === G.mySeat ? '상대의 카드와 별을 모두 빼앗았다!' : '내 카드와 별을 모두 빼앗겼다…');
+  } else if (id === 'worldtree') {
+    say('세계수가 깨어난다', 2200); SFX.choir(3, 220);
+    const tree = new THREE.Group(); tree.position.set(0, 0, 0);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.5, 1, 6, 12), new THREE.MeshStandardMaterial({ color: 0x6a4428, roughness: .9 })); trunk.position.y = 3; tree.add(trunk);
+    for (const [x, y, z, r] of [[0, 6.5, 0, 2.6], [-1.8, 5.6, .4, 1.7], [1.8, 5.8, -.3, 1.8], [0, 7.8, 0, 1.6]]) { const leaf = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), new THREE.MeshStandardMaterial({ color: 0x2fd27a, roughness: .6, emissive: 0x0a3a1a, flatShading: true })); leaf.position.set(x, y, z); tree.add(leaf); }
+    addFx(tree, t => { const k = t / 4; if (k >= 1) return false; const g_ = Math.min(1, t / 1.2); tree.scale.set(g_, g_ * g_, g_); if (Math.random() < .5) emit({ pos: new THREE.Vector3(rand(-3, 3), 7, rand(-3, 3)), n: 2, colors: ['#ffd84d', '#b6ff9a'], speed: .5, grav: -1.2, drag: .5, life: 2, size: .3, spark: .5 }); if (k > .85) tree.scale.multiplyScalar(1 - (k - .85) / .15); });
+    await wait(1400); pillar(new THREE.Vector3(me.x, .05, me.z), '#2fd27a', 1.4, 1.4); SFX.chime(988); SCR.flash('#b6ff9a', .4);
+  } else if (id === 'sunforge') {
+    say('태양을 녹여 주사위를 벼린다', 2200); SFX.riser(1.6);
+    const sunM = new THREE.Mesh(new THREE.SphereGeometry(1.6, 32, 20), basic(0xffd84d, 1)); sunM.position.set(0, 14, 0);
+    const corona = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: 0xffb84d, transparent: true, depthWrite: false })); sunM.add(corona); corona.scale.setScalar(9);
+    addFx(sunM, t => { const k = t / 3.2; if (k >= 1) return false; sunM.position.y = 14 - Math.min(1, k * 1.6) * 8; corona.scale.setScalar(9 + Math.sin(t * 9) * .8); if (Math.random() < .6) emit({ pos: sunM.position, n: 2, colors: MAPS.sunforge.ember, speed: 3, life: .8, size: .3 }); });
+    await wait(1500); SCR.flash('#ffd84d', .6); SCR.zoom(8); SFX.boom(1); shockwave(new THREE.Vector3(me.x, .05, me.z), '#ffb800', 7, .9); SFX.fire(1.2);
+  }
+  await wait(500);
+  await playSteps(d.steps);
+}
+
+// 81★ 검은 별: 우주로 나가 별이 붕괴해 블랙홀이 되는 컷신
+async function blackstarSequence(d) {
+  const tp = setCenter(sets[tgtOf(d)]);
+  document.body.classList.add('cinehide'); SCR.bars(14000); SFX.evil(4); shatterScreen('#ffffff'); SFX.shatter();
+  await wait(150);
+  SPACE.visible = true; camera.far = 900; camera.updateProjectionMatrix(); renderer.setClearColor(0x02030a, 1); document.body.style.background = '#02030a'; ground.material.opacity = .05;
+  CINE.on = true; CINE.cam.copy(camera.position); CINE.look.copy(camFocus); CINE.fov = 38;
+  await wait(1100);
+  say('한 별이 마지막 숨을 쉰다…', 2000);
+  const c0 = camera.position.clone(), l0 = camFocus.clone();
+  for (let k = 0; k <= 60; k++) { const e = k / 60, ee = e * e * (3 - 2 * e); CINE.look.lerpVectors(l0, STAR_POS, ee); CINE.cam.lerpVectors(c0, STAR_POS.clone().add(new THREE.Vector3(0, 6, 46)), ee * ee); CINE.fov = 38 - ee * 6; await wait(22); }
+  // 붉게 부풀었다가
+  SFX.riser(2); for (let k = 0; k <= 40; k++) { const e = k / 40; bigStar.scale.setScalar(16 + e * 26); bigStar.material.color.setRGB(1, 1 - e * .7, 1 - e * .85); starCore.scale.setScalar(1 + e * 2.2); starCore.material.color.setRGB(1, .9 - e * .6, .7 - e * .6); SCR.shake(e * .5); await wait(28); }
+  // 한순간에 붕괴
+  SCR.stop(300); SCR.flash('#ffffff', 1); SFX.boom(1.5); SFX.thunder();
+  bigStar.visible = false; starCore.material.color.set(0x000000); starCore.scale.setScalar(1.6);
+  const disk = new THREE.Mesh(new THREE.RingGeometry(5, 13, 96, 1), new THREE.MeshBasicMaterial({ map: ringTex, color: 0xffb066, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+  disk.position.copy(STAR_POS); disk.rotation.x = Math.PI / 2 - .35; SPACE.add(disk);
+  const lens = new THREE.Mesh(new THREE.TorusGeometry(6.2, .25, 12, 96), basic(0x7df9ff, .8)); lens.position.copy(STAR_POS); SPACE.add(lens);
+  addFx(new THREE.Object3D(), t => { if (!SPACE.visible) return false; disk.rotation.z += .02; lens.lookAt(camera.position); if (Math.random() < .8) emit({ pos: STAR_POS.clone().add(new THREE.Vector3(rand(-20, 20), rand(-12, 12), rand(-20, 20))), n: 3, colors: ['#ffb066', '#7df9ff', '#ffffff'], speed: 0, to: STAR_POS, home: 2.5, life: 1.6, size: .9, spark: .4 }); });
+  SFX.vortex(3); say('검은 별이 모든 것을 삼킨다', 2000);
+  for (let k = 0; k <= 50; k++) { CINE.fov = 32 - Math.sin(k / 50 * Math.PI) * 10; SCR.shake(.3); await wait(28); }
+  // 테이블로 컷: 상대 주사위 위에 블랙홀
+  CINE.on = false; SPACE.visible = false; camera.far = 200; camera.updateProjectionMatrix(); SPACE.remove(disk); SPACE.remove(lens);
+  bigStar.visible = true; bigStar.scale.setScalar(16); bigStar.material.color.set(0xffffff); starCore.scale.setScalar(1); starCore.material.color.set(0xfff1c0);
+  setMap('blackstar'); document.body.classList.remove('cinehide');
+  const bh = new THREE.Group(); bh.position.set(tp.x, 3.2, tp.z);
+  bh.add(new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), basic(0x000000, 1)));
+  const d2 = new THREE.Mesh(new THREE.RingGeometry(1.4, 3.4, 64), new THREE.MeshBasicMaterial({ map: ringTex, color: 0xffb066, transparent: true, side: THREE.DoubleSide, depthWrite: false })); d2.rotation.x = Math.PI / 2 - .3; bh.add(d2);
+  addFx(bh, t => { const k = t / 3; if (k >= 1) return false; const s_ = k < .15 ? k / .15 : k > .85 ? (1 - k) / .15 : 1; bh.scale.setScalar(.01 + s_); d2.rotation.z += .15; emit({ pos: new THREE.Vector3(tp.x + rand(-5, 5), rand(0, 4), tp.z + rand(-4, 4)), n: 2, colors: ['#ffb066', '#7df9ff'], speed: 0, to: bh.position, home: 6, life: 1, size: .3 }); });
+  SCR.gray(2400, .6); SCR.slow(.5, 1800); SFX.vortex(2.5);
+  await wait(2300); SCR.flash('#7df9ff', .8); SCR.stop(200); SFX.boom(1.3); shockwave(new THREE.Vector3(tp.x, .05, tp.z), '#7df9ff', 10, 1.1); shockwave(new THREE.Vector3(tp.x, .05, tp.z), '#ffb066', 6, .8); SCR.shake(1.2);
+  toast(d.seat === G.mySeat ? '상대의 카드를 전부 빨아들였다!' : '내 카드가 전부 빨려 들어갔다…');
+  await wait(500); await playSteps(d.steps); await wait(400);
+}
+
+// 81★ 창세의 주사위: 완전한 어둠 → 빅뱅 → 은하 탄생 → 황금 주사위가 내려옴
+async function genesisSequence(d) {
+  const me = setCenter(sets[d.seat]), P = new THREE.Vector3(-50, 34, -150);
+  document.body.classList.add('cinehide'); SCR.bars(15000);
+  const bo = document.createElement('div'); bo.id = 'blackout'; bo.innerHTML = '<i></i>'; document.body.appendChild(bo);
+  await wait(900); say('태초에, 아무것도 없었다', 2200); SFX.heartbeat(3);
+  await wait(2200);
+  // 빅뱅
+  SFX.boom(1.6); SFX.thunder(); SCR.flash('#ffffff', 1); bo.classList.add('bang'); setTimeout(() => bo.remove(), 700);
+  SPACE.visible = true; camera.far = 900; camera.updateProjectionMatrix(); renderer.setClearColor(0x02030a, 1); document.body.style.background = '#02030a'; ground.material.opacity = .05;
+  bigStar.visible = false; starCore.visible = false; CANNON_.visible = false;
+  CINE.on = true; CINE.cam.copy(P).add(new THREE.Vector3(0, 4, 14)); CINE.look.copy(P); CINE.fov = 60;
+  emit({ pos: P, n: 600, colors: ['#ffffff', '#ffd84d', '#7df9ff', '#b48cff', '#ff8fa3'], speed: 30, life: 3, size: .8, grav: 0, drag: .8, spark: .5 });
+  SFX.choir(5, 130);
+  // 은하가 소용돌이치며 생겨남
+  const gal = []; for (let k = 0; k < 220; k++) gal.push({ a: rand(0, 6.28), r: rand(2, 30), y: rand(-1.5, 1.5) });
+  addFx(new THREE.Object3D(), t => { if (!SPACE.visible) return false; if (t > 6) return false; for (let q = 0; q < 14; q++) { const g = gal[(Math.random() * gal.length) | 0]; g.a += .4; const arm = (g.a + g.r * .25); emit({ pos: P.clone().add(new THREE.Vector3(Math.cos(arm) * g.r, g.y, Math.sin(arm) * g.r)), n: 1, colors: g.r < 8 ? ['#fff3b0', '#ffd84d'] : ['#7df9ff', '#b48cff', '#ffffff'], speed: .2, grav: 0, drag: 1, life: 1.4, size: .6, spark: .7 }); } });
+  say('빛이 생기고, 별이 태어나고…', 2400);
+  for (let k = 0; k <= 80; k++) { const e = k / 80; CINE.cam.copy(P).add(new THREE.Vector3(Math.sin(e * 1.2) * (14 + e * 30), 4 + e * 22, Math.cos(e * 1.2) * (14 + e * 30))); CINE.fov = 60 - e * 15; await wait(30); }
+  // 황금 주사위 탄생
+  say('그리고 완전한 주사위가 만들어졌다', 2200);
+  const gd = new THREE.Mesh(dieGeo, themedMats('t5', 99)); gd.position.copy(P); gd.scale.setScalar(.01); SPACE.add(gd);
+  const halo2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: 0xffd84d, transparent: true, depthWrite: false })); halo2.position.copy(P); SPACE.add(halo2);
+  for (let k = 0; k <= 50; k++) { const e = k / 50; gd.scale.setScalar(e * 7); gd.rotation.y += .08; gd.rotation.x += .03; halo2.scale.setScalar(e * 40); CINE.cam.lerp(P.clone().add(new THREE.Vector3(10, 6, 22)), .06); await wait(26); }
+  SCR.flash('#ffd84d', .8); SFX.fanfare(); SCR.zoom(10);
+  await wait(700);
+  // 테이블로: 하늘에서 황금 빛이 내 주사위에
+  CINE.on = false; SPACE.visible = false; camera.far = 200; camera.updateProjectionMatrix(); SPACE.remove(gd); SPACE.remove(halo2);
+  bigStar.visible = true; starCore.visible = true; CANNON_.visible = true;
+  setMap('genesis'); document.body.classList.remove('cinehide');
+  pillar(new THREE.Vector3(me.x, .05, me.z), '#ffd84d', 2.4, 2.2); for (let q = 0; q < 4; q++) setTimeout(() => shockwave(new THREE.Vector3(me.x, .05, me.z), ['#ffd84d', '#7df9ff', '#ffffff', '#b48cff'][q], 4 + q * 2.5, 1), q * 150);
+  emit({ pos: new THREE.Vector3(me.x, 8, me.z), n: 200, colors: ['#ffd84d', '#ffffff', '#7df9ff'], speed: 4, radius: 3, grav: -8, drag: .8, life: 1.8, size: .35, spark: .8 });
+  SFX.boom(1); SCR.shake(.9);
+  await wait(700); await playSteps(d.steps); await wait(400);
+}
+
 // ───────────── 카드 UI ─────────────
 const CARD = Rules.BY_ID;
 const RARITY = ['커먼', '레어', '에픽', '레전드', '신화', '초월'], RSYM = ['●', '◆', '◆◆', '★', '✦', '✹'];
-const cardKind = c => c.chain || c.id === 'swap' ? '특수' : c.opp ? (c.self ? '공격·강화' : '저주') : c.late ? '변환' : c.self ? '강화' : '특수';
+const STARCARD = new Set(['insure', 'piggy', 'starburst', 'bet', 'phoenix', 'tax', 'decree', 'timewarp', 'emperor', 'judgment', 'harvest']);
+const cardKind = c => c.t >= 4 ? (c.t === 5 ? '초월' : '신화') : c.add ? '주사위 추가' : (c.chain || c.mimic || ['swap', 'cardstorm', 'seal', 'reflect', 'bastion'].includes(c.id)) ? '특수'
+  : STARCARD.has(c.id) ? '별·승점' : c.late ? '역전' : c.opp ? (c.self ? '공격' : '저주') : '강화';
 const cardNo = id => String(Rules.CARDS.findIndex(c => c.id === id) + 1).padStart(3, '0');
 function cardFace(id) {
   const c = CARD[id];
@@ -1902,16 +2261,33 @@ function updateCard() {
   $('hand').classList.toggle('sealed', !!G.silenced[G.mySeat]);
   $('bank').innerHTML = `보유 ★ ${G.stars[G.mySeat]}<i> · 누적 ★ ${G.earned[G.mySeat]}<br>승자 눈금차, 패자 절반 · 3/9/18/27/54★마다 랜덤 카드</i>`;
 }
-function useCard(id) {
+function useCard(id, target) {
   initAudio();
   if (id == null) id = G.cards[G.mySeat][0];
   if (!id) return toast('가진 카드가 없어요');
   if (!canCard(id)) { if (G.silenced[G.mySeat]) toast('봉인되어 카드를 쓸 수 없어요'); else if (G.anim) toast('카드 연출이 끝나면 다음 카드를 쓸 수 있어요'); else if (G.turn === G.mySeat) toast('던지기 전에만 쓸 수 있어요'); return; }
   // 누르는 즉시 손패에서 빼서 '이미 쓴 카드가 남아 있는' 일이 없게 함 (서버가 거절하면 되돌림)
+  // 4인전: 상대를 노리는 카드는 대상부터 고름
+  if (G.n === 4 && Rules.needsTarget(id) && target == null) return openPicker(id);
   const inv = G.cards[G.mySeat], k = inv.indexOf(id);
   if (k >= 0) { inv.splice(k, 1); G.pending.push(id); handKey = ''; updateCard(); }
-  G.net.emit('card:use', { id });
+  G.net.emit('card:use', target != null ? { id, target } : { id });
 }
+function openPicker(id) {
+  const c = CARD[id]; $('pickSub').textContent = `${Rules.TIER_STARS[c.t]}★ ${c.name} — ${c.desc}`;
+  const list = $('pickList'); list.innerHTML = '';
+  for (const s_ of othersOf()) {
+    const b = document.createElement('button'); b.className = 'tg' + (G.gone[s_] ? '' : ''); b.dataset.s = s_;
+    const sumTxt = sets[s_].values ? `합 ${sets[s_].values.reduce((a, v) => a + v, 0)}` : '아직 안 굴림';
+    b.innerHTML = `<i style="background:${STYLES[s_].css}"></i><span></span><small>${DIRS[relOf(s_)]} · ${G.scores[s_]}승 · ${sumTxt}</small>`;
+    b.querySelector('span').textContent = G.names[s_];
+    b.onclick = () => { show('pickOv', false); SFX.chime(1047); useCard(id, s_); };
+    list.appendChild(b);
+  }
+  show('pickOv', true);
+}
+$('pickCancel').onclick = () => show('pickOv', false);
+['pointerdown', 'keydown'].forEach(ev => $('pickOv').addEventListener(ev, e => e.stopPropagation()));
 function undoPending() { while (G.pending.length) G.cards[G.mySeat].push(G.pending.shift()); handKey = ''; updateCard(); }
 // 카드 3D 기울이기 + 홀로그램 반짝임이 마우스를 따라감
 function tiltCard(el, e) {
@@ -1955,14 +2331,15 @@ $('hand').addEventListener('pointerdown', e => {
 addEventListener('pointerdown', e => { if ((liftId || inspectId) && !e.target.closest('#hand') && !e.target.closest('#inspect')) { liftId = null; $('hand').querySelectorAll('.cd').forEach(x => x.classList.remove('lift')); inspect(null); } });
 
 // 위치 도우미
-const setCenter = set => { const v = new THREE.Vector3(); set.dice.forEach(d => v.add(d.mesh.position)); v.multiplyScalar(1 / set.dice.length); if (!set.dice[0].mesh.visible) v.set(0, HAND_Y, side(set.seat) * HZ); return v; };
+const setCenter = set => { const v = new THREE.Vector3(); set.dice.forEach(d => v.add(d.mesh.position)); v.multiplyScalar(1 / set.dice.length); if (!set.dice[0].mesh.visible) { const dv = dirOf(set.seat), k = sideways(set.seat) ? HX : HZ; v.set(dv.x * k, HAND_Y, dv.z * k); } return v; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 // 카드 발동 연출 (카드마다 다름)
-function cardFx(id, seat) {
-  const c = CARD[id], th = THEMES[TIER_TH[c.t]], me = setCenter(sets[seat]), op = setCenter(sets[1 - seat]);
+function cardFx(id, seat, target) {
+  const c = CARD[id], th = THEMES[TIER_TH[c.t]], me = setCenter(sets[seat]), op = setCenter(sets[target != null ? target : G.n === 2 ? 1 - seat : (seat + 1) % G.n]);
   const col = th.fx[0], ground = new THREE.Vector3(me.x, .05, me.z), og = new THREE.Vector3(op.x, .05, op.z);
   const at = (ms, f) => setTimeout(f, ms);
+  if (c.t >= 4) return;  // 54★·81★은 전용 연출
   SFX.cardSlam(); SCR.zoom(3 + c.t * 1.5);
   if (c.t >= 3) { SCR.bars(2600); SCR.vignette(2200); }
   switch (c.fx) {
@@ -2012,9 +2389,9 @@ function cardFx(id, seat) {
 }
 // 54★ 종말의 주사위: 잿빛 하늘 + 운석비
 async function apocalypseSequence(d) {
-  const tSet = sets[1 - d.seat];
+  const tSet = sets[tgtOf(d)];
   SCR.bars(7000); SCR.gray(6500, .8); SCR.vignette(6500, 'rgba(60,0,0,.8)'); SFX.evil(6); SFX.riser(2);
-  setVoid(true); SCR.slow(.5, 2500);
+  setMap(d.id === 'ragnarok' ? 'ragnarok' : 'apocalypse'); SCR.slow(.5, 2500);
   await wait(900);
   SCR.bolts(6, '#ff3b5c', 8);
   typeBubble2('하늘이 무너진다…', 1800);
@@ -2051,9 +2428,14 @@ function morphNow(set, i, v, th) {
     else { SFX.riser(.6); }
   });
 }
+const HI_LV = { t2: 1, t3: 2, t4: 3, t5: 4 };  // 높은 티어일수록 화려하게
 function boostStep(d, dt) {
-  const b = d.boost, T = b.down ? .75 : 1.0; b.t += dt; const k = Math.min(1, b.t / T);
-  const hgt = b.down ? 1 : 2.6;
+  const b = d.boost, lv = b.down ? 0 : (HI_LV[b.th] || 0), T = b.down ? .75 : 1.0 + lv * .3; b.t += dt; const k = Math.min(1, b.t / T);
+  const hgt = b.down ? 1 : 2.6 + lv * .9;
+  if (lv >= 1 && !b.swapped) {  // 떠오르는 동안 나선형 빛 입자
+    const th0 = THEMES[b.th], ang = b.t * 14;
+    for (let q = 0; q < lv; q++) { const a = ang + q * Math.PI * 2 / lv; emit({ pos: new THREE.Vector3(b.x + Math.cos(a) * 1.3, d.mesh.position.y - .4, b.z + Math.sin(a) * 1.3), n: 1, colors: th0.fx, speed: .2, up: 2, grav: 0, drag: 2, life: .7, size: .3, spark: .8 }); }
+  }
   d.mesh.position.set(b.x + (b.down ? Math.sin(b.t * 70) * .08 * (1 - k) : 0), b.y0 + Math.sin(Math.PI * k) * hgt, b.z);
   tq.setFromAxisAngle(b.ax, dt * (b.down ? 10 : 26) * (1 - k * .85)); d.mesh.quaternion.premultiply(tq);
   if (!d.boost) return;
@@ -2063,7 +2445,20 @@ function boostStep(d, dt) {
     const p = d.mesh.position.clone(), th = THEMES[b.th];
     if (b.th === 'frost') { emit({ pos: p, n: 60, colors: th.fx, speed: 6, life: 1, size: .22 }); shockwave(p, '#6cc6ff', 2.5, .5); tone(2637, .1, .4, 'sine'); }
     else if (b.th === 'curse') { emit({ pos: p, n: 60, colors: th.fx, speed: 6, up: 2, life: 1, size: .26 }); shockwave(p, '#6a0dad', 2.5, .5); tone(150, .2, .5, 'sawtooth', 0, -80); }
-    else { emit({ pos: p, n: 70, colors: th.fx, speed: 7, up: 4, life: 1.1, size: .26 }); shockwave(p, th.fx[0], 3, .6); [1047, 1319, 1568, 2093].forEach((f, j) => tone(f, .13, .4, 'triangle', j * .04)); }
+    else {
+      emit({ pos: p, n: 70 + lv * 40, colors: th.fx, speed: 7 + lv * 2, up: 4, life: 1.1 + lv * .15, size: .26 + lv * .04, spark: .4 + lv * .1 }); shockwave(p, th.fx[0], 3 + lv, .6 + lv * .1);
+      [1047, 1319, 1568, 2093].forEach((f, j) => tone(f, .13, .4, 'triangle', j * .04));
+      if (lv >= 1) {  // 하늘에서 빛기둥 + 겹겹이 충격파 + 룬 고리
+        const g0 = new THREE.Vector3(b.x, .05, b.z);
+        pillar(g0, th.fx[0], 1 + lv * .25, .6 + lv * .25); for (let q = 1; q <= lv; q++) setTimeout(() => shockwave(g0, th.fx[q % th.fx.length], 3 + q * 1.6, .7 + q * .1), q * 90);
+        spinRing(g0, [th.fx[0], th.fx[1], '#ffffff'], 1 + lv * .2, 1.3 + lv * .2, lv >= 3 ? 'clock' : 'roulette');
+        SFX.chime(784 + lv * 100);
+      }
+      if (lv >= 2) { SCR.flash(th.fx[0], .3 + lv * .05); SCR.zoom(5 + lv * 2); SFX.boom(.4 + lv * .15); SFX.choir(1 + lv * .3, 196 + lv * 30); }
+      if (lv >= 3) { SCR.slow(.35, 650); SCR.stop(110); SCR.bolts(lv - 1, th.fx[1], 1.5); emit({ pos: new THREE.Vector3(b.x, 6, b.z), n: 80, colors: th.fx.concat('#ffffff'), speed: 3, radius: 2.5, grav: -6, drag: .9, life: 1.6, size: .3, spark: .8 }); }
+      if (lv >= 4) { SCR.gray(900, .5); SCR.glitch(260); shockwave(g_(b), '#ffffff', 12, 1.2); }
+      d.hi = lv; d.hiCol = th.fx[0];
+    }
     { const old = b.set.values ? b.set.values[d.idx] : null; if (old != null && old !== b.v) floater(d.mesh.position, b.v - old, b.th); }
     setLabel(d, b.set, b.v, true);
     if (!b.down) { if (b.v >= 12) { SCR.stop(60); SCR.zoom(Math.min(6, 1.5 + b.v / 10)); } if (b.v >= 20) SFX.boom(.5); } else { SCR.stop(50); }
@@ -2076,6 +2471,7 @@ function boostStep(d, dt) {
     d.mesh.scale.setScalar(d.scale); bodyFromMesh(d); impactSound(b.down ? 6 : 12, 'f'); buzz(40); res && res();
   }
 }
+const g_ = b => new THREE.Vector3(b.x, .05, b.z);
 function floater(pos, delta, th) {  // +8, −3 같은 숫자가 튀어오름
   proj.copy(pos); proj.y += S * 1.6; proj.project(camera);
   const el = document.createElement('div'); el.className = 'fl ' + (delta > 0 ? 'up' : 'dn') + (th === 'silver' ? ' sv' : '');
@@ -2103,8 +2499,24 @@ function banner(big, small = '', color = '#111', ms = 1500) {
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
   clearTimeout(bannerT); bannerT = setTimeout(() => el.classList.remove('show'), ms);
 }
+const sumEl = s_ => s_ === G.mySeat ? $('sumL') : G.n === 2 ? $('sumR') : ($('sumO' + s_) || $('sumR'));
+const DIRS = ['', '⬅ 왼쪽', '⬆ 맞은편', '➡ 오른쪽'];
+function buildOpps() {
+  const box = $('opps'); box.innerHTML = '';
+  if (G.n !== 4) return;
+  for (const s_ of othersOf()) {
+    const el = document.createElement('div'); el.className = 'pl mini r' + relOf(s_); el.id = 'op' + s_;
+    el.innerHTML = `<div class="chip" style="background:${STYLES[s_].css}"></div><div style="min-width:0"><div class="nm"><span class="dir">${DIRS[relOf(s_)]}</span><span class="nmT"></span></div><div class="pips"></div><div class="chips"></div></div><div class="sum" id="sumO${s_}">–</div>`;
+    el.querySelector('.nmT').textContent = G.names[s_] || '';
+    box.appendChild(el);
+  }
+}
 function setHUD() {
-  const me = G.mySeat, op = 1 - me;
+  const me = G.mySeat, op = G.n === 2 ? 1 - me : othersOf()[0];
+  if (G.n === 4) {
+    const chips4 = s_ => `<span>🃏 ${G.cards[s_].length}</span><span class="star">★ ${G.stars[s_]}</span>`, pips4 = n => Array.from({ length: G.target }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
+    for (const s_ of othersOf()) { const el = $('op' + s_); if (!el) continue; el.querySelector('.pips').innerHTML = pips4(G.scores[s_]); el.querySelector('.chips').innerHTML = chips4(s_); el.classList.toggle('active', G.turn === s_); el.classList.toggle('gone', !!(G.gone && G.gone[s_])); }
+  }
   $('nmL').textContent = G.names[me] + ' (나)'; $('nmR').textContent = G.names[op];
   const chips = s_ => `<span>🃏 ${G.cards[s_].length}</span><span class="star">★ ${G.stars[s_]}</span>`;
   $('chipsL').innerHTML = chips(me); $('chipsR').innerHTML = chips(op);
@@ -2114,7 +2526,7 @@ function setHUD() {
   $('pipsL').innerHTML = pips(G.scores[me]); $('pipsR').innerHTML = pips(G.scores[op]);
   $('round').textContent = 'ROUND ' + G.round;
   $('plL').classList.toggle('active', G.turn === me); $('plR').classList.toggle('active', G.turn === op);
-  $('turnTxt').textContent = G.turn === me ? '🎲 내 차례' : G.turn === op ? '상대가 굴리는 중…' : '';
+  $('turnTxt').textContent = G.turn === me ? '🎲 내 차례' : G.turn >= 0 ? (G.n === 4 ? `${G.names[G.turn]} 님이 굴리는 중…` : '상대가 굴리는 중…') : '';
 }
 function show(id, on) { $(id).classList.toggle('hide', !on); }
 
@@ -2144,15 +2556,15 @@ function showRound(d) {
     // 역전의 시계: 서로의 주사위를 맞바꿈
     const clock = d.notes.find(n => n.k === 'clock');
     if (clock) {
-      banner('역전의 시계!', (clock.s === me ? '내' : '상대') + ' 주사위와 맞바꿉니다', '#8b3fd9', 1600);
+      banner('역전의 시계!', G.n === 4 ? `${nameOf(clock.s)} ⇄ ${nameOf(clock.t)} 주사위를 맞바꿉니다` : (clock.s === me ? '내' : '상대') + ' 주사위와 맞바꿉니다', '#8b3fd9', 1600);
       spinRing(new THREE.Vector3(0, .05, 0), ['#8b3fd9', '#ffd84d'], 1.6, 4.2, 'clock'); flash('#d7b0ff', .4);
       await wait(900);
       const steps = [];
-      for (const s of [0, 1]) for (const i of [0, 1]) if (sets[s].values && sets[s].values[i] !== d.values[s][i]) steps.push({ s, i, v: d.values[s][i], th: 'silver' });
+      for (const s of seatList()) if (sets[s].values) d.values[s].forEach((v, i) => { if (sets[s].values[i] !== v) steps.push({ s, i, v, th: 'silver' }); });
       await playSteps(steps);
     }
     setHUD();
-    const line = `${d.sums[me]}  vs  ${d.sums[1 - me]}`;
+    const line = G.n === 4 ? [me, ...othersOf()].map(s_ => `${s_ === me ? '나' : G.names[s_]} ${d.sums[s_]}`).join(' · ') : `${d.sums[me]}  vs  ${d.sums[1 - me]}`;
     const tie = d.notes.find(n => n.k === 'tie'), dec = d.notes.find(n => n.k === 'decree') || d.notes.find(n => n.k === 'judge'), jd = d.notes.find(n => n.k === 'judgeDraw');
     if (jd) { SCR.gray(1500); SCR.bolts(3, '#ffd84d', 6); toast('최후의 심판: 패배가 무승부로 바뀌었다!'); }
     if (w >= 0) sets[w].dice.forEach(x => { x.win = true; x.aura = false; x.ring.material.color.set(0xffb800); x.label && x.label.classList.add('win'); });
@@ -2160,6 +2572,7 @@ function showRound(d) {
     if (w >= 0 && Math.random() < .35) aiSay(w === me ? 'lose' : 'win', 1500);
     if (w === me) { banner(dec ? '대승리!' : '승리!', line + extra, '#111', 1800); winJingle(); const c = setCenter(sets[w]); burst(new THREE.Vector3(c.x, 1, c.z)); buzz(80); }
     else if (w < 0) { banner('무승부', line + ' · 점수 없음', '#999', 1800); drawJingle(); }
+    else if (G.n === 4) { banner(`${G.names[w]} 승리`, line + extra, '#c8102e', 2000); loseJingle(); const c = setCenter(sets[w]); burst(new THREE.Vector3(c.x, 1, c.z)); }
     else { banner('패배…', line + extra, '#c8102e', 1800); loseJingle(); }
     if (d.steal) setTimeout(() => {
       const c = CARD[d.steal.id], mine = d.steal.to === me;
@@ -2173,7 +2586,7 @@ function showRound(d) {
   });
 }
 function showGain(gains) {
-  const mine = gains.find(g => g.seat === G.mySeat), theirs = gains.find(g => g.seat !== G.mySeat);
+  const mine = gains.find(g => g.seat === G.mySeat), theirs = G.n === 2 ? gains.find(g => g.seat !== G.mySeat) : null;
   if (theirs) setTimeout(() => toast(`상대 ★+${theirs.stars}${theirs.cards.length ? ' → 카드 ' + theirs.cards.length + '장' : ''}`), 1800);
   if (!mine) return;
   const label = (mine.seat === (gains[0] && gains[0].seat) ? '승리 보상' : '패배 위로') + (mine.mult > 1 ? ` · 별 ×${mine.mult}` : '');
@@ -2187,11 +2600,12 @@ function showGain(gains) {
   if (mine.cards.includes('pact')) setTimeout(() => { flash('#ff1f3d', .5); toast('54★ 악마의 계약 카드를 얻었다…!'); demonLaugh(); }, 600);
 }
 function showOver(d) {
-  const me = G.mySeat, win = d.scores[me] > d.scores[1 - me];
-  $('overTitle').textContent = win ? '🏆 최종 승리!' : '최종 패배';
-  $('overScore').textContent = `${d.scores[me]} : ${d.scores[1 - me]}`;
+  const me = G.mySeat, win = d.winner === me;
+  $('overTitle').textContent = win ? '🏆 최종 승리!' : G.n === 4 ? `최종 우승: ${G.names[d.winner]}` : '최종 패배';
+  $('overScore').textContent = G.n === 4 ? [me, ...othersOf()].map(s_ => `${s_ === me ? '나' : G.names[s_]} ${d.scores[s_]}`).join(' · ') : `${d.scores[me]} : ${d.scores[1 - me]}`;
+  $('overScore').style.fontSize = G.n === 4 ? '18px' : '';
   $('overSub').textContent = win ? '주사위의 신이 함께했어요' : '다음 판엔 더 세게 흔들어 보세요';
-  $('rematchBtn').disabled = false; $('rematchBtn').textContent = '🔁 재대결';
+  $('rematchBtn').disabled = false; $('rematchBtn').textContent = G.n === 4 ? '🔁 다시 하기 (4명 모두 누르면 시작)' : '🔁 재대결';
   if (G.mode !== 'online') $('overRate').innerHTML = '<span style="color:#999;font-size:13px">AI 연습은 랭킹 점수에 반영되지 않아요</span>'; else if (!$('overRate').textContent) $('overRate').textContent = '점수 계산 중…';
   show('overOv', true);
   if (win) {
@@ -2204,21 +2618,23 @@ function showOver(d) {
 // 서버/로컬 공용 이벤트 핸들러
 const Hn = {
   start(d) {
-    const sk_ = d.skins || ['classic', 'classic']; applySkin(0, sk_[0]); applySkin(1, sk_[1]);
-    G.token++; G.phase = 'game'; G.mySeat = d.seat; G.names = d.names; G.scores = d.scores; G.target = d.target; G.round = d.round; G.turn = -1; G.awarded = false; $('overRate').textContent = ''; G.cards = d.cards.map(a => a.slice()); G.pending = []; G.stars = d.stars.slice(); G.earned = (d.earned || [0, 0]).slice(); G.used = [0, 0]; G.silenced = [0, 0]; G.d4 = [0, 0]; G.extra = [0, 0]; G.anim = 0; handKey = ''; endVoid();
+    G.n = d.n === 4 ? 4 : 2; G.mySeat = d.seat; G.gone = fillN(0);
+    const sk_ = d.skins || []; for (let i = 0; i < G.n; i++) applySkin(i, sk_[i] || 'classic');
+    G.token++; G.phase = 'game'; G.names = d.names; G.scores = d.scores; G.target = d.target; G.round = d.round; G.turn = -1; G.awarded = false; $('overRate').textContent = ''; G.cards = d.cards.map(a => a.slice()); G.pending = []; G.stars = d.stars.slice(); G.earned = (d.earned || fillN(0)).slice(); G.used = fillN(0); G.silenced = fillN(0); G.d4 = fillN(0); G.extra = fillN(0); G.anim = 0
+    document.body.classList.toggle('p4', G.n === 4); buildOpps(); show('pickOv', false);; handKey = ''; endVoid(); clearUsed();
     queue.length = 0;
     ['lobby', 'waitOv', 'overOv'].forEach(id => show(id, false)); show('hud', true);
     clearTable(); setHUD();
-    banner('주사위 결투!', `${d.names[d.seat]}  vs  ${d.names[1 - d.seat]} · ${d.target}선승`, '#111', 1000);
+    banner(G.n === 4 ? '4인 개인전!' : '주사위 결투!', G.n === 4 ? `${d.names.join(' · ')} · ${d.target}선승` : `${d.names[d.seat]}  vs  ${d.names[1 - d.seat]} · ${d.target}선승`, '#111', 1200);
     $('chatLog').innerHTML = ''; aiSay('hi', 1600);
     const tk = G.token; setTimeout(() => { if (G.token === tk) handleTurn(d.turn); }, 800);
   },
   turn(d) { enqueue(() => handleTurn(d.turn)); },
   round(d) { enqueue(() => showRound(d)); },
-  newRound(d) { enqueue(() => { G.round = d.round; G.used = [0, 0]; G.silenced = [0, 0]; G.d4 = [0, 0]; G.extra = [0, 0]; endVoid(); endCine(); clearTable(); G.turn = -1; setHUD(); const tk = G.token; setTimeout(() => { if (G.token === tk) handleTurn(d.turn); }, 200); }); },
+  newRound(d) { enqueue(() => { G.round = d.round; G.used = fillN(0); G.silenced = fillN(0); G.d4 = fillN(0); G.extra = fillN(0); endVoid(); endCine(); clearUsed(); clearTable(); G.turn = -1; setHUD(); const tk = G.token; setTimeout(() => { if (G.token === tk) handleTurn(d.turn); }, 200); }); },
   'roll:stream'(d) {
     if (G.phase !== 'game' || !d || !Array.isArray(d.p) || !d.p.length || d.p.length % 7 || d.p.length > 42) return;
-    const set = oppSet();
+    const from = Number.isInteger(d.seat) && d.seat !== G.mySeat && d.seat < G.n ? d.seat : 1 - G.mySeat, set = sets[from];
     if (set.state !== 'remote') {
       if (set.rolled) return;
       if (set.state !== 'hover') { clearLabels(set); set.dice.forEach(x => setTetra(x, G.d4[set.seat])); }  // 내 화면이 아직 상대 차례를 시작 안 했어도 받아들임
@@ -2226,42 +2642,48 @@ const Hn = {
       setDiceCount(set, d.p.length / 7);
       set.dice.forEach(x => { x.scaleT = 1; x.mesh.visible = true; });
     }
-    const f = { t: +d.t || 0, p: mirror(d.p), s: Array.isArray(d.s) ? d.s.slice(0, 20) : [] };
+    const f = { t: +d.t || 0, p: mirror(d.p, from), s: Array.isArray(d.s) ? d.s.slice(0, 20) : [] };
     if (set.frames.length && f.t <= set.frames[set.frames.length - 1].t) return;
     set.frames.push(f);
     if (set.base == null) set.base = performance.now() / 1000 - f.t + 0.12;
   },
   'roll:end'(d) {
     if (G.phase !== 'game') return;
-    const set = oppSet();
+    const from = Number.isInteger(d.seat) && d.seat !== G.mySeat ? d.seat : 1 - G.mySeat, set = sets[from];
     if (set.rolled) return;
     if (set.state !== 'remote') { clearLabels(set); set.state = 'remote'; set.frames = []; set.base = null; }
-    set.final = { values: d.raw, poses: Array.isArray(d.poses) && d.poses.length && d.poses.length % 7 === 0 ? mirror(d.poses) : null };
+    set.final = { values: d.raw, poses: Array.isArray(d.poses) && d.poses.length && d.poses.length % 7 === 0 ? mirror(d.poses, from) : restPoses(set, d.raw) };
   },
   card(d) { enqueue(() => locked(async () => {
     const c = CARD[d.id], mine = d.seat === G.mySeat, th = THEMES[TIER_TH[c.t]];
     const combo = (G.used[d.seat] || 0) + 1;
+    pushUsed.tgt = G.n === 4 && Rules.needsTarget(d.id) ? tgtOf(d) : null; pushUsed(d.seat, d.id, d.picks || []); pushUsed.tgt = null;
     if (d.seat === G.mySeat) { const k = G.pending.indexOf(d.id); if (k >= 0) G.pending.splice(k, 1); }
     G.cards = d.cards.map(a => a.slice()); G.pending.forEach(id => { const k = G.cards[G.mySeat].indexOf(id); if (k >= 0) G.cards[G.mySeat].splice(k, 1); }); G.stars = d.stars.slice(); G.used[d.seat] = (G.used[d.seat] || 0) + 1; G.silenced = d.silenced.slice(); handKey = '';
-    const prevD4 = G.d4.slice(); G.d4 = (d.d4 || [0, 0]).slice();
-    const prevEx = G.extra.slice(); G.extra = (d.extra || [0, 0]).slice();
-    for (const s_ of [0, 1]) if (prevD4[s_] && !G.d4[s_] && !sets[s_].values) sets[s_].dice.forEach(x => setTetra(x, false));
+    const prevD4 = G.d4.slice(); G.d4 = (d.d4 || fillN(0)).slice();
+    const prevEx = G.extra.slice(); G.extra = (d.extra || fillN(0)).slice();
+    for (const s_ of seatList()) if (prevD4[s_] && !G.d4[s_] && !sets[s_].values) sets[s_].dice.forEach(x => setTetra(x, false));
     setHUD();
     sets[d.seat].dice.forEach(x => { x.aura = true; x.ring.material.color.set(th.fx[0]); });
-    const sp = $('splash'); sp.innerHTML = cardHTML(d.id, 1) + `<div class="who">${combo > 1 ? `🔥 ${combo}연속 콤보! ` : ''}${mine ? '카드 발동!' : G.names[d.seat] + ' 님의 카드!'}</div>`;
+    const toWho = G.n === 4 && Rules.needsTarget(d.id) ? ` → ${tgtOf(d) === G.mySeat ? '나에게!' : G.names[tgtOf(d)]}` : '';
+    const sp = $('splash'); sp.innerHTML = cardHTML(d.id, 1) + `<div class="who">${combo > 1 ? `🔥 ${combo}연속 콤보! ` : ''}${mine ? '카드 발동!' : G.names[d.seat] + ' 님의 카드!'}${toWho}</div>`;
     if (combo > 1) { SCR.zoom(4 + combo * 2); SCR.shake(.3 + combo * .1); voice('square', 440 * combo, 880 * combo, .12, .25, 0, .5); }
     sp.classList.remove('go'); void sp.offsetWidth; sp.classList.add('go');
     flash(th.fx[0], .3);
     setTimeout(() => { emit({ pos: new THREE.Vector3(0, 3, 1), n: 70 + c.t * 30, colors: th.fx.concat('#ffffff'), speed: 9, up: 3, life: 1, size: .26, spark: .6 }); shockwave(new THREE.Vector3(0, .05, 1), th.fx[0], 5 + c.t, .7); }, 1080);
     noise(.3, 600, 1, .5, 'bandpass', 0, 5000);
     await wait(600);
-    for (const s_ of [0, 1]) if (G.extra[s_] !== prevEx[s_] && ['hover', 'held'].includes(sets[s_].state)) setTimeout(() => setDiceCount(sets[s_], 2 + G.extra[s_], true), 700);
-    if (c.fx === 'pact') { await wait(700); await pactSequence(d); return; }
-    if (c.fx === 'apocalypse') { await wait(400); await apocalypseSequence(d); return; }
-    if (c.fx === 'orbital') { await wait(300); await orbitalSequence(d); return; }
+    for (const s_ of seatList()) if (G.extra[s_] !== prevEx[s_] && ['hover', 'held'].includes(sets[s_].state)) setTimeout(() => setDiceCount(sets[s_], 2 + G.extra[s_], true), 700);
+    // 54★: 맵이 바뀌는 연출 · 81★: 전용 컷신
+    if (d.id === 'pact') { await wait(700); await pactSequence(d); return; }
+    if (d.id === 'apocalypse' || d.id === 'ragnarok') { await wait(400); await apocalypseSequence(d); return; }
+    if (c.t === 4) { await wait(300); await map54Sequence(d); return; }
+    if (d.id === 'orbital') { await wait(300); await orbitalSequence(d); return; }
+    if (d.id === 'blackstar') { await wait(300); await blackstarSequence(d); return; }
+    if (d.id === 'genesis') { await wait(300); await genesisSequence(d); return; }
     if (c.fx === 'swap') { setTimeout(() => toast('손패가 뒤바뀌었다!'), 900); }
-    cardFx(d.id, d.seat);
-    if (d.picks && d.picks.length) for (const id of d.picks) { await wait(700); toast(`연쇄 → ${Rules.TIER_STARS[CARD[id].t]}★ ${CARD[id].name}`); cardFx(id, d.seat); }
+    cardFx(d.id, d.seat, tgtOf(d));
+    if (d.picks && d.picks.length) for (const id of d.picks) { await wait(700); toast(`연쇄 → ${Rules.TIER_STARS[CARD[id].t]}★ ${CARD[id].name}`); cardFx(id, d.seat, tgtOf(d)); }
     await wait({ comet: 1500, blackhole: 1900, dragon: 1300, judgment: 1500, clock: 1200 }[c.fx] || 900);
     await playSteps(d.steps);
   })); },
@@ -2270,11 +2692,22 @@ const Hn = {
     await wait(500);
     if (!set.values) showValues(set, d.values[d.seat].map((v, i) => v), true);
     await playSteps(d.steps);
-    for (const s of [0, 1]) if (d.values[s] && sets[s].values) { sets[s].values = d.values[s].slice(); sets[s].dice.forEach((x, i) => { if (i < sets[s].values.length) setLabel(x, sets[s], sets[s].values[i], false); }); updateSum(sets[s], false); }
+    for (const s of seatList()) if (d.values[s] && sets[s].values) { sets[s].values = d.values[s].slice(); sets[s].dice.forEach((x, i) => { if (i < sets[s].values.length) setLabel(x, sets[s], sets[s].values[i], false); }); updateSum(sets[s], false); }
 
   })); },
   opponentLeft() { if (G.mode !== 'online') return; toast('상대가 나갔어요'); toLobby(); },
-  rematchAsk() { $('overSub').textContent = '상대가 재대결을 원해요!'; },
+  // 4인전: 누가 나가면 그 자리는 서버가 대신 굴림. 혼자 남으면 우승
+  playerLeft(d) {
+    if (G.mode !== 'online' || G.phase !== 'game') return;
+    G.gone[d.seat] = 1; setHUD(); $('rematchBtn').disabled = true; $('rematchBtn').textContent = '나간 사람이 있어 다시 하기 불가';
+    if (d.end) {
+      toast(`${d.name} 님이 나갔어요 — 혼자 남아 우승!`);
+      if ($('overOv').classList.contains('hide')) { const sc = G.scores.slice(); showOver({ winner: G.mySeat, scores: sc }); $('overTitle').textContent = '🏆 우승! (모두 나갔어요)'; $('rematchBtn').disabled = true; }
+      return;
+    }
+    toast(`${d.name} 님이 나갔어요 — 그 자리는 자동으로 굴려요`);
+  },
+  rematchAsk() { $('overSub').textContent = G.n === 4 ? '다른 플레이어가 다시 하기를 눌렀어요!' : '상대가 재대결을 원해요!'; },
 };
 
 // AI 연습용 로컬 진행자 (서버와 같은 규칙)
@@ -2309,6 +2742,22 @@ class LocalNet {
 }
 
 // ───────────── 네트워크 ─────────────
+// ───── 설정 (이 브라우저에 저장) ─────
+const SET = { vol: store.get('vol', 80), mute: store.get('mute', false), list: store.get('list', true) };
+function applySettings() {
+  if (master) master.gain.value = SET.mute ? 0 : 1.1 * SET.vol / 100;
+  document.body.classList.toggle('nolist', !SET.list);
+  $('volIn').value = SET.vol; $('volTxt').textContent = SET.mute ? '음소거' : SET.vol + '%'; $('muteIn').checked = SET.mute; $('listIn').checked = SET.list;
+}
+const openSet = () => { initAudio(); applySettings(); show('setOv', true); };
+$('setBtn').onclick = openSet; $('setBtn2').onclick = openSet;
+$('setClose').onclick = () => show('setOv', false);
+$('volIn').addEventListener('input', e => { SET.vol = +e.target.value; store.set('vol', SET.vol); if (SET.mute && SET.vol > 0) { SET.mute = false; store.set('mute', false); } applySettings(); });
+$('volIn').addEventListener('change', () => voice('triangle', 880, 880, .15, .15, 0, .3));
+$('muteIn').addEventListener('change', e => { SET.mute = e.target.checked; store.set('mute', SET.mute); applySettings(); });
+$('listIn').addEventListener('change', e => { SET.list = e.target.checked; store.set('list', SET.list); applySettings(); });
+['pointerdown', 'keydown'].forEach(ev => $('setOv').addEventListener(ev, e => e.stopPropagation()));
+applySettings();
 let sock = null, online = false;
 // 랭킹용 내 고유 ID (이 브라우저에 저장)
 const PID = (() => { let id = store.get('pid', null); if (!id) { id = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join(''); store.set('pid', id); } return id; })();
@@ -2332,7 +2781,7 @@ function addChat(seat, name, text) {
   $('chatLog').appendChild(el); while ($('chatLog').children.length > 6) $('chatLog').firstChild.remove();
   setTimeout(() => el.classList.add('old'), 7000); setTimeout(() => el.remove(), 7700);
   // 플레이어 패널 아래 말풍선
-  const pl = mine ? $('plL') : $('plR'); const old = pl.querySelector('.bub'); if (old) old.remove();
+  const pl = mine ? $('plL') : (G.n === 4 ? $('op' + seat) : null) || $('plR'); const old = pl.querySelector('.bub'); if (old) old.remove();
   const bub = document.createElement('div'); bub.className = 'bub'; bub.textContent = text; pl.appendChild(bub); setTimeout(() => bub.remove(), 3500);
   voice('sine', mine ? 880 : 660, mine ? 1100 : 820, .06, .08, 0, .2);
 }
@@ -2363,7 +2812,15 @@ if (window.io) {
   sock.on('chat', d => { if (G.mode === 'online') addChat(d.seat, d.name, d.text); });
   sock.on('connect_error', () => { online = false; setStatus(false, '서버에 연결할 수 없어요 — AI 연습은 가능해요'); });
   sock.on('disconnect', () => { online = false; setStatus(false, '서버 연결 끊김'); if (G.mode === 'online' && G.phase === 'game') { toast('서버 연결이 끊겼어요'); toLobby(); } });
-  sock.on('waiting', d => { $('waitCode').textContent = d.code; $('waitTitle').textContent = d.quick ? '상대를 찾는 중이에요' : '친구에게 코드를 알려주세요'; show('lobby', false); show('waitOv', true); });
+  sock.on('waiting', d => {
+    const n4 = d.size === 4, names = d.names || [];
+    $('waitCode').textContent = d.code; $('waitTitle').textContent = d.quick ? (n4 ? '4인 개인전 상대를 찾는 중이에요' : '상대를 찾는 중이에요') : '친구에게 코드를 알려주세요';
+    $('waitMsg').textContent = n4 ? `${names.length} / 4명 모임 · 4명이 모이면 바로 시작해요` : '상대를 기다리는 중…';
+    $('waitNames').innerHTML = n4 ? Array.from({ length: 4 }, (_, i) => names[i] ? `<span></span>` : `<span class="empty">빈자리</span>`).join('') : '';
+    if (n4) [...$('waitNames').children].forEach((el, i) => { if (names[i]) el.textContent = names[i]; });
+    if ($('waitOv').classList.contains('hide')) SFX.chime(988);
+    show('lobby', false); show('waitOv', true);
+  });
   sock.on('err', m => { toast(m); if (G.pending.length) undoPending(); });
   for (const k of Object.keys(Hn)) sock.on(k, d => { if (G.mode === 'online') Hn[k](d); });
 } else setStatus(false, '오프라인 모드 — AI 연습만 가능해요');
@@ -2372,14 +2829,18 @@ const myName = () => { const n = $('nameIn').value.trim() || '플레이어'; try
 $('nameIn').addEventListener('change', () => { if (sock && online) sock.emit('hello', { pid: PID, name: myName(), token: store.get('rank', null) }); });
 try { $('nameIn').value = localStorage.getItem('dd_name') || ''; } catch (e) {}
 const onlineNet = { emit: (t, d) => sock && sock.emit(t, d) };
-function goOnline(ev, extra = {}) { initAudio(); if (!online) return toast('서버에 연결되지 않았어요'); G.mode = 'online'; G.net = onlineNet; sock.emit(ev, { name: myName(), skin: Wallet.skin, ...extra }); }
+let lobbySize = store.get('size', 2) === 4 ? 4 : 2;
+function paintSeg() { document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', +b.dataset.n === lobbySize)); $('botBtn').style.display = lobbySize === 4 ? 'none' : ''; }
+$('modeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; lobbySize = +b.dataset.n; store.set('size', lobbySize); paintSeg(); SFX.chime(880); });
+paintSeg();
+function goOnline(ev, extra = {}) { initAudio(); if (!online) return toast('서버에 연결되지 않았어요'); G.mode = 'online'; G.net = onlineNet; sock.emit(ev, { name: myName(), skin: Wallet.skin, size: lobbySize, ...extra }); }
 $('quickBtn').onclick = () => goOnline('quick');
 $('createBtn').onclick = () => goOnline('create');
 $('joinBtn').onclick = () => { const c = $('codeIn').value.trim().toUpperCase(); if (c.length !== 4) return toast('4자리 코드를 입력하세요'); goOnline('join', { code: c }); };
 $('codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('joinBtn').click(); });
 $('botBtn').onclick = () => { initAudio(); G.mode = 'bot'; G.net = new LocalNet(myName()); G.net.start(); };
 $('cancelBtn').onclick = () => { sock && sock.emit('leave'); G.mode = null; show('waitOv', false); show('lobby', true); };
-$('rematchBtn').onclick = () => { G.net.emit('rematch'); if (G.mode === 'online') { $('rematchBtn').disabled = true; $('rematchBtn').textContent = '상대를 기다리는 중…'; } };
+$('rematchBtn').onclick = () => { G.net.emit('rematch'); if (G.mode === 'online') { $('rematchBtn').disabled = true; $('rematchBtn').textContent = G.n === 4 ? '다른 플레이어를 기다리는 중…' : '상대를 기다리는 중…'; } };
 $('lobbyBtn').onclick = () => toLobby();
 $('exitBtn').onclick = () => toLobby();
 
@@ -2396,8 +2857,8 @@ $('skinGrid').addEventListener('click', e => {
 });
 function toLobby() {
   if (G.mode === 'online' && sock) sock.emit('leave');
-  G.token++; G.phase = 'lobby'; G.mode = null; G.net = null; G.mySeat = 0; G.turn = -1; queue.length = 0; G.d4 = [0, 0]; endVoid();
-  ['hud', 'waitOv', 'overOv'].forEach(id => show(id, false)); show('lobby', true); previewSkin(Wallet.skin); renderShop(); $('chatLog').innerHTML = ''; $('chatForm').classList.add('hide');
+  G.token++; G.phase = 'lobby'; G.mode = null; G.net = null; G.mySeat = 0; G.n = 2; G.gone = []; document.body.classList.remove('p4'); buildOpps(); G.turn = -1; queue.length = 0; G.d4 = [0, 0]; G.extra = [0, 0]; endVoid(); show('pickOv', false);
+  ['hud', 'waitOv', 'overOv'].forEach(id => show(id, false)); show('lobby', true); previewSkin(Wallet.skin); renderShop(); clearUsed(); $('chatLog').innerHTML = ''; $('chatForm').classList.add('hide');
   canvas.className = '';
   clearTable();
   const tk = G.token; setTimeout(() => { if (G.token === tk) attractNext(); }, 500);
@@ -2414,8 +2875,84 @@ function attractNext() {
   }, 420);
 }
 previewSkin(Wallet.skin); renderShop();
-setTimeout(attractNext, 300);
-window.__dd = { G, sets, Hn, useCard, queue };
+// ───────────── 오프닝 연출 ─────────────
+function playIntro() {
+  const ov = $('intro'), card = document.querySelector('#lobby .card');
+  if (!ov) { setTimeout(attractNext, 300); return; }
+  const mover = ov.querySelector('.mover'), cube = ov.querySelector('.cube'), sh = ov.querySelector('.shadow'), ring = ov.querySelector('.ring'), fl = ov.querySelector('.flash');
+  let done = false; const anims = [];
+  const W = innerWidth, H = innerHeight, r = card.getBoundingClientRect();
+  const tx = r.left + r.width / 2, ty = Math.max(150, Math.min(H * .62, r.top + Math.min(r.height * .22, 120) + 42));   // 로고 근처에 착지
+  const floor = ty;  // 바닥선 = 착지 높이
+  const sx = -120, sy = floor;
+  // 바운스 경로: 점점 낮아지는 포물선 4개
+  const hops = [[.32, 190], [.6, 110], [.82, 55], [1, 18]];
+  const kf = [{ transform: `translate(${sx}px,${sy - 260}px)`, offset: 0 }], skf = [{ transform: `translate(${sx}px,${floor}px) scale(.4)`, opacity: .2, offset: 0 }];
+  let px = sx, t0 = 0, prevT = 0;
+  const totalT = 2.1, firstDrop = .14;
+  kf.push({ transform: `translate(${sx + (tx - sx) * .06}px,${floor}px)`, offset: firstDrop, easing: 'ease-out' });
+  skf.push({ transform: `translate(${sx + (tx - sx) * .06}px,${floor}px) scale(1)`, opacity: 1, offset: firstDrop });
+  let base = firstDrop, lastX = sx + (tx - sx) * .06;
+  hops.forEach(([k, hgt], i) => {
+    const nx = sx + (tx - sx) * k, seg = (1 - firstDrop) * (i === 0 ? .34 : i === 1 ? .27 : i === 2 ? .21 : .18);
+    const mid = base + seg / 2, end = base + seg;
+    kf.push({ transform: `translate(${(lastX + nx) / 2}px,${floor - hgt}px)`, offset: mid, easing: 'ease-in' });
+    kf.push({ transform: `translate(${nx}px,${floor}px)`, offset: Math.min(end, 1), easing: 'ease-out' });
+    skf.push({ transform: `translate(${(lastX + nx) / 2}px,${floor}px) scale(${1 - hgt / 400})`, opacity: 1 - hgt / 380, offset: mid });
+    skf.push({ transform: `translate(${nx}px,${floor}px) scale(1)`, opacity: 1, offset: Math.min(end, 1) });
+    base = end; lastX = nx;
+  });
+  kf[kf.length - 1].offset = 1; skf[skf.length - 1].offset = 1;
+  anims.push(mover.animate(kf, { duration: totalT * 1000, easing: 'linear', fill: 'forwards' }));
+  anims.push(sh.animate(skf, { duration: totalT * 1000, easing: 'linear', fill: 'forwards' }));
+  // 굴러가는 회전 (끝은 1이 보이게)
+  anims.push(cube.animate([
+    { transform: 'rotateX(-40deg) rotateY(0deg) rotateZ(-200deg)' },
+    { transform: 'rotateX(380deg) rotateY(250deg) rotateZ(-60deg)', offset: .45 },
+    { transform: 'rotateX(640deg) rotateY(340deg) rotateZ(0deg)', offset: .8 },
+    { transform: 'rotateX(700deg) rotateY(360deg) rotateZ(0deg)' }],
+    { duration: totalT * 1000, easing: 'cubic-bezier(.3,.6,.4,1)', fill: 'forwards' }));
+  // 착지할 때마다 딸깍 소리 (오디오가 이미 열려 있을 때만)
+  const hopTimes = [firstDrop]; { let b = firstDrop;[.34, .27, .21, .18].forEach(x => { b += (1 - firstDrop) * x; hopTimes.push(b); }); }
+  const timers = hopTimes.map((h, i) => setTimeout(() => { if (done) return; try { AC && AC.state === 'running' && impactSound(13 - i * 3, 'w'); } catch (e) {} }, h * totalT * 1000));
+  // 착지 후: 주사위가 빛나며 터지고 메뉴가 열림
+  timers.push(setTimeout(() => {
+    if (done) return;
+    cube.animate([{ transform: 'rotateX(700deg) rotateY(360deg) scale(1)', filter: 'brightness(1)' }, { transform: 'rotateX(700deg) rotateY(360deg) rotateZ(90deg) scale(1.35)', filter: 'brightness(1.6) drop-shadow(0 0 18px #ff2d4a)' }], { duration: 380, easing: 'ease-in', fill: 'forwards' });
+  }, totalT * 1000 + 120));
+  timers.push(setTimeout(() => {
+    if (done) return;
+    mover.style.visibility = 'hidden'; sh.style.visibility = 'hidden';
+    fl.style.setProperty('--x', tx + 'px'); fl.style.setProperty('--y', (ty - 42) + 'px');
+    fl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, easing: 'ease-out' });
+    ring.style.left = tx + 'px'; ring.style.top = (ty - 42) + 'px';
+    ring.animate([{ transform: 'scale(1)', opacity: .9 }, { transform: 'scale(40)', opacity: 0, borderWidth: '1px' }], { duration: 750, easing: 'cubic-bezier(.1,.7,.3,1)' });
+    // 눈(점) 조각이 사방으로
+    for (let k = 0; k < 18; k++) {
+      const b = document.createElement('div'); b.className = 'bit'; if (k % 6 === 0) b.style.background = '#d90429'; ov.appendChild(b);
+      const a = k / 18 * Math.PI * 2 + Math.random() * .3, d = 140 + Math.random() * 220;
+      b.animate([{ transform: `translate(${tx}px,${ty - 42}px) scale(1)`, opacity: 1 }, { transform: `translate(${tx + Math.cos(a) * d}px,${ty - 42 + Math.sin(a) * d}px) scale(.2)`, opacity: 0 }], { duration: 700 + Math.random() * 300, easing: 'cubic-bezier(.1,.8,.3,1)', fill: 'forwards' });
+    }
+    try { AC && AC.state === 'running' && SFX.chime && SFX.chime(880); } catch (e) {}
+    finish(false);
+  }, totalT * 1000 + 520));
+  function finish(skipped) {
+    if (done) return; done = true;
+    timers.forEach(clearTimeout);
+    if (skipped) anims.forEach(a => a.cancel());
+    document.body.classList.remove('intro');
+    card.classList.add('open');
+    [...card.children].forEach((el, i) => el.style.animationDelay = (.18 + i * .045) + 's');
+    ov.classList.add('fade');
+    setTimeout(() => { ov.remove(); card.classList.remove('open'); [...card.children].forEach(el => el.style.animationDelay = ''); }, skipped ? 700 : 1300);
+    setTimeout(attractNext, skipped ? 300 : 700);
+  }
+  ov.addEventListener('pointerdown', () => finish(true), { once: true });
+  addEventListener('keydown', () => finish(true), { once: true });
+}
+playIntro();
+
+window.__dd = { G, sets, Hn, useCard, queue, meSet, toLobby };
 </script>
 </body>
 </html>
