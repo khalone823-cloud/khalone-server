@@ -103,7 +103,30 @@ input:focus{border-color:#111;background:#fff}
 .t2{--metal:linear-gradient(135deg,#d6e5ff,#2257c4 28%,#eef4ff 50%,#143784 72%,#93b8ff);--gem:#2f6fe0;--rar:#a9c8ff;--artbg:radial-gradient(circle at 50% 40%,#f2f7ff,#b3cdf7)}
 .t3{--metal:linear-gradient(135deg,#eedcff,#7a2fd0 28%,#faf2ff 50%,#3a1268 72%,#caa0ff);--gem:#8b3fd9;--rar:#ffd84d;--artbg:radial-gradient(circle at 50% 40%,#fbf5ff,#cfb0f2)}
 .t4{--metal:linear-gradient(135deg,#ff6a7c,#5a0018 28%,#ffb0ba 50%,#14000a 72%,#ff1f3d);--gem:#ff1f3d;--rar:#4de8ff;--artbg:radial-gradient(circle at 50% 40%,#3a0012,#0a0005)}
-.t1 .foil{opacity:.12}.t2 .foil{opacity:.24}.t3 .foil{opacity:.34}.t4 .foil{opacity:.42}
+.t5{--metal:linear-gradient(135deg,#7df9ff,#0a0f2c 25%,#b48cff 45%,#05060f 65%,#ffd84d 85%,#7df9ff);--gem:#5a6bff;--rar:#7df9ff;--artbg:radial-gradient(circle at 60% 35%,#1a2a6a,#02030a 70%)}
+.t5 .top,.t5 .type{background:linear-gradient(180deg,#141a3e,#070a1c);color:#cfe9ff;box-shadow:inset 0 0 0 1.5px #7df9ff}
+.t5 .txt{background-color:#0b1028;color:#cfe9ff;box-shadow:inset 0 0 0 1.5px #7df9ff}
+.t5 .card{box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),0 0 26px #7df9ff,0 0 50px rgba(180,140,255,.6),0 14px 30px rgba(0,0,0,.4)}
+.t1 .foil{opacity:.12}.t2 .foil{opacity:.24}.t3 .foil{opacity:.34}.t4 .foil{opacity:.42}.t5 .foil{opacity:.55}
+.flycard{position:fixed;left:50%;bottom:-60px;width:44px;height:62px;border-radius:6px;border:3px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,.25);z-index:5;pointer-events:none;animation:flyC 1.25s cubic-bezier(.2,.8,.4,1) forwards}
+@keyframes flyC{0%{transform:translate(-50%,0) rotate(0)}100%{transform:translate(calc(-50% + var(--x)),-110vh) rotate(var(--r))}}
+body.cinehide #hand,body.cinehide #hint,body.cinehide #bank,body.cinehide #autoBtn,body.cinehide #exitBtn,body.cinehide #labels{opacity:0;pointer-events:none;transition:opacity .3s}
+.shop{width:min(620px,100%);max-height:92vh;overflow:auto}
+.wallet{font-size:14px;font-weight:700;color:#666;margin:-8px 0 14px}.wallet b{color:#b07d00;font-size:16px}
+#skinGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.sk{border:2px solid #eee;background:#fafafa;border-radius:16px;padding:12px 8px 10px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .15s,border-color .2s}
+.sk:hover{transform:translateY(-3px);border-color:#ccc}
+.sk.on{border-color:#111;background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.1)}
+.sk .cube{position:relative;width:62px;height:62px;margin:6px 0 8px;transform-style:preserve-3d;transform:rotateX(-20deg) rotateY(30deg);animation:spinC 6s linear infinite}
+.sk .cube i{position:absolute;inset:0;border-radius:12px;background-size:cover;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15),0 6px 12px rgba(0,0,0,.15)}
+.sk .cube i:nth-child(1){transform:translateZ(31px)}.sk .cube i:nth-child(2){transform:rotateY(90deg) translateZ(31px);filter:brightness(.85)}
+@keyframes spinC{to{transform:rotateX(-20deg) rotateY(390deg)}}
+.sk b{font-size:14px;font-weight:900;color:#111}.sk small{font-size:11px;color:#888;font-weight:600;line-height:1.3;min-height:28px}
+.sk em{font-style:normal;font-size:12px;font-weight:900;padding:4px 10px;border-radius:9px;background:#fff4cc;color:#8a5a00}
+.sk.has em{background:#eef}.sk.on em{background:#111;color:#fff}
+#shatter{position:fixed;inset:0;z-index:4;pointer-events:none;perspective:900px}
+#shatter i{position:absolute;display:block;animation:tileFall 1.6s cubic-bezier(.5,0,.9,.6) forwards;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+@keyframes tileFall{0%{transform:none;opacity:1}100%{transform:translate(var(--dx),110vh) rotateX(var(--rx)) rotateY(var(--ry));opacity:.6}}
 .t4 .top,.t4 .type{background:linear-gradient(180deg,#2a0010,#120006);color:#ffd6dc;box-shadow:inset 0 0 0 1.5px #ff1f3d}
 .t4 .txt{background-color:#1a0a10;color:#ffd6dc;box-shadow:inset 0 0 0 1.5px #ff1f3d}
 .t3 .card,.t4 .card{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 18px var(--gem),0 14px 30px rgba(0,0,0,.4)}
@@ -212,6 +235,7 @@ body.cine::before,body.cine::after{height:11vh}
       <button class="btn ghost" id="joinBtn">입장</button>
     </div>
     <button class="btn ghost" id="botBtn">🤖 AI와 연습하기</button>
+    <button class="btn ghost" id="skinBtn">🎲 주사위 스킨</button>
     <div id="status"><i></i>서버 연결 중…</div>
     <div id="ver" style="font-size:11px;color:#bbb;margin-top:6px;font-weight:700"></div>
   </div>
@@ -226,6 +250,16 @@ body.cine::before,body.cine::after{height:11vh}
   </div>
 </div>
 
+<div id="shopOv" class="ov hide">
+  <div class="card shop">
+    <h1 style="font-size:28px">🎲 주사위 스킨</h1>
+    <div class="sub">게임에서 이길 때마다 🏆 1승 · 외형만 바뀌고 결과엔 영향 없음</div>
+    <div class="wallet">사용 가능 <b>🏆 <span id="coinTxt">0</span>승</b> · 누적 승리 <span id="winTxt">0</span></div>
+    <div id="skinGrid"></div>
+    <button class="btn" id="shopClose" style="margin-top:14px">닫기</button>
+  </div>
+</div>
+
 <div id="overOv" class="ov hide">
   <div class="card">
     <h1 id="overTitle">승리!</h1>
@@ -237,7 +271,7 @@ body.cine::before,body.cine::after{height:11vh}
 </div>
 <div id="toast"></div>
 
-<script src="rules.js?v=2026-12-12b"></script>
+<script src="rules.js?v=2026-12-12c"></script>
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -363,7 +397,7 @@ const makeMats = st => FACE_OF_GROUP.map(n => new THREE.MeshPhysicalMaterial({
 }));
 // 카드 규칙(서버와 공용) + 바뀐 주사위 재질
 const Rules = window.DiceRules;
-const NEED_RULES = '2026-12-12b';
+const NEED_RULES = '2026-12-12c';
 const RULES_OK = Rules && Rules.VERSION === NEED_RULES;
 const THEMES = {
   t0: { bg: '#f2c230', ink: '#3a2400', fx: ['#ffd84d', '#f4c430', '#ffb800', '#fff3b0'], metal: .5 },
@@ -375,8 +409,9 @@ const THEMES = {
   silver: { bg: '#dfe3ea', ink: '#1d2230', fx: ['#ffffff', '#c9d1df', '#9aa6ba', '#eef2f8'], metal: .8 },
   t4: { bg: '#1a0008', ink: '#ff2a3d', fx: ['#ff1f3d', '#4de8ff', '#2a0010', '#ffd84d'], metal: .6 },
   d4: { bg: '#0b0b18', ink: '#4de8ff', fx: ['#4de8ff', '#bff8ff', '#1d1640', '#ff1f3d'], metal: .3 },
+  t5: { bg: '#0a0f2c', ink: '#7df9ff', fx: ['#7df9ff', '#ffffff', '#b48cff', '#ffd84d'], metal: .7 },
 };
-const TIER_TH = ['t0', 't1', 't2', 't3', 't4'];
+const TIER_TH = ['t0', 't1', 't2', 't3', 't4', 't5'];
 function numTex(th, v, bump) {
   const T = THEMES[th], c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
   g.fillStyle = bump ? '#fff' : T.bg; g.fillRect(0, 0, 256, 256);
@@ -542,6 +577,103 @@ function onCollide(body, e) {
     buzz(Math.min(35, v * 2.5));
   }
 }
+
+// ───────────── 주사위 스킨 (외형만, 게임 결과엔 영향 없음) ─────────────
+const SKINS = [
+  { id: 'classic', name: '클래식', price: 0, desc: '기본 아이보리·루비 주사위' },
+  { id: 'obsidian', name: '흑요석', price: 1, desc: '검은 화산유리에 금빛 눈' },
+  { id: 'marble', name: '대리석', price: 2, desc: '하얀 대리석 결이 흐르는 주사위' },
+  { id: 'jade', name: '비취', price: 2, desc: '은은하게 비치는 초록 옥' },
+  { id: 'candy', name: '사탕', price: 3, desc: '분홍 줄무늬 캔디' },
+  { id: 'wood', name: '원목', price: 3, desc: '나뭇결과 인두로 지진 눈' },
+  { id: 'pixel', name: '픽셀', price: 4, desc: '8비트 도트 주사위' },
+  { id: 'neon', name: '네온', price: 4, desc: '어둠 속에서 빛나는 하늘색 눈' },
+  { id: 'ice', name: '얼음', price: 5, desc: '금이 간 차가운 얼음 조각' },
+  { id: 'crystal', name: '크리스탈', price: 5, desc: '빛이 투과되는 유리 주사위' },
+  { id: 'gold', name: '순금', price: 6, desc: '번쩍이는 순금 주사위' },
+  { id: 'lava', name: '용암', price: 8, desc: '갈라진 틈으로 용암이 빛남' },
+  { id: 'galaxy', name: '은하', price: 8, desc: '성운이 소용돌이치는 우주 주사위' },
+  { id: 'rainbow', name: '무지개 홀로', price: 10, desc: '색이 계속 변하는 홀로그램' },
+];
+const SKIN_BY = Object.fromEntries(SKINS.map(s => [s.id, s]));
+const store = { get(k, d) { try { const v = localStorage.getItem('dd_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return store.mem[k] ?? d; } }, set(k, v) { store.mem[k] = v; try { localStorage.setItem('dd_' + k, JSON.stringify(v)); } catch (e) {} }, mem: {} };
+const Wallet = {
+  get coins() { return store.get('coins', 0); }, set coins(v) { store.set('coins', v); },
+  get wins() { return store.get('wins', 0); }, set wins(v) { store.set('wins', v); },
+  get owned() { return store.get('skins', ['classic']); }, set owned(v) { store.set('skins', v); },
+  get skin() { const s_ = store.get('skin', 'classic'); return SKIN_BY[s_] ? s_ : 'classic'; }, set skin(v) { store.set('skin', v); },
+};
+const rnd01 = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+function skinCanvas(skin, n, emissive) {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), R_ = rnd01(n * 977 + skin.length * 31);
+  const fill = (col) => { g.fillStyle = col; g.fillRect(0, 0, 256, 256); };
+  if (emissive) fill('#000');
+  else switch (skin) {
+    case 'obsidian': { fill('#0d0d10'); const gr = g.createLinearGradient(0, 0, 256, 256); gr.addColorStop(0, 'rgba(120,120,150,.25)'); gr.addColorStop(.5, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(80,60,120,.2)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); break; }
+    case 'marble': { fill('#f4f2ee'); for (let k = 0; k < 9; k++) { g.strokeStyle = `rgba(110,110,120,${.15 + R_() * .35})`; g.lineWidth = R_() * 3 + .6; g.beginPath(); let x = R_() * 256, y = 0; g.moveTo(x, y); for (let j = 0; j < 8; j++) { x += (R_() - .5) * 70; y += 36; g.lineTo(x, y); } g.stroke(); } break; }
+    case 'jade': { fill('#2f9a6a'); for (let k = 0; k < 40; k++) { const x = R_() * 256, y = R_() * 256, r = R_() * 50 + 10, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${R_() < .5 ? '190,240,200' : '20,90,60'},.35)`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); } break; }
+    case 'candy': { fill('#fff4f8'); g.fillStyle = '#ff9cc2'; for (let k = -256; k < 512; k += 44) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k + 22, 0); g.lineTo(k + 22 - 256, 256); g.lineTo(k - 256, 256); g.fill(); } break; }
+    case 'wood': { fill('#c58a4d'); for (let y = 0; y < 256; y += 3) { g.strokeStyle = `rgba(110,60,25,${.12 + .12 * Math.sin(y * .11 + n) ** 2})`; g.lineWidth = 2; g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= 256; x += 32) g.lineTo(x, y + Math.sin(x * .03 + y * .05) * 5); g.stroke(); } break; }
+    case 'pixel': { for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { g.fillStyle = (x + y) % 2 ? '#6cd4ff' : '#4fb8f0'; g.fillRect(x * 32, y * 32, 32, 32); } g.strokeStyle = '#1a3a6a'; g.lineWidth = 12; g.strokeRect(6, 6, 244, 244); break; }
+    case 'neon': { fill('#0b0b18'); g.strokeStyle = 'rgba(77,232,255,.15)'; g.lineWidth = 1; for (let k = 0; k <= 256; k += 32) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k, 256); g.moveTo(0, k); g.lineTo(256, k); g.stroke(); } break; }
+    case 'ice': { fill('#cfeeff'); for (let k = 0; k < 7; k++) { g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 1.5; g.beginPath(); let x = R_() * 256, y = R_() * 256; g.moveTo(x, y); for (let j = 0; j < 5; j++) { x += (R_() - .5) * 90; y += (R_() - .5) * 90; g.lineTo(x, y); } g.stroke(); } break; }
+    case 'crystal': { fill('#f2f8ff'); break; }
+    case 'gold': { const gr = g.createLinearGradient(0, 0, 256, 256); gr.addColorStop(0, '#fff1b0'); gr.addColorStop(.35, '#d4a017'); gr.addColorStop(.6, '#ffe27a'); gr.addColorStop(1, '#9a6b00'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); break; }
+    case 'lava': { fill('#1a0d0a'); break; }
+    case 'galaxy': { fill('#0a0820'); for (const [col, x, y] of [['#5a2a9a', 70, 90], ['#1a5aa8', 180, 170], ['#a82a6a', 160, 60]]) { const gr = g.createRadialGradient(x, y, 0, x, y, 120); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); } for (let k = 0; k < 120; k++) { g.fillStyle = `rgba(255,255,255,${R_()})`; g.fillRect(R_() * 256, R_() * 256, 1.5, 1.5); } break; }
+    case 'rainbow': { const gr = g.createLinearGradient(0, 0, 256, 256); ['#ffd6f0', '#d6f0ff', '#e0ffd6', '#fff3c4', '#ead6ff'].forEach((c2, i) => gr.addColorStop(i / 4, c2)); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); break; }
+  }
+  // 용암 균열
+  if (skin === 'lava') { g.strokeStyle = emissive ? '#ff7a1a' : '#ff5a00'; g.lineWidth = 4; g.shadowColor = '#ff8a3d'; g.shadowBlur = emissive ? 14 : 0; for (let k = 0; k < 8; k++) { g.beginPath(); let x = R_() * 256, y = R_() * 256; g.moveTo(x, y); for (let j = 0; j < 4; j++) { x += (R_() - .5) * 110; y += (R_() - .5) * 110; g.lineTo(x, y); } g.stroke(); } g.shadowBlur = 0; }
+  // 눈
+  const PIP = { obsidian: '#e9c46a', marble: '#1b1b1b', jade: '#f3f0e0', candy: '#ff3d7f', wood: '#3b2412', pixel: '#0b1a3a', neon: '#4de8ff', ice: '#ffffff', crystal: '#8fb8ff', gold: '#5a3a00', lava: '#ffb347', galaxy: '#ffffff', rainbow: '#7a4cff' }[skin];
+  const glowing = ['neon', 'lava', 'galaxy'].includes(skin);
+  if (emissive && !glowing) return null;
+  const r = n === 1 ? 40 : 21;
+  for (const [x, y] of PIPS[n]) {
+    const cx = x * 256, cy = y * 256;
+    g.fillStyle = PIP; if (glowing) { g.shadowColor = PIP; g.shadowBlur = 18; }
+    if (skin === 'pixel') { const sz = n === 1 ? 64 : 34; g.fillRect(Math.round((cx - sz / 2) / 8) * 8, Math.round((cy - sz / 2) / 8) * 8, sz, sz); }
+    else if (skin === 'galaxy') { star_(g, cx, cy, r * 1.15, PIP); }
+    else { g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill(); if (!glowing && !emissive) { const sh = g.createRadialGradient(cx + r * .25, cy + r * .25, r * .2, cx, cy, r); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.3)'); g.fillStyle = sh; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill(); } }
+    g.shadowBlur = 0;
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function star_(g, x, y, r, col) { g.fillStyle = col; g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * .45 : r; g[k ? 'lineTo' : 'moveTo'](x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.fill(); }
+const SKIN_MAT = { obsidian: { rough: .08, metal: .3, cc: 1 }, marble: { rough: .3, metal: 0, cc: .8 }, jade: { rough: .2, metal: 0, cc: 1, trans: .25 }, candy: { rough: .25, metal: 0, cc: 1 }, wood: { rough: .75, metal: 0, cc: .1 }, pixel: { rough: .6, metal: 0, cc: .2 }, neon: { rough: .3, metal: .2, cc: 1, emi: 2.2 }, ice: { rough: .1, metal: 0, cc: 1, trans: .55 }, crystal: { rough: .02, metal: 0, cc: 1, trans: .92 }, gold: { rough: .18, metal: 1, cc: .6 }, lava: { rough: .8, metal: 0, cc: .2, emi: 2.5 }, galaxy: { rough: .15, metal: .2, cc: 1, emi: 1.6 }, rainbow: { rough: .15, metal: .4, cc: 1 } };
+const skinMatCache = {}, rainbowMats = [];
+function skinMats(skin, seat) {
+  if (!SKIN_BY[skin] || skin === 'classic') return makeMats(STYLES[seat]);
+  if (skinMatCache[skin]) return skinMatCache[skin];
+  const P = SKIN_MAT[skin];
+  const mats = FACE_OF_GROUP.map(n => {
+    const em = P.emi ? skinCanvas(skin, n, true) : null;
+    const m = new THREE.MeshPhysicalMaterial({ map: skinCanvas(skin, n, false), bumpMap: faceTex(n, STYLES[0], true), bumpScale: skin === 'pixel' ? 0 : 2, roughness: P.rough, metalness: P.metal, clearcoat: P.cc, clearcoatRoughness: .1,
+      transmission: P.trans || 0, thickness: P.trans ? 1.2 : 0, ior: 1.5, emissive: em ? 0xffffff : 0x000000, emissiveMap: em, emissiveIntensity: P.emi || 0 });
+    if (skin === 'rainbow') rainbowMats.push(m);
+    return m;
+  });
+  return (skinMatCache[skin] = mats);
+}
+function applySkin(seat, skin) {
+  const mats = skinMats(skin, seat), set = sets[seat]; set.skin = skin;
+  set.dice.forEach(d => { const wasBase = d.mesh.material === d.mats; d.mats = mats; if (wasBase && !d.boost) d.mesh.material = mats; });
+}
+function rainbowStep(t) { rainbowMats.forEach((m, i) => m.color.setHSL((t * .12 + i * .04) % 1, .7, .78)); }
+// 스킨 미리보기 그림 (5의 면)
+const thumbCache = {};
+function skinThumb(id) { if (thumbCache[id]) return thumbCache[id]; let url; if (id === 'classic') { const t = faceTex(5, STYLES[0], false); url = t.image.toDataURL(); } else url = skinCanvas(id, 5, false).image.toDataURL(); return (thumbCache[id] = url); }
+function renderShop() {
+  $('coinTxt').textContent = Wallet.coins; $('winTxt').textContent = Wallet.wins;
+  const owned = Wallet.owned, cur = Wallet.skin;
+  $('skinGrid').innerHTML = SKINS.map(s_ => {
+    const has = owned.includes(s_.id), on = cur === s_.id, can = Wallet.coins >= s_.price;
+    return `<button class="sk${on ? ' on' : ''}${has ? ' has' : ''}" data-id="${s_.id}"><span class="cube"><i style="background-image:url(${skinThumb(s_.id)})"></i><i style="background-image:url(${skinThumb(s_.id)})"></i></span><b>${s_.name}</b><small>${s_.desc}</small><em>${on ? '장착 중' : has ? '장착하기' : s_.price ? `🏆 ${s_.price}승 ${can ? '구매' : ''}` : '무료'}</em></button>`;
+  }).join('');
+  $('skinBtn').textContent = `🎲 주사위 스킨 · 🏆 ${Wallet.coins}`;
+}
+function previewSkin(id) { applySkin(0, id); applySkin(1, id); }
 
 // ───────────── 포즈 유틸 ─────────────
 const tq = new THREE.Quaternion(), tv = new THREE.Vector3(), tv2 = new THREE.Vector3();
@@ -973,15 +1105,16 @@ function frame(now) {
     }
     if (set.state === 'flying' || set.state === 'remote' || set.state === 'held') { fx += p.x; fz += p.z; fn++; }
   }
-  confStep(dt); partStep(dt); fxStep(dt); voidStep(dt, t);
+  confStep(dt); partStep(dt); fxStep(dt); voidStep(dt, t); if (rainbowMats.length) rainbowStep(t);
 
   // 카메라: 주사위 쪽으로 살짝 따라가고, 충돌 시 흔들림
   const ft = fn ? tv.set(camTarget.x + fx / fn * .18, 0, camTarget.z + fz / fn * .14) : tv.copy(camTarget);
   camFocus.lerp(ft, 1 - Math.exp(-dt * 3));
   camShake *= Math.exp(-dt * 7);
+  if (CINE.on) { camera.position.copy(CINE.cam); if (camShake > .002) camera.position.add(tv2.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(camShake)); camera.fov = CINE.fov - DIR.fov; camera.updateProjectionMatrix(); camera.lookAt(CINE.look); } else {
   camera.position.copy(camBase).add(tv2.set((camFocus.x - camTarget.x) * .6, 0, (camFocus.z - camTarget.z) * .4));
   if (camShake > .002) camera.position.add(tv2.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(camShake));
-  camera.lookAt(camFocus);
+  camera.lookAt(camFocus); }
 
   if (G.phase === 'game') $('power').querySelector('i').style.width = (meSet().energy * 100).toFixed(0) + '%';
   // 최적화: 움직이는 게 없으면 그림자 갱신·렌더링을 줄임
@@ -1427,13 +1560,136 @@ const ART = {
   swap: sv(`<rect x="14" y="18" width="28" height="40" rx="4" fill="#ffd84d" stroke="#c98a00" stroke-width="3" transform="rotate(-12 28 38)"/><rect x="58" y="18" width="28" height="40" rx="4" fill="#d7b0ff" stroke="#8b3fd9" stroke-width="3" transform="rotate(12 72 38)"/><path d="M34 70 Q50 80 66 70" stroke="#3d1470" stroke-width="3" fill="none"/><polygon points="66,64 72,72 62,74" fill="#3d1470"/><path d="M66 8 Q50 -2 34 8" stroke="#3d1470" stroke-width="3" fill="none"/><polygon points="34,2 28,10 38,12" fill="#3d1470"/>`),
   dragon: sv(`<path d="M10 56 Q20 30 44 30 Q52 18 64 22 L70 14 L72 26 Q84 30 86 42 L74 44 Q66 52 50 50 Q34 56 26 66 Z" fill="#8b3fd9" stroke="#3d1470" stroke-width="2"/><circle cx="70" cy="32" r="3" fill="#ffd84d"/><path d="M86 42 Q92 50 98 46 M86 42 Q94 56 98 58" stroke="#ff8a3d" stroke-width="5" fill="none" stroke-linecap="round"/>`),
   judgment: sv(`<path d="M50 10 V70 M30 70 H70" stroke="#3d1470" stroke-width="5"/><path d="M18 26 H82" stroke="#3d1470" stroke-width="4"/><path d="M18 26 L10 46 H26 Z M82 26 L74 46 H90 Z" fill="#ffd84d" stroke="#c98a00" stroke-width="2"/><circle cx="50" cy="10" r="5" fill="#ffd84d"/>`),
+  mimic: sv(`<ellipse cx="34" cy="40" rx="20" ry="24" fill="#ffd84d" stroke="#8a5a00" stroke-width="3"/><ellipse cx="66" cy="40" rx="20" ry="24" fill="#dfe3ea" stroke="#5a6478" stroke-width="3" stroke-dasharray="5 3"/><circle cx="28" cy="36" r="3" fill="#2a1036"/><circle cx="40" cy="36" r="3" fill="#2a1036"/><circle cx="60" cy="36" r="3" fill="#5a6478"/><circle cx="72" cy="36" r="3" fill="#5a6478"/><path d="M28 50 Q34 55 40 50 M60 50 Q66 55 72 50" stroke="#2a1036" stroke-width="2.5" fill="none"/>`),
+  tax: sv(`<rect x="22" y="16" width="56" height="50" rx="6" fill="#fff6cf" stroke="#c98a00" stroke-width="3"/><path d="M30 28 H70 M30 38 H60" stroke="#c98a00" stroke-width="3"/>${star(40, 54, 7, '#ffd84d')}${star(56, 54, 7, '#ffd84d')}<circle cx="74" cy="62" r="11" fill="#e0103a"/><text x="74" y="67" font-size="13" font-weight="900" text-anchor="middle" fill="#fff">-3</text>`),
+  meteorite: sv(`<path d="M6 6 L52 46" stroke="#ff8a3d" stroke-width="12" stroke-linecap="round" opacity=".55"/><polygon points="50,34 66,30 76,42 70,58 54,60 44,48" fill="#6a5a50" stroke="#2a1a10" stroke-width="2"/><circle cx="58" cy="44" r="3" fill="#3a2a20"/><circle cx="66" cy="50" r="2" fill="#3a2a20"/><text x="84" y="76" font-size="14" font-weight="900" text-anchor="middle" fill="#0b6e4a">+12</text>`),
+  twin: sv(`${star(32, 38, 20, '#19b37a')}${star(68, 38, 20, '#7dffcb')}<circle cx="50" cy="38" r="4" fill="#fff"/><path d="M32 66 Q50 76 68 66" stroke="#0b6e4a" stroke-width="3" fill="none"/>`),
+  seal: sv(`${[0, 1, 2, 3, 4].map(k => `<ellipse cx="${14 + k * 18}" cy="${30 + (k % 2) * 6}" rx="10" ry="7" fill="none" stroke="#5a6478" stroke-width="4"/>`).join('')}<rect x="34" y="40" width="32" height="30" rx="5" fill="#e0103a"/><path d="M42 40 V32 A8 8 0 0 1 58 32 V40" stroke="#e0103a" stroke-width="5" fill="none"/><circle cx="50" cy="54" r="4" fill="#fff"/>`),
+  tsunami: sv(`<path d="M0 60 Q20 30 40 40 Q50 10 70 18 Q90 26 84 44 Q74 34 66 44 Q76 60 100 56 V80 H0 Z" fill="#2f6fe0"/><path d="M40 40 Q50 10 70 18 Q90 26 84 44" fill="none" stroke="#dce9ff" stroke-width="4"/><path d="M0 70 Q25 62 50 70 T100 70" stroke="#9cc2ff" stroke-width="3" fill="none"/>`),
+  phoenix: sv(`<path d="M50 70 Q46 50 30 44 Q14 36 8 18 Q26 26 36 34 Q30 18 36 6 Q44 22 48 34 Q50 20 58 10 Q60 26 56 36 Q68 24 88 22 Q78 38 64 44 Q54 50 50 70 Z" fill="#ff6a00" stroke="#c83200" stroke-width="2"/><path d="M50 66 Q48 52 40 46 Q50 44 56 48 Q52 56 50 66 Z" fill="#ffd84d"/>`),
+  cardstorm: sv(`${[[-25, 20, 18, '#ffd84d'], [10, 50, 22, '#19b37a'], [35, 26, 40, '#2f6fe0'], [-10, 64, 44, '#ff3b5c']].map(([r, x, y, c]) => `<rect x="${x - 10}" y="${y - 14}" width="20" height="28" rx="3" fill="${c}" stroke="#fff" stroke-width="2" transform="rotate(${r} ${x} ${y})"/>`).join('')}<path d="M10 70 Q40 50 30 30 Q60 40 90 10" stroke="#9aa6ba" stroke-width="3" fill="none" stroke-dasharray="4 4"/>`),
+  supernova: sv(`<circle cx="50" cy="40" r="34" fill="#f6ecff"/>${Array.from({ length: 16 }, (_, k) => { const a = k / 16 * 6.283; return `<path d="M${50 + Math.cos(a) * 12} ${40 + Math.sin(a) * 12} L${50 + Math.cos(a) * (k % 2 ? 30 : 38)} ${40 + Math.sin(a) * (k % 2 ? 30 : 38)}" stroke="${k % 2 ? '#ffd84d' : '#8b3fd9'}" stroke-width="4" stroke-linecap="round"/>`; }).join('')}<circle cx="50" cy="40" r="11" fill="#fff"/>`),
+  eclipse: sv(`<rect width="100" height="80" fill="#1a1030"/><circle cx="50" cy="40" r="26" fill="#ffd84d" opacity=".9"/><circle cx="50" cy="40" r="30" fill="none" stroke="#fff3b0" stroke-width="2" opacity=".6"/><circle cx="56" cy="38" r="25" fill="#0a0612"/>${star(16, 14, 3, '#fff')}${star(84, 66, 3, '#fff')}`),
+  timewarp: sv(`<path d="M30 10 H70 L54 40 L70 70 H30 L46 40 Z" fill="#f6ecff" stroke="#8b3fd9" stroke-width="4"/><path d="M36 64 Q50 52 64 64 Z" fill="#d7b0ff"/>${[18, 26, 34].map((r, k) => `<path d="M${50 - r} 40 A${r} ${r} 0 0 1 ${50 + r} 40" fill="none" stroke="#ffd84d" stroke-width="2" opacity="${.9 - k * .25}" transform="rotate(${k * 40} 50 40)"/>`).join('')}`),
+  abyss: sv(`<rect width="100" height="80" fill="#0a0005"/><path d="M30 76 V30 Q50 6 70 30 V76 Z" fill="#14000a" stroke="#ff1f3d" stroke-width="3"/><ellipse cx="50" cy="52" rx="12" ry="18" fill="#000"/>${[0, 1, 2, 3, 4].map(k => `<circle cx="${40 + k * 5}" cy="${48 + (k % 2) * 6}" r="1.6" fill="#ff1f3d"/>`).join('')}<path d="M20 76 Q50 66 80 76" stroke="#4de8ff" stroke-width="2" fill="none"/>`),
+  orbital: sv(`<rect width="100" height="80" fill="#02030a"/>${[[10, 12], [88, 8], [70, 70], [20, 64], [46, 6], [94, 46]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1" fill="#fff"/>`).join('')}<circle cx="80" cy="18" r="9" fill="#fff1c0"/><circle cx="80" cy="18" r="14" fill="#ffb84d" opacity=".25"/><g transform="rotate(-28 40 34)"><ellipse cx="40" cy="34" rx="16" ry="5" fill="none" stroke="#7df9ff" stroke-width="2.5"/><rect x="34" y="28" width="12" height="12" rx="2" fill="#c9d1df"/><rect x="44" y="31" width="22" height="6" rx="2" fill="#2a3142"/><rect x="18" y="31" width="12" height="2" fill="#1d3f8a"/><rect x="50" y="31" width="0" height="0"/></g><path d="M60 26 L30 78" stroke="#bff8ff" stroke-width="5" stroke-linecap="round"/><path d="M60 26 L30 78" stroke="#7df9ff" stroke-width="11" stroke-linecap="round" opacity=".35"/><circle cx="30" cy="76" r="7" fill="#fff" opacity=".9"/>`, glow('#7df9ff')),
   pact: sv(`<polygon points="50,6 70,34 50,62 30,34" fill="#8a0018" stroke="#ff1f3d" stroke-width="2"/><ellipse cx="50" cy="34" rx="30" ry="9" fill="none" stroke="#ffd84d" stroke-width="2"/><path d="M42 28 L48 30 M58 28 L52 30" stroke="#4de8ff" stroke-width="3"/><path d="M18 70 Q30 58 44 66 L56 66 Q70 58 82 70" stroke="#4de8ff" stroke-width="5" fill="none" stroke-linecap="round"/>`, glow('#ff1f3d')),
   apocalypse: sv(`<rect width="100" height="80" fill="#1a0008"/>${[[20, 8], [52, 2], [78, 12], [36, 24]].map(([x, y]) => `<path d="M${x - 14} ${y - 10} L${x} ${y}" stroke="#ff8a3d" stroke-width="5" stroke-linecap="round" opacity=".7"/><circle cx="${x}" cy="${y}" r="5" fill="#ffd84d"/>`).join('')}<path d="M0 64 L20 56 L36 66 L58 54 L78 64 L100 58 V80 H0 Z" fill="#3a0a10"/><circle cx="50" cy="60" r="10" fill="#ff3b5c" opacity=".7"/>`),
 };
 
+// ───────────── 81★ 오비탈 캐논: 우주 + 궤도 포대 (오리지널 디자인) ─────────────
+const CINE = { on: false, cam: new THREE.Vector3(), look: new THREE.Vector3(), fov: 38 };
+const SPACE = new THREE.Group(); SPACE.visible = false; scene.add(SPACE);
+const STAR_POS = new THREE.Vector3(60, 46, -170);
+{
+  // 별 하늘: 큰 구 안쪽에 별 텍스처
+  const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const g = c.getContext('2d');
+  g.fillStyle = '#02030a'; g.fillRect(0, 0, 2048, 1024);
+  for (const [x, y, r, col] of [[500, 380, 420, '#3a1a6a'], [1450, 600, 520, '#0d3a6a'], [1100, 250, 300, '#6a1a3a']]) { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col + 'aa'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 2048, 1024); }
+  for (let k = 0; k < 2600; k++) { const a = Math.random(); g.fillStyle = `rgba(${200 + Math.random() * 55 | 0},${200 + Math.random() * 55 | 0},255,${a})`; const s_ = Math.random() < .03 ? 2.4 : Math.random() * 1.3 + .3; g.fillRect(Math.random() * 2048, Math.random() * 1024, s_, s_); }
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
+  SPACE.add(new THREE.Mesh(new THREE.SphereGeometry(380, 48, 24), new THREE.MeshBasicMaterial({ map: tx, side: THREE.BackSide, depthWrite: false, fog: false })));
+}
+// 확대할 별
+const starTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.15, '#fff6d0'); gr.addColorStop(.35, 'rgba(255,190,90,.6)'); gr.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); })();
+const bigStar = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, transparent: true, depthWrite: false })); bigStar.position.copy(STAR_POS); bigStar.scale.setScalar(16); SPACE.add(bigStar);
+const starCore = new THREE.Mesh(new THREE.SphereGeometry(3.2, 32, 20), new THREE.MeshBasicMaterial({ color: 0xfff1c0 })); starCore.position.copy(STAR_POS); SPACE.add(starCore);
+// 궤도 포대: 육각 코어 + 회전 고리 + 긴 포신 + 태양광 날개 + 충전 구
+const CANNON_ = new THREE.Group();
+{
+  const metal = new THREE.MeshStandardMaterial({ color: 0xc9d1df, metalness: .85, roughness: .3, emissive: 0x111522 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x2a3142, metalness: .7, roughness: .4 });
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 2.2, 6), metal); core.rotation.x = Math.PI / 2; CANNON_.add(core);
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(.45, .7, 7, 16), dark); barrel.rotation.x = Math.PI / 2; barrel.position.z = 4.4; CANNON_.add(barrel);
+  for (let k = 0; k < 4; k++) { const fin = new THREE.Mesh(new THREE.BoxGeometry(.12, 1.4, 3), metal); fin.position.set(0, 0, 3.2); fin.rotation.z = k * Math.PI / 2; fin.translateY(.9); CANNON_.add(fin); }
+  for (const sx of [-1, 1]) { const wing = new THREE.Mesh(new THREE.BoxGeometry(5, .08, 2), new THREE.MeshStandardMaterial({ color: 0x1d3f8a, metalness: .5, roughness: .3, emissive: 0x0a1a44 })); wing.position.set(sx * 4.2, 0, -.4); CANNON_.add(wing); }
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(2.8, .16, 10, 64), new THREE.MeshBasicMaterial({ color: 0x7df9ff })); ring.name = 'ring'; CANNON_.add(ring);
+  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(3.5, .08, 8, 64), new THREE.MeshBasicMaterial({ color: 0xffd84d })); ring2.name = 'ring2'; ring2.rotation.x = .6; CANNON_.add(ring2);
+  const orb = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.MeshBasicMaterial({ color: 0xbff8ff, transparent: true, opacity: .95 })); orb.name = 'orb'; orb.position.z = 8.2; orb.scale.setScalar(.05); CANNON_.add(orb);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, color: 0x7df9ff, transparent: true, depthWrite: false })); halo.name = 'halo'; halo.position.z = 8.2; halo.scale.setScalar(.1); CANNON_.add(halo);
+}
+CANNON_.position.copy(STAR_POS).add(new THREE.Vector3(-14, -6, 40)); CANNON_.lookAt(0, 0, 0); SPACE.add(CANNON_);
+const spaceLight = new THREE.PointLight(0xffe2b0, 3, 0, 0); spaceLight.position.copy(STAR_POS); SPACE.add(spaceLight);
+
+// 화면이 조각나 무너지는 연출 (DOM 타일)
+function endCine() { if (!CINE.on && !SPACE.visible) return; CINE.on = false; SPACE.visible = false; camera.far = 200; camera.updateProjectionMatrix(); document.body.classList.remove('cinehide'); renderer.setClearColor(0xffffff, 1); document.body.style.background = '#fff'; ground.material.opacity = .15; }
+function shatterScreen(color = '#ffffff') {
+  const ov = document.createElement('div'); ov.id = 'shatter'; document.body.appendChild(ov);
+  const cols = innerWidth < 600 ? 6 : 10, rows = Math.ceil(cols * innerHeight / innerWidth), w = innerWidth / cols, h = innerHeight / rows;
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    const t = document.createElement('i'); t.style.cssText = `left:${x * w}px;top:${y * h}px;width:${w + 1}px;height:${h + 1}px;background:${color};animation-delay:${(.15 + (rows - y) * .06 + Math.random() * .25).toFixed(2)}s;--rx:${rand(-90, 90).toFixed(0)}deg;--ry:${rand(-120, 120).toFixed(0)}deg;--dx:${rand(-120, 120).toFixed(0)}px`;
+    ov.appendChild(t);
+  }
+  setTimeout(() => ov.remove(), 2600);
+}
+async function orbitalSequence(d) {
+  const tSet = sets[1 - d.seat], tp = setCenter(tSet);
+  SCR.bars(14000); SFX.evil(3); SFX.riser(1.4); SCR.shake(.4);
+  // 1) 하늘이 무너지고 우주가 드러남
+  document.body.classList.add('cinehide'); shatterScreen('#ffffff'); SFX.shatter(); setTimeout(SFX.shatter, 400);
+  await wait(150);
+  SPACE.visible = true; camera.far = 900; camera.updateProjectionMatrix();
+  renderer.setClearColor(0x02030a, 1); document.body.style.background = '#02030a'; ground.material.opacity = .05;
+  CINE.on = true; CINE.cam.copy(camera.position); CINE.look.copy(camFocus); CINE.fov = 38;
+  await wait(1300);
+  // 2) 별 하나를 향해 엄청나게 확대
+  typeBubble2('궤도 포격 좌표 고정…', 1600);
+  const c0 = camera.position.clone(), l0 = camFocus.clone();
+  SFX.whoosh(); voice('sine', 80, 400, .2, 2, 0, .6);
+  for (let k = 0; k <= 60; k++) { const e = k / 60, ee = e * e * (3 - 2 * e); CINE.look.lerpVectors(l0, STAR_POS, ee); CINE.fov = 38 - ee * 30; await wait(22); }
+  for (let k = 0; k <= 40; k++) { const e = k / 40, ee = e * e; CINE.cam.lerpVectors(c0, STAR_POS.clone().add(new THREE.Vector3(-10, -2, 70)), ee); bigStar.scale.setScalar(16 + ee * 30); await wait(22); }
+  SCR.flash('#fff6d0', .5);
+  // 3) 별 궤도의 포대가 충전 — 마지막까지 쥐어짜냄
+  const camOrbit = CANNON_.position.clone().add(new THREE.Vector3(15, 6, -11));
+  CINE.cam.copy(camOrbit); CINE.look.copy(CANNON_.position); CINE.fov = 40; SCR.zoom(8);
+  const orb = CANNON_.getObjectByName('orb'), halo = CANNON_.getObjectByName('halo'), ring = CANNON_.getObjectByName('ring'), ring2 = CANNON_.getObjectByName('ring2');
+  const muzzle = new THREE.Vector3(); orb.getWorldPosition(muzzle);
+  typeBubble2('에너지 충전 중…', 2400);
+  SFX.riser(3); voice('sawtooth', 60, 900, .12, 3.2, 0, .5, 2500); voice('square', 30, 240, .08, 3.2, 0, .3, 800);
+  const T = 3.2;
+  for (let k = 0; k <= 80; k++) {
+    const e = k / 80;
+    orb.scale.setScalar(.05 + e * e * 1.8); halo.scale.setScalar(.1 + e * e * 14);
+    ring.rotation.z += .05 + e * .6; ring2.rotation.y += .04 + e * .5;
+    CANNON_.position.x += Math.sin(k * 2.7) * .02 * e; // 떨림
+    if (k % 2 === 0) emit({ pos: muzzle.clone().add(new THREE.Vector3(rand(-9, 9), rand(-9, 9), rand(-9, 9))), n: 6, colors: ['#7df9ff', '#ffffff', '#b48cff', '#ffd84d'], speed: 0, to: muzzle, home: 4 + e * 6, life: 1.2, size: .5, spark: .7 });
+    SCR.shake(.15 + e * .7);
+    if (e > .8 && k % 3 === 0) { SCR.flash(k % 6 ? '#ff3b5c' : '#7df9ff', .25); orb.material.color.set(k % 6 ? 0xff8fa3 : 0xbff8ff); SCR.glitch(120); }
+    await wait(T * 1000 / 80);
+  }
+  // 마지막 한 방울: 정적
+  SCR.stop(420); SCR.slow(.25, 700); voice('sine', 1800, 3600, .12, .4, 0, .8);
+  typeBubble2('발사!', 900);
+  await wait(450);
+  // 4) 발사 → 테이블로 컷
+  SFX.boom(1.4); SFX.thunder(); SCR.flash('#ffffff', 1);
+  const beamFx = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 60, 24, 1, true), basic(0xbff8ff, .9));
+  beamFx.position.copy(muzzle); beamFx.quaternion.copy(CANNON_.quaternion); beamFx.rotateX(Math.PI / 2); beamFx.translateY(30);
+  addFx(beamFx, t => { if (t > .35) return false; beamFx.scale.x = beamFx.scale.z = 1 + t * 6; beamFx.material.opacity = .9 * (1 - t / .35); });
+  await wait(300);
+  CINE.on = false; SPACE.visible = false; camera.far = 200; DIR.fov = 0; camera.updateProjectionMatrix();
+  renderer.setClearColor(0x02030a, 1);
+  const target = new THREE.Vector3(tp.x, 0, tp.z);
+  const beam = new THREE.Group();
+  beam.add(new THREE.Mesh(new THREE.CylinderGeometry(.8, .8, 80, 32, 1, true), basic(0xffffff, 1)));
+  beam.add(new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 80, 32, 1, true), basic(0x7df9ff, .55)));
+  beam.add(new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, 80, 32, 1, true), basic(0xb48cff, .25)));
+  beam.position.set(target.x, 40, target.z); beam.scale.set(.1, 1, .1);
+  addFx(beam, t => { const k = t / 2.2; if (k >= 1) return false; const s = k < .1 ? k / .1 : 1 - Math.max(0, k - .7) / .3; beam.scale.set(s * (1 + Math.sin(t * 60) * .08), 1, s * (1 + Math.sin(t * 60) * .08)); beam.rotation.y += .2; });
+  SCR.stop(200); SCR.zoom(18); SCR.shake(1.6); SCR.glitch(700); SCR.gray(1600, .6); SCR.slow(.4, 1400); buzz(400);
+  for (let k = 0; k < 6; k++) setTimeout(() => { shockwave(target, ['#ffffff', '#7df9ff', '#b48cff'][k % 3], 6 + k * 3.5, 1.2); emit({ pos: new THREE.Vector3(target.x, .5, target.z), n: 90, colors: ['#7df9ff', '#ffffff', '#b48cff', '#ffd84d', '#ff3b5c'], speed: 18, up: 8, life: 1.6, size: .4, spark: .5 }); SCR.shake(1.2); }, k * 180);
+  SFX.boom(1.5); setTimeout(() => SFX.boom(1.2), 300); SFX.shatter(); noise(.9, 80, .6, 2.2, 'lowpass');
+  // 맵 복구
+  setTimeout(() => { renderer.setClearColor(0xffffff, 1); document.body.style.background = '#fff'; ground.material.opacity = .15; SCR.flash('#ffffff', .8); }, 1400);
+  await wait(900);
+  document.body.classList.remove('cinehide');
+  await playSteps(d.steps);
+  await wait(500);
+}
+
 // ───────────── 카드 UI ─────────────
 const CARD = Rules.BY_ID;
-const RARITY = ['커먼', '레어', '에픽', '레전드', '신화'], RSYM = ['●', '◆', '◆◆', '★', '✦'];
+const RARITY = ['커먼', '레어', '에픽', '레전드', '신화', '초월'], RSYM = ['●', '◆', '◆◆', '★', '✦', '✹'];
 const cardKind = c => c.chain || c.id === 'swap' ? '특수' : c.opp ? (c.self ? '공격·강화' : '저주') : c.late ? '변환' : c.self ? '강화' : '특수';
 const cardNo = id => String(Rules.CARDS.findIndex(c => c.id === id) + 1).padStart(3, '0');
 function cardFace(id) {
@@ -1475,7 +1731,7 @@ function useCard(id) {
   initAudio();
   if (id == null) id = G.cards[G.mySeat][0];
   if (!id) return toast('가진 카드가 없어요');
-  if (!canCard(id)) { if (G.silenced[G.mySeat]) toast('거울 반사로 봉인됐어요'); else if (G.anim) toast('카드 연출이 끝나면 다음 카드를 쓸 수 있어요'); else if (G.turn === G.mySeat) toast('던지기 전에만 쓸 수 있어요'); return; }
+  if (!canCard(id)) { if (G.silenced[G.mySeat]) toast('봉인되어 카드를 쓸 수 없어요'); else if (G.anim) toast('카드 연출이 끝나면 다음 카드를 쓸 수 있어요'); else if (G.turn === G.mySeat) toast('던지기 전에만 쓸 수 있어요'); return; }
   // 누르는 즉시 손패에서 빼서 '이미 쓴 카드가 남아 있는' 일이 없게 함 (서버가 거절하면 되돌림)
   const inv = G.cards[G.mySeat], k = inv.indexOf(id);
   if (k >= 0) { inv.splice(k, 1); G.pending.push(id); handKey = ''; updateCard(); }
@@ -1568,7 +1824,12 @@ function cardFx(id, seat) {
     case 'balloon': for (let k = 0; k < 5; k++) at(k * 140, () => { const p = new THREE.Vector3(me.x + rand(-2, 2), 1.5 + rand(0, 2), me.z + rand(-1, 1)); emit({ pos: p, n: 25, colors: [['#ff3b5c', '#3b82f6', '#2fd27a', '#ffb800'][k % 4], '#ffffff'], speed: 6, life: .7, size: .25 }); nz(.4, 2500, .08, 'highpass', 1, 0, 0, .2); voice('sine', 600, 200, .12, .12, 0, .2); }); break;
     case 'hammer': { const hm = new THREE.Mesh(new THREE.BoxGeometry(1.4, .7, .7), basic(0xff3b5c, 1)); hm.position.set(op.x, 6, op.z); addFx(hm, t => { const k = t / .5; if (k >= 1) { shockwave(og, '#ff3b5c', 4, .5); emit({ pos: og, n: 50, colors: ['#ff3b5c', '#ffd84d', '#fff'], speed: 8, up: 3, life: .8 }); SCR.stop(150); SCR.shake(.7); voice('square', 900, 120, .25, .2, 0, .3); nz(.4, 1500, .15, 'bandpass', 1, 0, 0, .2); return false; } hm.position.y = 6 - k * k * 5.6; hm.rotation.z = -k * 1.5; }); break; }
     case 'rain': SFX.wind(1); for (let k = 0; k < 12; k++) at(k * 70, () => { emit({ pos: new THREE.Vector3(me.x + rand(-2.5, 2.5), 8, me.z + rand(-1.5, 1.5)), n: 3, colors: ['#ffffff', '#dfe3ea'], speed: .5, vel: new THREE.Vector3(0, -12, 0), grav: -10, life: .9, size: .55 }); voice('triangle', rand(1800, 2600), 0, .05, .05, .55, .2); }); break;
-    case 'pact': case 'apocalypse': break;
+    case 'tsunami': { SFX.wind(1.5); nz(.6, 300, 1.4, 'lowpass', .7, 0, 120, .6); const wv = new THREE.Mesh(new THREE.BoxGeometry(14, 3, .8), basic(0x2f6fe0, .7)); wv.position.set(0, 1.5, me.z); addFx(wv, t => { const k = t / 1.2; if (k >= 1) return false; wv.position.z = me.z + (op.z - me.z) * k; wv.scale.y = 1 + Math.sin(k * Math.PI) * .8; wv.material.opacity = .7 * (1 - k * .5); if (Math.random() < .6) emit({ pos: new THREE.Vector3(rand(-6, 6), 3, wv.position.z), n: 4, colors: ['#dce9ff', '#9cc2ff', '#ffffff'], speed: 3, up: 4, life: .8, dust: true }); }); at(1100, () => { shockwave(og, '#9cc2ff', 6); SCR.shake(.8); SCR.stop(100); }); break; }
+    case 'phoenix': SCR.vignette(1800, 'rgba(200,60,0,.55)'); SFX.fire(1.6); pillar(ground, '#ff6a00', 1.6, 1.4); for (let k = 0; k < 10; k++) at(k * 90, () => emit({ pos: new THREE.Vector3(me.x + rand(-1, 1), .5, me.z + rand(-1, 1)), n: 14, colors: ['#ff6a00', '#ffd84d', '#ff3b00', '#fff3b0'], speed: 2, up: 9, grav: 2, drag: .7, life: 1.4, size: .45, spark: .3 })); at(800, () => { SCR.flash('#ffb84d', .45); SFX.chime(988); }); break;
+    case 'cardstorm': { SFX.wind(1.4); for (let k = 0; k < 12; k++) at(k * 60, () => { const el = document.createElement('div'); el.className = 'flycard'; el.style.setProperty('--x', rand(-45, 45) + 'vw'); el.style.setProperty('--r', rand(-720, 720) + 'deg'); el.style.background = ['#ffd84d', '#19b37a', '#2f6fe0', '#8b3fd9', '#ff3b5c'][k % 5]; document.body.appendChild(el); setTimeout(() => el.remove(), 1300); voice('triangle', 1200 + k * 60, 0, .05, .06, 0, .3); }); at(800, () => SFX.chime(1175)); break; }
+    case 'supernova': { SCR.gray(1800, .7); SCR.slow(.4, 1300); SFX.riser(1); const sn = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), basic(0xffffff, 1)); sn.position.set(me.x, 2, me.z); addFx(sn, t => { const k = t / 1.4; if (k >= 1) return false; sn.scale.setScalar(.2 + k * 9); sn.material.opacity = 1 - k; sn.material.color.setHSL(.78 - k * .2, .9, .8); }); at(1000, () => { SCR.flash('#ffffff', .9); SCR.stop(160); SCR.zoom(12); shockwave(ground, '#8b3fd9', 10, 1.1); SFX.boom(1.1); emit({ pos: me, n: 150, colors: ['#ffffff', '#ffd84d', '#8b3fd9', '#d7b0ff'], speed: 16, up: 4, life: 1.4, spark: .6 }); }); break; }
+    case 'eclipse': { SCR.vignette(2200, 'rgba(0,0,0,.85)'); SCR.gray(2000, .5); SFX.choir(2.2, 146); const s0 = sun.intensity; addFx(new THREE.Object3D(), t => { const k = t / 2.2; if (k >= 1) { sun.intensity = s0; return false; } sun.intensity = s0 * (1 - Math.sin(k * Math.PI) * .85); }); at(900, () => { spinRing(og, ['#ffd84d', '#fff3b0'], 1.2, 2.6); shockwave(og, '#ffd84d', 5); SCR.flash('#ffd84d', .3); }); break; }
+    case 'pact': case 'apocalypse': case 'orbital': break;
     case 'chain': SCR.flash('#ffffff', .5); SCR.stutter(5, 110); ['#ff3b5c', '#ffb800', '#2fd27a', '#3b82f6', '#a855f7'].forEach((cc, k) => at(k * 110, () => { pillar(ground.clone().add(new THREE.Vector3(rand(-2, 2), 0, rand(-1.5, 1.5))), cc, .9, .5); voice('square', 523 * 2 ** (k / 5), 0, .1, .25, 0, .5); })); break;
   }
   SCR.shake(.25 + c.t * .1);
@@ -1755,13 +2016,18 @@ function showOver(d) {
   $('overSub').textContent = win ? '주사위의 신이 함께했어요' : '다음 판엔 더 세게 흔들어 보세요';
   $('rematchBtn').disabled = false; $('rematchBtn').textContent = '🔁 재대결';
   show('overOv', true);
-  if (win) { burst(new THREE.Vector3(0, 1, 0)); winJingle(); }
+  if (win) {
+    burst(new THREE.Vector3(0, 1, 0)); winJingle();
+    if (!G.awarded) { G.awarded = true; Wallet.coins = Wallet.coins + 1; Wallet.wins = Wallet.wins + 1; }
+    $('overSub').textContent = `🏆 +1승! 보유 ${Wallet.coins}승 — 로비의 '주사위 스킨'에서 스킨을 살 수 있어요`;
+  }
 }
 
 // 서버/로컬 공용 이벤트 핸들러
 const Hn = {
   start(d) {
-    G.token++; G.phase = 'game'; G.mySeat = d.seat; G.names = d.names; G.scores = d.scores; G.target = d.target; G.round = d.round; G.turn = -1; G.cards = d.cards.map(a => a.slice()); G.pending = []; G.stars = d.stars.slice(); G.earned = (d.earned || [0, 0]).slice(); G.used = [0, 0]; G.silenced = [0, 0]; G.d4 = [0, 0]; G.anim = 0; handKey = ''; endVoid();
+    const sk_ = d.skins || ['classic', 'classic']; applySkin(0, sk_[0]); applySkin(1, sk_[1]);
+    G.token++; G.phase = 'game'; G.mySeat = d.seat; G.names = d.names; G.scores = d.scores; G.target = d.target; G.round = d.round; G.turn = -1; G.awarded = false; G.cards = d.cards.map(a => a.slice()); G.pending = []; G.stars = d.stars.slice(); G.earned = (d.earned || [0, 0]).slice(); G.used = [0, 0]; G.silenced = [0, 0]; G.d4 = [0, 0]; G.anim = 0; handKey = ''; endVoid();
     queue.length = 0;
     ['lobby', 'waitOv', 'overOv'].forEach(id => show(id, false)); show('hud', true);
     clearTable(); setHUD();
@@ -1770,7 +2036,7 @@ const Hn = {
   },
   turn(d) { enqueue(() => handleTurn(d.turn)); },
   round(d) { enqueue(() => showRound(d)); },
-  newRound(d) { enqueue(() => { G.round = d.round; G.used = [0, 0]; G.silenced = [0, 0]; G.d4 = [0, 0]; endVoid(); clearTable(); G.turn = -1; setHUD(); const tk = G.token; setTimeout(() => { if (G.token === tk) handleTurn(d.turn); }, 200); }); },
+  newRound(d) { enqueue(() => { G.round = d.round; G.used = [0, 0]; G.silenced = [0, 0]; G.d4 = [0, 0]; endVoid(); endCine(); clearTable(); G.turn = -1; setHUD(); const tk = G.token; setTimeout(() => { if (G.token === tk) handleTurn(d.turn); }, 200); }); },
   'roll:stream'(d) {
     if (G.phase !== 'game' || !d || !Array.isArray(d.p) || d.p.length !== 14) return;
     const set = oppSet();
@@ -1810,6 +2076,7 @@ const Hn = {
     await wait(600);
     if (c.fx === 'pact') { await wait(700); await pactSequence(d); return; }
     if (c.fx === 'apocalypse') { await wait(400); await apocalypseSequence(d); return; }
+    if (c.fx === 'orbital') { await wait(300); await orbitalSequence(d); return; }
     if (c.fx === 'swap') { setTimeout(() => toast('손패가 뒤바뀌었다!'), 900); }
     cardFx(d.id, d.seat);
     if (d.picks && d.picks.length) for (const id of d.picks) { await wait(700); toast(`연쇄 → ${Rules.TIER_STARS[CARD[id].t]}★ ${CARD[id].name}`); cardFx(id, d.seat); }
@@ -1835,7 +2102,7 @@ class LocalNet {
   pub() { return { scores: this.m.scores.slice(), cards: this.m.cards.map(a => a.slice()), stars: this.m.stars.slice(), earned: this.m.earned.slice() }; }
   start() {
     this.m = Rules.newMatch(10, Math.random); this.round = 1; this.first = 0; this.turn = 0;
-    this.fire('start', { seat: 0, names: [this.name, 'AI 딜러'], round: 1, turn: 0, target: 10, ...this.pub() });
+    this.fire('start', { seat: 0, names: [this.name, 'AI 딜러'], skins: [Wallet.skin, SKINS[1 + Math.floor(Math.random() * (SKINS.length - 1))].id], round: 1, turn: 0, target: 10, ...this.pub() });
   }
   emit(t, d) { if (t === 'roll:end') this.rollEnd(0, d.values); else if (t === 'rematch') this.start(); else if (t === 'card:use') this.cardUse(0, d.id); }
   cardUse(seat, id) {
@@ -1879,7 +2146,7 @@ if (window.io) {
 const myName = () => { const n = $('nameIn').value.trim() || '플레이어'; try { localStorage.setItem('dd_name', n); } catch (e) {} return n; };
 try { $('nameIn').value = localStorage.getItem('dd_name') || ''; } catch (e) {}
 const onlineNet = { emit: (t, d) => sock && sock.emit(t, d) };
-function goOnline(ev, extra = {}) { initAudio(); if (!online) return toast('서버에 연결되지 않았어요'); G.mode = 'online'; G.net = onlineNet; sock.emit(ev, { name: myName(), ...extra }); }
+function goOnline(ev, extra = {}) { initAudio(); if (!online) return toast('서버에 연결되지 않았어요'); G.mode = 'online'; G.net = onlineNet; sock.emit(ev, { name: myName(), skin: Wallet.skin, ...extra }); }
 $('quickBtn').onclick = () => goOnline('quick');
 $('createBtn').onclick = () => goOnline('create');
 $('joinBtn').onclick = () => { const c = $('codeIn').value.trim().toUpperCase(); if (c.length !== 4) return toast('4자리 코드를 입력하세요'); goOnline('join', { code: c }); };
@@ -1890,10 +2157,21 @@ $('rematchBtn').onclick = () => { G.net.emit('rematch'); if (G.mode === 'online'
 $('lobbyBtn').onclick = () => toLobby();
 $('exitBtn').onclick = () => toLobby();
 
+$('skinBtn').onclick = () => { initAudio(); renderShop(); show('shopOv', true); };
+$('shopClose').onclick = () => { show('shopOv', false); previewSkin(Wallet.skin); };
+$('skinGrid').addEventListener('click', e => {
+  const b = e.target.closest('.sk'); if (!b) return;
+  const s_ = SKIN_BY[b.dataset.id], owned = Wallet.owned;
+  if (!owned.includes(s_.id)) {
+    if (Wallet.coins < s_.price) { toast(`승리가 ${s_.price - Wallet.coins}번 더 필요해요`); previewSkin(s_.id); return; }
+    Wallet.coins = Wallet.coins - s_.price; Wallet.owned = owned.concat(s_.id); SFX.fanfare(); toast(`「${s_.name}」 스킨을 샀어요!`);
+  }
+  Wallet.skin = s_.id; previewSkin(s_.id); SFX.chime(1047); renderShop();
+});
 function toLobby() {
   if (G.mode === 'online' && sock) sock.emit('leave');
   G.token++; G.phase = 'lobby'; G.mode = null; G.net = null; G.mySeat = 0; G.turn = -1; queue.length = 0; G.d4 = [0, 0]; endVoid();
-  ['hud', 'waitOv', 'overOv'].forEach(id => show(id, false)); show('lobby', true);
+  ['hud', 'waitOv', 'overOv'].forEach(id => show(id, false)); show('lobby', true); previewSkin(Wallet.skin); renderShop();
   canvas.className = '';
   clearTable();
   const tk = G.token; setTimeout(() => { if (G.token === tk) attractNext(); }, 500);
@@ -1909,6 +2187,7 @@ function attractNext() {
     setTimeout(() => { if (G.token === tk) startAuto(set, .7); }, 650);
   }, 420);
 }
+previewSkin(Wallet.skin); renderShop();
 setTimeout(attractNext, 300);
 window.__dd = { G, sets, Hn, useCard, queue };
 </script>
